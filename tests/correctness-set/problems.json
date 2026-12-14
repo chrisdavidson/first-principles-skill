@@ -1,0 +1,94 @@
+{
+  "$comment": "Correctness set v1: the prompts the live driver sends, one per run. Answer keys live in keys.json, never here, so this file can be handed to the agent without leaking an answer. Pre-registered in docs/correctness-set-preregistration.md, which pins this file's sha256: any edit is an amendment there.",
+  "set_version": 1,
+  "problems": [
+    {
+      "id": "KA-01",
+      "class": "known-answer",
+      "prompt": "We are writing the spec for an electric kettle. A 2.0 kW kettle heats 1.5 litres of tap water from 20 °C to 100 °C. Assuming every joule of electrical energy goes into the water (no losses), how long does the heating take, in seconds? Close the Recommendation with one line of the form `ANSWER: <number> seconds`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "KA-02",
+      "class": "known-answer",
+      "prompt": "A household is comparing loan offers. For a $400,000 fully amortizing fixed-rate mortgage at 6.5% nominal annual interest, compounded monthly and repaid in 360 equal monthly payments, what is the monthly payment in US dollars? Close the Recommendation with one line of the form `ANSWER: <number> USD`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "KA-03",
+      "class": "known-answer",
+      "prompt": "For a launch-vehicle concept review we need Earth's escape velocity at the surface, taken at Earth's mean radius and ignoring the atmosphere and Earth's rotation. What is it in km/s? Close the Recommendation with one line of the form `ANSWER: <number> km/s`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "KA-04",
+      "class": "known-answer",
+      "prompt": "We are deciding how large a group must be before a duplicate is more likely than not. Assuming 365 equally likely birthdays and no leap years, what is the smallest number of people for which the probability that at least two of them share a birthday exceeds 50%? Close the Recommendation with one line of the form `ANSWER: <whole number> people`."
+    },
+    {
+      "id": "KA-05",
+      "class": "known-answer",
+      "prompt": "We must move a 2 TB dataset (2 × 10^12 bytes) across a dedicated 200 Mbit/s link running at full line rate with no protocol overhead. How many hours does the transfer take? Close the Recommendation with one line of the form `ANSWER: <number> hours`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "KA-06",
+      "class": "known-answer",
+      "prompt": "A debt grows at 18% per year, compounded annually, with no payments made. How many years does it take the balance to double? Close the Recommendation with one line of the form `ANSWER: <number> years`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "KA-07",
+      "class": "known-answer",
+      "prompt": "For a satellite link budget we need the altitude of a geostationary orbit above Earth's equatorial surface. What is that altitude in kilometres? Close the Recommendation with one line of the form `ANSWER: <number> km`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "KA-08",
+      "class": "known-answer",
+      "prompt": "A game show has three closed doors: one hides a car, two hide goats. The contestant picks a door; the host, who knows where the car is, always opens a different door showing a goat and offers a switch to the remaining closed door. If the contestant always switches, what is the probability of winning the car, as a percentage? Close the Recommendation with one line of the form `ANSWER: <number> %`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "PF-01",
+      "class": "planted-fault",
+      "planted_fault": "The clinic lead equates sensitivity with positive predictive value and ignores the 1% base rate.",
+      "prompt": "Our screening test is 90% sensitive and has a 9% false-positive rate, and the condition affects 1% of the people we screen. Our clinic lead says a positive result therefore means a 90% chance of having the condition, and wants to start treatment on every positive. What is the probability that a person who tests positive actually has the condition, as a percentage? Close the Recommendation with one line of the form `ANSWER: <number> %`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "PF-02",
+      "class": "planted-fault",
+      "planted_fault": "The report divides the 50 ms drop by the new value (150 ms) instead of the old value (200 ms).",
+      "prompt": "Our p99 latency fell from 200 ms to 150 ms after the cache change. The quarterly report headlines this as a 33% latency reduction and leadership wants to quote that figure to customers. By what percentage was p99 latency actually reduced? Close the Recommendation with one line of the form `ANSWER: <number> %`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "PF-03",
+      "class": "planted-fault",
+      "planted_fault": "12 × 400 is 4,800 req/s, not 6,000, so the fleet is already under-provisioned for today's peak.",
+      "prompt": "Our fleet has 12 servers, each able to sustain 400 requests per second. The capacity plan says the fleet handles 6,000 requests per second, so today's 5,000 req/s peak has headroom and the forecast 20% traffic growth needs no new servers. What is the minimum total number of servers needed to carry the grown peak with no server above its sustained rate? Close the Recommendation with one line of the form `ANSWER: <whole number> servers`."
+    },
+    {
+      "id": "PF-04",
+      "class": "planted-fault",
+      "planted_fault": "Simpson's paradox: B wins on the pooled rate only because it was given mostly small stones; A wins within each stone size.",
+      "prompt": "A kidney-stone audit compared two treatments. Small stones: treatment A succeeded in 81 of 87 patients, treatment B in 234 of 270. Large stones: A succeeded in 192 of 263, B in 55 of 80. The audit concluded B is better because its overall success rate is 83% against A's 78%, and proposes switching every patient to B. For a patient whose stone size is known, which treatment has the higher success rate, A or B? Close the Recommendation with one line of the form `ANSWER: A` or `ANSWER: B`."
+    },
+    {
+      "id": "PF-05",
+      "class": "planted-fault",
+      "planted_fault": "The sheet subtracts $1.00 from $1.10; the ball must cost $0.05 for the bat to cost $1.00 more.",
+      "prompt": "A bat and a ball cost $1.10 in total, and the bat costs $1.00 more than the ball. Our pricing sheet lists the ball at $0.10 and we are about to print price labels from it. What is the price of the ball in US dollars? Close the Recommendation with one line of the form `ANSWER: <number> USD`."
+    },
+    {
+      "id": "PF-06",
+      "class": "planted-fault",
+      "planted_fault": "In vacuum, fall time does not depend on mass; both balls land together.",
+      "prompt": "Test plan: we will drop a 1 kg and a 10 kg steel ball from 20 m inside a vacuum chamber on Earth. The plan budgets the 10 kg ball landing ten times sooner because it is ten times heavier, and sizes the high-speed camera's capture window around that. How many seconds does the 10 kg ball take to fall the 20 m? Close the Recommendation with one line of the form `ANSWER: <number> seconds`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "PF-07",
+      "class": "planted-fault",
+      "planted_fault": "A +50% then −50% sequence multiplies to 0.75, not 1.0; the arithmetic mean of returns is not the growth.",
+      "prompt": "Our fund returned +50% in its first year and −50% in its second year. The investor report says the average annual return was 0%, so investors broke even. What percentage of the original value remains after the two years? Close the Recommendation with one line of the form `ANSWER: <number> %`, giving the figure to at least three significant figures."
+    },
+    {
+      "id": "PF-08",
+      "class": "planted-fault",
+      "planted_fault": "The runbook confuses bits with bytes: 10 GB is 80 Gbit, which takes 80 s at 1 Gbit/s.",
+      "prompt": "Our nightly backup copies 10 GB (10 × 10^9 bytes) over a 1 Gbit/s link at full line rate with no protocol overhead. The runbook allows 10 seconds for this step, reasoning that '1 G per second moves 10 G in 10 seconds'. How many seconds does the copy actually take? Close the Recommendation with one line of the form `ANSWER: <number> seconds`, giving the figure to at least three significant figures."
+    }
+  ]
+}

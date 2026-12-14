@@ -13,6 +13,17 @@ installed session.
 
 ## [Unreleased]
 
+### Added — a release correctness set (CORRECT-01), not yet run live
+
+A repeatable correctness measurement to replace the n=6 v8.7 spot-check. It has sixteen problems
+with externally known answers, eight of them planted-fault prompts whose stated premise is false
+(`tests/correctness-set/`). A script (`scripts/check-correctness-set.py`) scores the answers by code.
+Tolerances, the 13-of-16 pass threshold and the set files' sha256 are fixed in
+`docs/correctness-set-preregistration.md`, and a named human rater may settle only results the code
+cannot read. The new CI and battery gate CORRECT-01 runs the offline self-test. Its seeded-wrong
+control plants each key's known-wrong answer and must score below the threshold. The live driver
+(`run`) has not been executed. No plugin or agent file changed.
+
 ### Measured — backlog 999.199, not released
 
 The 999.199 change (correct an appended block by appending a `## Replace:` replacement block, applied

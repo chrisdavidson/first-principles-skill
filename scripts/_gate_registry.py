@@ -1162,6 +1162,43 @@ ENTRIES: tuple[GateEntry, ...] = (
             "disclosed_bounds_anchors",
         ),
     ),
+    GateEntry(
+        key="CORRECT-01",
+        gate_id="CORRECT-01",
+        extra_ids=(),
+        mechanism=_ci("check-correctness-set"),
+        ci_job="check-correctness-set",
+        script="scripts/check-correctness-set.py",
+        run_command="python3 scripts/check-correctness-set.py --self-test",
+        summary=(
+            "The offline controls of the release correctness set: sixteen "
+            "problems with externally known answers, half of them planted-fault "
+            "prompts whose stated premise is false, answer keys in "
+            "`tests/correctness-set/keys.json`, scored by code against "
+            "tolerances and a pass threshold fixed in "
+            "`docs/correctness-set-preregistration.md`. Every key is re-derived "
+            "from its recorded inputs, and the scorer's constants and both set "
+            "files' sha256 must equal the pre-registration's locked block. The "
+            "central must-fail control plants each key's known-wrong answer and "
+            "requires the set to score below the threshold; a roster control "
+            "turns the self-test red if that control is removed, and stubbing "
+            "the threshold check turns it red too. Other controls cover "
+            "tolerance edges, the 12-of-16 / 13-of-16 boundary, conflicting "
+            "markers, markers outside the read regions, the named-rater "
+            "adjudication rules, real earlier analyses credited with nothing, "
+            "and the live driver end to end against a stub `claude`. The live "
+            "run itself is manual and never gated: whether a release clears "
+            "the threshold is a recorded reading, and a right number reached "
+            "by unsound reasoning still scores correct."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "population_floors",
+            "disclosed_bounds_anchors",
+        ),
+    ),
 )
 
 
