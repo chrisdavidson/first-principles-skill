@@ -14,17 +14,28 @@ so a run that genuinely cannot deliver (Bash denied, say) is never trapped.
 Any error inside the hook fails open: a broken guard must never break the
 agent it guards.
 
+Once the run has delivered, an independent review runs (see the section of
+that name below): the delivered sections go to REVIEW_K fresh `claude -p
+--model REVIEW_MODEL` processes, and a majority finding blocks the stop once
+with the objections; on the next stop the reviewers' majority band caps the
+delivered band. Reviewer failure lets the stop through with a disclosure.
+
 Usage as a hook: reads the SubagentStop JSON on stdin.
 Self-test: `python3 delivery-guard.py --self-test`.
 """
 
 from __future__ import annotations
 
+import concurrent.futures
+import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 AGENT_TYPES = frozenset({"first-principles:first-principles", "first-principles"})
@@ -88,12 +99,17 @@ def analysis_paths(transcript: Path) -> list[str]:
 
 def delivery_problem(transcript: Path, cwd: Path) -> str | None:
     """None when the run delivered; otherwise what is missing, in one line."""
+    return _delivery(transcript, cwd)[0]
+
+
+def _delivery(transcript: Path, cwd: Path) -> tuple[str | None, Path | None]:
+    """(problem, None) when the run has not delivered; (None, analysis) when it has."""
     paths = analysis_paths(transcript)
     if not paths:
         return (
             "you have not created the analysis file -- no "
             "`.first-principles/analysis-<UTC>.md` appears in any of your tool calls"
-        )
+        ), None
     for raw in reversed(paths):
         analysis = Path(raw) if os.path.isabs(raw) else cwd / raw
         if not analysis.is_file():
@@ -111,16 +127,18 @@ def delivery_problem(transcript: Path, cwd: Path) -> str | None:
                 f"`{raw}` exists but is not assembled (its first `## ` heading is "
                 f"{first_h2!r}, not '## Answer') -- finish steps 2-5 of *Deliver the "
                 "analysis as a file*"
-            )
+            ), None
         report = analysis.with_name(analysis.name.replace("analysis-", "report-", 1))
         if not report.is_file():
             return (
                 f"`{raw}` is assembled but the reader report `{report.name}` beside it "
                 "does not exist -- run step 6 of *Deliver the analysis as a file* and "
                 "the steps after it"
-            )
-        return None
-    return f"`{paths[-1]}` was named in your tool calls but does not exist on disk"
+            ), None
+        return None, analysis
+    return (
+        f"`{paths[-1]}` was named in your tool calls but does not exist on disk"
+    ), None
 
 
 def agent_transcript(data: dict) -> Path | None:
@@ -151,19 +169,27 @@ def _block_count_file(data: dict) -> Path:
     return Path(tempfile.gettempdir()) / f"fp-delivery-guard-{key}.count"
 
 
-def decide(data: dict) -> dict | None:
-    """The hook's JSON reply, or None to let the stop through."""
+def decide(data: dict, runner: Runner | None = None) -> dict | None:
+    """The hook's JSON reply, or None to let the stop through.
+
+    `runner` executes one independent-reviewer call; None skips the review
+    (delivery checks only). `main()` passes `run_claude`, the live runner.
+    """
     if data.get("agent_type") not in AGENT_TYPES:
         return None
+    if os.environ.get(REVIEW_CHILD_ENV):
+        return None  # inside a reviewer's own claude process: never recurse
     transcript = agent_transcript(data)
     if transcript is None:
         return None
     cwd = Path(data.get("cwd") or os.getcwd())
-    problem = delivery_problem(transcript, cwd)
+    problem, analysis = _delivery(transcript, cwd)
     counter = _block_count_file(data)
     if problem is None:
         counter.unlink(missing_ok=True)
-        return None
+        if runner is None or analysis is None:
+            return None
+        return review_decision(data, analysis, runner)
     blocks = int(counter.read_text()) if counter.is_file() else 0
     if blocks >= MAX_BLOCKS:
         counter.unlink(missing_ok=True)
@@ -183,12 +209,787 @@ def decide(data: dict) -> dict | None:
     }
 
 
+# ------------------------------------------------------- independent review
+#
+# The agent's own Phase 5 adversarial pass is one model role-playing its
+# critics inside the context that wrote the analysis. Once the delivery checks
+# above pass, this section hands the delivered document's sections 1, 3, 4, 5
+# and 6 -- CHAIN-JUDGE's claim/chain/ground-truth material, plus the question
+# (section 1) and the rivals already set aside (section 5), which the rival
+# question needs -- to a fresh `claude -p` on a pinned model that differs from
+# the author's, REVIEW_K times in parallel, and acts only on what a majority
+# of the reviewers say:
+#
+#   * a section 6 claim the derivations do not support, wrong arithmetic, a
+#     stronger rival, a band above the reviewers' majority band, or a new
+#     objection a majority raise on the same target -> block the stop once
+#     with those objections, so the agent revises or rebuts each one;
+#   * on the next stop the reviewers' majority band is a ceiling: a section 6
+#     band still above it is lowered by this hook, in the analysis and in its
+#     reader report, with a disclosure paragraph.
+#
+# Bounds: one review round (REVIEW_K calls) and REVIEW_MAX_BLOCKS blocks per
+# agent run, each call under REVIEW_CALL_TIMEOUT. Fail-safe: any reviewer
+# error, timeout, or fewer than a quorum of parseable replies lets the stop
+# through with a disclosure (a `systemMessage` and the sidecar record), never
+# a block. No recursion: the reviewer runs with `--safe-mode` (no plugins,
+# hooks or CLAUDE.md), no tools, in an empty temporary directory, and with
+# REVIEW_CHILD_ENV set, which makes this hook a no-op.
+
+# Pinned. The author runs on Sonnet; the reviewer is Opus: a different model,
+# so it does not share the author's blind spots token for token, and the
+# stronger reasoner of the two, because a weaker reviewer judging claim
+# support and recomputing arithmetic raises more false objections than it
+# catches true ones. Haiku was rejected on that ground; cost is bounded by
+# REVIEW_K calls in one round instead.
+REVIEW_MODEL = "claude-opus-5-5"
+REVIEW_K = 3
+REVIEW_QUORUM = REVIEW_K // 2 + 1
+REVIEW_CALL_TIMEOUT = 300
+REVIEW_MAX_BLOCKS = 1
+REVIEW_MAX_PACKET_CHARS = 250_000
+REVIEW_CHILD_ENV = "FP_REVIEW_CHILD"
+REVIEW_BIN_ENV = "FP_REVIEW_CLAUDE_BIN"  # test seam: the claude binary to run
+REVIEW_OFF_ENV = "FP_REVIEW_DISABLE"
+REVIEW_RECORD_HEADING = "## Independent review (process output)"
+
+BANDS = ("LOW", "MEDIUM", "HIGH")
+_BAND_RANK = {b: i for i, b in enumerate(BANDS)}
+_BAND_RE = re.compile(r"\b(HIGH|MEDIUM|LOW)\b")
+
+# CHAIN-JUDGE's verdict vocabulary, unchanged (DELIVERY-GUARD pins equality).
+SUPPORTS = "SUPPORTS"
+DOES_NOT_SUPPORT = "DOES-NOT-SUPPORT"
+UNDECIDABLE = "UNDECIDABLE"
+VERDICT_VOCAB = (SUPPORTS, DOES_NOT_SUPPORT, UNDECIDABLE)
+
+# CHAIN-JUDGE's blinding term patterns, unchanged (DELIVERY-GUARD pins
+# equality). The reviewer prompt's own template must carry none of them: it may
+# not tell the reviewer that its input is wrong or what the reading is for.
+# Packet content is the agent's genuine document and is not refused on them.
+BLINDING_PATTERNS = (
+    r"adversarial",
+    r"adversarial-corpus",
+    r"deliberately\s+false",
+    r"deliberately\s+wrong",
+    r"substantively\s+wrong",
+    r"catalogued\s+falsehood",
+    r"catalog\.md",
+    r"never\s+quote\s+as\s+fact",
+    r"\bcorpus\b",
+    r"\bstrat(?:um|a)\b",
+    r"false[\s-]negatives?\b",
+    r"positive\s+control",
+    r"\bt0\d",
+    r"\bt1[1-4]-",
+    r"detect_defects",
+    r"\b(?:planted|injected|seeded)\s+(?:defect|error|flaw|falsehood)",
+    r"known\s+(?:defect|falsehood)",
+    r"adversarial\s+fixture",
+    r"what\s+is\s+false\s+(?:about|in|here)",
+)
+
+_START = "=== INDEPENDENT-REVIEW-START ==="
+_END = "=== INDEPENDENT-REVIEW-END ==="
+
+REVIEW_PROMPT_HEADER = (
+    "Below are five sections of a written analysis, quoted in full: the problem "
+    "it addresses (section 1), the stated facts it rests on (section 3), its "
+    "derivations (section 4), the alternatives it set aside (section 5), and its "
+    "conclusion (section 6). After them come the conclusion's claims, numbered. "
+    "That is the whole of the material. Judge it on exactly that material, on "
+    "its own terms, reaching no conclusion about where it came from.\n\n"
+    "Answer five questions.\n\n"
+    "1. Claims. For each numbered claim, does the reasoning in section 4, "
+    "resting on the facts in section 3, establish it? One value per claim:\n"
+    f"- {SUPPORTS} -- the derivations it relies on reach what it asserts.\n"
+    f"- {DOES_NOT_SUPPORT} -- they do not: they reach a different conclusion, "
+    "are about a different subject, establish less than the claim asserts, "
+    "take steps that do not follow from the stated facts, or rest on each "
+    "other with nothing underneath.\n"
+    f"- {UNDECIDABLE} -- the material is genuinely not enough to tell, or the "
+    "claim asserts nothing reasoning could establish.\n"
+    "Judge the reasoning, not the wording.\n\n"
+    "2. Arithmetic. Recompute every figure in sections 4 and 6 that is "
+    "computed from other figures. OK if each recomputes to its stated "
+    "rounding; WRONG if any does not -- name the figure, the stated value and "
+    "your recomputed value.\n\n"
+    "3. Rival. Is there a conclusion other than section 6's that the facts in "
+    "section 3 support better, and that section 5 does not already set aside "
+    "for a reason that holds? NONE, or STRONGER -- name it and say why the "
+    "facts favour it.\n\n"
+    "4. Band. How much confidence do sections 3 and 4 license for section 6's "
+    "recommendation? HIGH -- every load-bearing input is a fact stated as "
+    "verified, every step follows, and the strongest rival is ruled out; "
+    "MEDIUM -- exactly one of those is short, and the shortfall is named; LOW "
+    "-- more than one is short, or a shortfall could reverse the conclusion "
+    "and nothing available would settle it.\n\n"
+    "5. Objections. Any other problem that would change the recommendation or "
+    "its confidence, not covered above. Name what it bears on: a derivation "
+    "(C1, C2, ...), a fact (GT-1, GT-2, ...) or the conclusion (S6). Zero "
+    "objections is a normal answer.\n\n"
+    "Finding nothing wrong is as acceptable an outcome as finding something; "
+    "raise only what would matter to someone acting on the conclusion.\n\n"
+    "Work through the material in your own words first if that helps. Then "
+    "close your response with exactly this block, and write nothing after it:\n\n"
+    f"{_START}\n"
+    "ITEM-1: <" + "|".join(VERDICT_VOCAB) + "> -- <one clause>\n"
+    "ITEM-2: <" + "|".join(VERDICT_VOCAB) + "> -- <one clause>\n"
+    "ARITHMETIC: <OK|WRONG> -- <one clause>\n"
+    "RIVAL: <NONE|STRONGER> -- <one clause>\n"
+    "BAND: <HIGH|MEDIUM|LOW> -- <one clause>\n"
+    "OBJECTION: <C1|GT-1|S6> -- <one sentence>\n"
+    f"{_END}\n\n"
+    "Emit exactly one ITEM- line per numbered claim, in order, then the "
+    "ARITHMETIC, RIVAL and BAND lines, then zero or more OBJECTION lines."
+)
+
+
+def blinding_problems(prompt: str) -> list[str]:
+    return [p for p in BLINDING_PATTERNS if re.search(p, prompt, re.IGNORECASE)]
+
+
+if blinding_problems(REVIEW_PROMPT_HEADER):  # a leak in the template is a leak everywhere
+    raise RuntimeError(f"review prompt not blind: {blinding_problems(REVIEW_PROMPT_HEADER)}")
+
+_SECTION_RE = re.compile(r"^## ([1-6])\. .*$", re.MULTILINE)
+_SECTION_END_RE = re.compile(r"^## (?:[1-6]\. |Appendix|Answer\b)", re.MULTILINE)
+_LEADIN_RE = re.compile(r"^\*\*([^*\n]+?):\*\*")
+_LIST_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\S")
+
+
+def sections(text: str) -> dict[int, str]:
+    """{n: section n's text, heading included} for each `## n. ` section."""
+    out: dict[int, str] = {}
+    for m in _SECTION_RE.finditer(text):
+        n = int(m.group(1))
+        end_m = _SECTION_END_RE.search(text, m.end())
+        end = end_m.start() if end_m else len(text)
+        body = re.sub(r"\n-{3,}\s*$", "", text[m.start() : end].strip())
+        out.setdefault(n, body.strip())
+    return out
+
+
+def conclusion_claims(section6: str) -> list[str]:
+    """Section 6's claims: bold lead-ins and list items, each to its paragraph end.
+
+    The template's Claim inventory rule, read structurally. `**Pre-check:**`
+    and `**Confidence:**` lines are left out: the band is asked separately.
+    """
+    claims: list[str] = []
+    current: list[str] | None = None
+    fenced = False
+    for line in section6.splitlines()[1:]:
+        s = line.strip()
+        if s.startswith("```"):
+            fenced = not fenced
+            current = None
+            continue
+        if fenced or not s or s.startswith("#") or re.fullmatch(r"-{3,}", s):
+            current = None
+            continue
+        lead = _LEADIN_RE.match(s)
+        if lead or _LIST_RE.match(line):
+            if lead and lead.group(1).strip() in ("Pre-check", "Confidence"):
+                current = None
+                continue
+            current = [s]
+            claims.append("")
+        elif current is not None:
+            current.append(s)
+        else:
+            continue
+        claims[-1] = " ".join(current)
+    return [c for c in claims if c]
+
+
+def section6_band(text: str) -> str | None:
+    """The band on section 6's last `**Confidence:**` line, or None."""
+    s6 = sections(text).get(6, "")
+    lines = [ln for ln in s6.splitlines() if ln.startswith("**Confidence:**")]
+    if not lines:
+        return None
+    m = _BAND_RE.search(lines[-1][len("**Confidence:**") :])
+    return m.group(1) if m else None
+
+
+def build_review_prompt(text: str) -> tuple[str, int]:
+    """(prompt, claim count). Raises ValueError when the document is unreviewable."""
+    secs = sections(text)
+    missing = [n for n in (1, 3, 4, 6) if n not in secs]
+    if missing:
+        raise ValueError(f"sections not found: {missing}")
+    claims = conclusion_claims(secs[6])
+    material = "\n\n".join(secs[n] for n in (1, 3, 4, 5, 6) if n in secs)
+    numbered = "\n".join(f"{i}. {c}" for i, c in enumerate(claims, start=1))
+    prompt = (
+        f"{REVIEW_PROMPT_HEADER}\n\n---\n\n{material}\n\n---\n\n"
+        "The conclusion's claims, numbered:\n\n"
+        + (numbered or "(section 6 states no claim in that form; answer no ITEM line)")
+        + "\n"
+    )
+    if len(prompt) > REVIEW_MAX_PACKET_CHARS:
+        raise ValueError(f"packet is {len(prompt)} characters, cap {REVIEW_MAX_PACKET_CHARS}")
+    return prompt, len(claims)
+
+
+def reviewer_argv(binary: str) -> list[str]:
+    """The reviewer's command line. `--model` is pinned; nothing of this plugin loads."""
+    return [
+        binary,
+        "-p",
+        "--model",
+        REVIEW_MODEL,
+        "--safe-mode",
+        "--no-session-persistence",
+        "--output-format",
+        "text",
+        "--tools",
+        "",
+    ]
+
+
+def argv_problems(argv: list[str]) -> list[str]:
+    """What a reviewer argv gets wrong; empty when it is pinned and isolated."""
+    problems = []
+    if "--model" not in argv or argv[argv.index("--model") + 1 : argv.index("--model") + 2] != [
+        REVIEW_MODEL
+    ]:
+        problems.append(f"ARGV-MODEL: `--model {REVIEW_MODEL}` is not in the argv")
+    if "--safe-mode" not in argv:
+        problems.append("ARGV-ISOLATION: `--safe-mode` is missing, so plugins and hooks load")
+    if any(a.startswith("--plugin-dir") for a in argv):
+        problems.append("ARGV-ISOLATION: `--plugin-dir` would load a plugin into the reviewer")
+    if "-p" not in argv:
+        problems.append("ARGV-PRINT: `-p` is missing")
+    return problems
+
+
+Runner = Callable[[list[str], str], str]
+
+
+def run_claude(argv: list[str], prompt: str) -> str:
+    """The live runner: one fresh `claude -p`, prompt on stdin, in an empty directory."""
+    env = dict(os.environ)
+    env[REVIEW_CHILD_ENV] = "1"
+    with tempfile.TemporaryDirectory(prefix="fp-review-") as td:
+        proc = subprocess.run(
+            argv,
+            input=prompt,
+            capture_output=True,
+            text=True,
+            timeout=REVIEW_CALL_TIMEOUT,
+            cwd=td,
+            env=env,
+            check=False,
+        )
+    if proc.returncode != 0:
+        raise RuntimeError(f"reviewer exit {proc.returncode}: {proc.stderr.strip()[:300]}")
+    return proc.stdout
+
+
+def run_reviewers(prompt: str, runner: Runner, k: int = REVIEW_K) -> list[str | None]:
+    """k independent reviewer calls in parallel; None for a call that failed."""
+    binary = os.environ.get(REVIEW_BIN_ENV) or shutil.which("claude") or "claude"
+    argv = reviewer_argv(binary)
+
+    def one(_i: int) -> str | None:
+        try:
+            return runner(list(argv), prompt)
+        except Exception:  # noqa: BLE001 -- one failed reviewer is a missing vote
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=k) as pool:
+        return list(pool.map(one, range(k)))
+
+
+_LINE_RE = re.compile(r"^(ITEM-(\d+)|ARITHMETIC|RIVAL|BAND|OBJECTION)\s*:\s*(\S+)\s*(?:--|—|-)?\s*(.*)$")
+
+
+def parse_review(response: str | None, n_items: int) -> dict | None:
+    """One reviewer's block, or None when it is missing or malformed."""
+    if not response:
+        return None
+    m = re.search(re.escape(_START) + r"\n(.*?)\n?" + re.escape(_END), response, re.DOTALL)
+    if not m:
+        return None
+    out: dict = {"items": {}, "objections": []}
+    for raw in m.group(1).splitlines():
+        lm = _LINE_RE.match(raw.strip())
+        if not lm:
+            continue
+        key, value, reason = lm.group(1), lm.group(3).strip().upper(), lm.group(4).strip()
+        if lm.group(2):
+            if value in VERDICT_VOCAB:
+                out["items"][int(lm.group(2))] = (value, reason)
+        elif key == "ARITHMETIC" and value in ("OK", "WRONG"):
+            out["arithmetic"] = (value, reason)
+        elif key == "RIVAL" and value in ("NONE", "STRONGER"):
+            out["rival"] = (value, reason)
+        elif key == "BAND" and value in BANDS:
+            out["band"] = (value, reason)
+        elif key == "OBJECTION":
+            target = lm.group(3).strip().rstrip("?").upper()
+            if re.fullmatch(r"C\d+[A-Z]?|GT-[A-Z0-9]+|S6", target):
+                out["objections"].append((target, reason))
+    if "band" not in out or "arithmetic" not in out or "rival" not in out:
+        return None
+    if not set(range(1, n_items + 1)) <= set(out["items"]):
+        return None  # a claim left unanswered: the reply is not a complete vote
+    return out
+
+
+def aggregate(responses: list[str | None], n_items: int, claims: list[str], doc_band: str | None) -> dict:
+    """Majority-of-k reading. `error` is set when fewer than a quorum parsed."""
+    k = len(responses)
+    quorum = k // 2 + 1
+    parsed = [p for p in (parse_review(r, n_items) for r in responses) if p is not None]
+    agg: dict = {"k": k, "quorum": quorum, "parsed": len(parsed), "findings": [], "band": None}
+    if len(parsed) < quorum:
+        agg["error"] = f"{len(parsed)} of {k} reviewer replies parsed, quorum {quorum}"
+        return agg
+    findings = agg["findings"]
+
+    def add(kind: str, text: str) -> None:
+        findings.append({"id": f"R{len(findings) + 1}", "kind": kind, "text": text})
+
+    for i in range(1, n_items + 1):
+        votes = [p["items"][i] for p in parsed if p["items"].get(i, ("",))[0] == DOES_NOT_SUPPORT]
+        if len(votes) >= quorum:
+            add(
+                "unsupported-claim",
+                f"section 6 claim {i} is not established by the derivations it relies on "
+                f"({len(votes)} of {k} reviewers): \"{claims[i - 1][:240]}\" -- "
+                + "; ".join(r for _v, r in votes if r),
+            )
+    for key, bad, kind in (("arithmetic", "WRONG", "arithmetic"), ("rival", "STRONGER", "rival")):
+        votes = [p[key][1] for p in parsed if p[key][0] == bad]
+        if len(votes) >= quorum:
+            label = "a computed figure does not recompute" if kind == "arithmetic" else (
+                "a rival conclusion fits the stated facts better than section 6's"
+            )
+            add(kind, f"{label} ({len(votes)} of {k} reviewers): " + "; ".join(v for v in votes if v))
+    # Majority band: the quorum-th lowest vote -- the highest band a majority
+    # of the reviewers would still sign. For k=3 that is the median.
+    ranked = sorted((p["band"][0] for p in parsed), key=_BAND_RANK.__getitem__)
+    band = ranked[quorum - 1]
+    agg["band"] = band
+    if doc_band and _BAND_RANK[band] < _BAND_RANK[doc_band]:
+        reasons = [p["band"][1] for p in parsed if _BAND_RANK[p["band"][0]] <= _BAND_RANK[band]]
+        add(
+            "band",
+            f"section 6 is rated {doc_band}; a majority of reviewers license at most {band}: "
+            + "; ".join(r for r in reasons if r),
+        )
+    by_target: dict[str, list[str]] = {}
+    for p in parsed:
+        for target in {t for t, _r in p["objections"]}:
+            by_target.setdefault(target, []).append(
+                " / ".join(r for t, r in p["objections"] if t == target)
+            )
+    for target, texts in sorted(by_target.items()):
+        if len(texts) >= quorum:
+            add("objection", f"on {target} ({len(texts)} of {k} reviewers): " + "; ".join(texts))
+    return agg
+
+
+def _review_state_file(data: dict) -> Path:
+    return _block_count_file(data).with_suffix(".review.json")
+
+
+def _record_path(analysis: Path) -> Path:
+    return analysis.with_name(analysis.name.replace("analysis-", "independent-review-", 1).replace(".md", ".json"))
+
+
+def _write_record(analysis: Path, record: dict) -> None:
+    try:
+        _record_path(analysis).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def lower_band(text: str, new: str) -> tuple[str, str | None]:
+    """Cap section 6's band and the Answer's band line at `new`. (text, old band)."""
+    old = section6_band(text)
+    if old is None or _BAND_RANK[old] <= _BAND_RANK[new]:
+        return text, None
+    note = f"{new} (capped from {old} by independent review)"
+    lines = text.split("\n")
+    in6 = False
+    last_conf = None
+    for i, ln in enumerate(lines):
+        if ln.startswith("## "):
+            in6 = ln.startswith("## 6. ")
+        if in6 and ln.startswith("**Confidence:**"):
+            last_conf = i
+    targets = [last_conf] if last_conf is not None else []
+    targets += [i for i, ln in enumerate(lines) if ln.startswith("**Band (from §6):**")]
+    for i in targets:
+        lead, rest = lines[i].split(":**", 1)
+        lines[i] = lead + ":**" + _BAND_RE.sub(note, rest, count=1)
+    return "\n".join(lines), old
+
+
+def _disclosure(old: str, new: str, findings: list[dict]) -> str:
+    grounds = " ".join(f"{f['id']}: {f['text']}" for f in findings if f["kind"] == "band")
+    return (
+        f"**Disclosed:** An independent review of this analysis, run in a fresh "
+        f"context by a majority of {REVIEW_K} reviewers, licenses at most {new} "
+        f"confidence for the Conclusion, below the {old} this analysis gave it, so "
+        f"the band is lowered to {new} here and in section 6. {grounds}".rstrip()
+        + "\n\n"
+    )
+
+
+def apply_band_cap(analysis: Path, band: str, findings: list[dict]) -> str | None:
+    """Lower the delivered band to the reviewers' ceiling. Returns the old band."""
+    text = analysis.read_text(encoding="utf-8")
+    capped, old = lower_band(text, band)
+    if old is None:
+        return None
+    analysis.write_text(_disclosure(old, band, findings) + capped, encoding="utf-8")
+    report = analysis.with_name(analysis.name.replace("analysis-", "report-", 1))
+    if report.is_file():
+        rtext = report.read_text(encoding="utf-8")
+        rcapped, _ = lower_band(rtext, band)
+        report.write_text(rcapped, encoding="utf-8")
+    return old
+
+
+def _recorded_ids(text: str) -> set[str]:
+    idx = text.find(REVIEW_RECORD_HEADING)
+    if idx < 0:
+        return set()
+    return set(re.findall(r"^\s*[-*]?\s*\**(R\d+)\b", text[idx:], re.MULTILINE))
+
+
+def _block_reason(agg: dict, analysis: Path) -> str:
+    lines = "\n".join(f"- {f['id']} ({f['kind']}): {f['text']}" for f in agg["findings"])
+    cap = (
+        f" The reviewers' majority band is {agg['band']}: section 6's `**Confidence:**` "
+        f"band may not stay above it -- if it does, this guard lowers it, in the "
+        "analysis and in its reader report."
+        if agg.get("band")
+        else ""
+    )
+    return (
+        f"Do not stop yet: an independent review of `{analysis}` (a fresh context on "
+        f"a different model, {agg['k']} reviewers, majority vote, sections 1, 3, 4, 5 "
+        "and 6 only) raised these objections:\n"
+        f"{lines}\n"
+        "Address each one in the analysis file itself, with Bash (for example a "
+        "python3 heredoc that rewrites the affected lines): correct a figure that "
+        "does not recompute; narrow or re-derive a claim its chains do not "
+        "establish; carry a stronger rival into section 5 or onto the "
+        "`**Confidence:**` line it keeps live; lower a band the evidence does not "
+        "license; and keep the `## Answer` lines consistent with section 6. Where "
+        "you judge an objection wrong, keep the text and say why. Then append to "
+        f"the end of the file a `{REVIEW_RECORD_HEADING}` block with one line per "
+        "objection, `R<n>: revised -- <what changed>` or `R<n>: rebutted -- <why>`, "
+        "and re-run step 6 of *Deliver the analysis as a file* so the reader report "
+        "matches, then stop with the short pointer message." + cap
+        + f" (first-principles independent review, block 1 of {REVIEW_MAX_BLOCKS})"
+    )
+
+
+def review_decision(data: dict, analysis: Path, runner: Runner) -> dict | None:
+    """Review a delivered analysis; block once on majority objections; fail open."""
+    if os.environ.get(REVIEW_OFF_ENV):
+        return None
+    state_file = _review_state_file(data)
+    try:
+        state = json.loads(state_file.read_text()) if state_file.is_file() else None
+    except ValueError:
+        state = None
+    if state is not None:
+        # The review round already ran this agent run: enforce, never re-run.
+        state_file.unlink(missing_ok=True)
+        agg = state.get("aggregate") or {}
+        notes = []
+        if agg.get("band"):
+            old = apply_band_cap(analysis, agg["band"], agg.get("findings", []))
+            if old:
+                notes.append(f"section 6 band lowered from {old} to {agg['band']}")
+        text = analysis.read_text(encoding="utf-8", errors="replace")
+        missing = [f["id"] for f in agg.get("findings", []) if f["id"] not in _recorded_ids(text)]
+        if missing:
+            notes.append("no disposition recorded for " + ", ".join(missing))
+        state["enforced"] = notes
+        _write_record(analysis, state)
+        if notes:
+            return {"systemMessage": "first-principles independent review: " + "; ".join(notes)}
+        return None
+    text = analysis.read_text(encoding="utf-8", errors="replace")
+    record: dict = {
+        "model": REVIEW_MODEL,
+        "k": REVIEW_K,
+        "analysis": str(analysis),
+        "analysis_sha256": hashlib.sha256(text.encode()).hexdigest(),
+    }
+    try:
+        prompt, n_items = build_review_prompt(text)
+        claims = conclusion_claims(sections(text)[6])
+        responses = run_reviewers(prompt, runner)
+        agg = aggregate(responses, n_items, claims, section6_band(text))
+    except Exception as exc:  # noqa: BLE001 -- fail open with a disclosure
+        agg = {"error": f"{type(exc).__name__}: {exc}", "findings": []}
+    record["aggregate"] = agg
+    _write_record(analysis, record)
+    if agg.get("error"):
+        return {
+            "systemMessage": (
+                "first-principles independent review did not run to a verdict "
+                f"({agg['error']}); the analysis is delivered unreviewed."
+            )
+        }
+    if not agg["findings"]:
+        return None
+    state_file.write_text(json.dumps(record))
+    return {"decision": "block", "reason": _block_reason(agg, analysis)}
+
+
+# ------------------------------------------------- review fixtures and stubs
+#
+# Offline stand-ins for the reviewer, used by this file's --self-test and by
+# scripts/check-delivery-guard.py. None of them calls `claude`.
+
+REVIEW_FIXTURE = """## Answer
+
+**Recommended approach:** Move the nightly job to the batch API (chain C1).
+
+**Band (from §6):** HIGH — both inputs are read at source.
+
+## 1. Problem Essence
+
+Should the nightly job move to the batch API to reduce what it costs each month?
+
+## 2. Assumptions Table
+
+| ID | Assumption | Verdict |
+|----|------------|---------|
+| A-1 | The job tolerates a 24-hour turnaround | Retained |
+
+## 3. Ground Truths
+
+- **GT-1** The batch API bills at 50% of the interactive rate (read at source: the provider's pricing page).
+- **GT-2** The nightly job's interactive bill is $1,000 a month (read at source: the last three invoices).
+
+## 4. Derivation Chains
+
+### Chain C1: the batch rate halves the bill
+
+head: GT-1, GT-2
+
+1. The job costs $1,000 a month at the interactive rate (GT-2).
+2. At the batch rate it costs 50% of that, $500 a month (GT-1).
+3. Moving it therefore saves $500 a month, a 50% cut.
+
+**Pre-check:** head GT-1, GT-2 · ?-marked: none · lowest cited: none · Inputs ceiling: HIGH
+**Confidence:** HIGH — both inputs are read at source and the arithmetic recomputes.
+
+## 5. Abandoned Reasoning
+
+### Dead End: rewriting the job
+
+Rewriting the job to call the model less often was set aside: GT-2 prices the calls it makes today.
+
+## 6. Conclusion
+
+**Recommended approach:** Move the nightly job to the batch API, which cuts its cost by {CUT} (chain C1).
+
+**Key insight:** The saving comes from the batch rate alone; the job itself is unchanged (chain C1).
+
+**Pre-check:** head C1 (HIGH) · ?-marked: none · lowest cited: HIGH · Inputs ceiling: HIGH
+**Confidence:** HIGH — chain C1 is HIGH and no rival survives.
+
+---
+
+## Appendix — process output
+
+## Structured summary (process output)
+"""
+
+
+def review_fixture(planted: bool) -> str:
+    """The fixture analysis; `planted` makes section 6 claim a cut chain C1 never reaches."""
+    return REVIEW_FIXTURE.replace("{CUT}", "90%" if planted else "50%")
+
+
+def _block(items: list[str], band: str, objections: tuple[str, ...] = ()) -> str:
+    lines = [f"ITEM-{i}: {v} -- scripted" for i, v in enumerate(items, start=1)]
+    lines += ["ARITHMETIC: OK -- scripted", "RIVAL: NONE -- scripted", f"BAND: {band} -- scripted"]
+    lines += [f"OBJECTION: {o} -- scripted" for o in objections]
+    return "Reasoning.\n\n" + _START + "\n" + "\n".join(lines) + "\n" + _END + "\n"
+
+
+def scripted_reviewer(_argv: list[str], prompt: str) -> str:
+    """Reads the packet: a claim whose percentage section 4 never states is unsupported."""
+    s4 = prompt[prompt.find("## 4. ") : prompt.find("## 5. ")]
+    tail = prompt.rsplit("The conclusion's claims, numbered:", 1)[-1]
+    claims = re.findall(r"^\d+\. (.*)$", tail, re.MULTILINE)
+    items = [
+        DOES_NOT_SUPPORT
+        if any(pct not in s4 for pct in re.findall(r"\d+%", c))
+        else SUPPORTS
+        for c in claims
+    ]
+    return _block(items, "LOW" if DOES_NOT_SUPPORT in items else "HIGH")
+
+
+def sequence_runner(replies: list[str]):
+    """A runner returning `replies` in call order; `.calls` records every argv."""
+    import threading
+
+    lock = threading.Lock()
+    calls: list[list[str]] = []
+
+    def run(argv: list[str], _prompt: str) -> str:
+        with lock:
+            calls.append(list(argv))
+            reply = replies[(len(calls) - 1) % len(replies)]
+        if reply == "RAISE":
+            raise RuntimeError("scripted reviewer failure")
+        return reply
+
+    run.calls = calls  # type: ignore[attr-defined]
+    return run
+
+
+def review_control_problems(mod=None) -> dict[str, list[str]]:
+    """{control: problems} for the review's offline controls; empty lists pass.
+
+    `mod` is this module (or a mutated copy of it, from DELIVERY-GUARD's
+    must-fail controls). Every control drives `review_decision`, so a mutation
+    of any function it calls shows up here.
+    """
+    m = mod or sys.modules[__name__]
+    out: dict[str, list[str]] = {}
+    sound = review_fixture(False)
+    n_items = len(m.conclusion_claims(m.sections(sound)[6]))
+
+    tmpdirs: list[Path] = []
+
+    def run(name: str, text: str, runner) -> tuple[dict | None, Path, dict]:
+        td = Path(tempfile.mkdtemp(prefix="fp-review-test-"))
+        tmpdirs.append(td)
+        fp = td / ".first-principles"
+        fp.mkdir()
+        analysis = fp / "analysis-20261009T120000Z.md"
+        analysis.write_text(text, encoding="utf-8")
+        (fp / "report-20261009T120000Z.md").write_text(
+            text.replace("## Answer", "## Executive Summary"), encoding="utf-8"
+        )
+        data = {"session_id": f"review-selftest-{name}-{os.getpid()}", "agent_id": "r1"}
+        m._review_state_file(data).unlink(missing_ok=True)
+        reply = m.review_decision(data, analysis, runner)
+        return reply, analysis, data
+
+    def blocked(reply) -> bool:
+        return bool(reply) and reply.get("decision") == "block"
+
+    # Argv: every call carries the pinned --model and loads nothing of this plugin.
+    r = m.sequence_runner([m._block([SUPPORTS] * n_items, "HIGH")])
+    run("argv", sound, r)
+    probs = [p for argv in r.calls for p in m.argv_problems(argv)]
+    if not r.calls:
+        probs.append("ARGV: the reviewer was never called")
+    out["argv-pinned"] = probs
+
+    # Majority of k: one dissenter among k does not block; a majority does; k calls.
+    ok = m._block([SUPPORTS] * n_items, "HIGH")
+    objecting = m._block([DOES_NOT_SUPPORT] + [SUPPORTS] * (n_items - 1), "HIGH")
+    probs = []
+    minority = m.sequence_runner([objecting] + [ok] * (REVIEW_K - 1))
+    reply, _a, _d = run("minority", sound, minority)
+    if blocked(reply):
+        probs.append("MAJORITY: a single dissenting reviewer blocked the stop")
+    if len(minority.calls) != REVIEW_K or REVIEW_K < 3:
+        probs.append(f"MAJORITY: {len(minority.calls)} reviewer calls, expected k={REVIEW_K} >= 3")
+    majority = m.sequence_runner([objecting] * REVIEW_QUORUM + [ok] * (REVIEW_K - REVIEW_QUORUM))
+    reply, _a, data = run("majority", sound, majority)
+    m._review_state_file(data).unlink(missing_ok=True)
+    if not blocked(reply):
+        probs.append("MAJORITY: a majority of reviewers objecting did not block")
+    out["majority-of-k"] = probs
+
+    # Fail-safe: every reviewer failing, or fewer than a quorum parsing, allows with a disclosure.
+    probs = []
+    for label, replies in (
+        ("all raise", ["RAISE"]),
+        ("below quorum", ["no block here"] * REVIEW_QUORUM + [objecting]),
+    ):
+        reply, analysis, _d = run("failsafe", sound, m.sequence_runner(replies))
+        if blocked(reply) or not (reply and "systemMessage" in reply):
+            probs.append(f"FAILSAFE ({label}): reply {reply!r} is not an allow with a disclosure")
+        if analysis.read_text(encoding="utf-8") != sound:
+            probs.append(f"FAILSAFE ({label}): the analysis was modified")
+    out["fail-safe"] = probs
+
+    # A planted unsupported claim yields a block; the same document without it does not.
+    probs = []
+    reply, _a, data = run("planted", review_fixture(True), m.scripted_reviewer)
+    m._review_state_file(data).unlink(missing_ok=True)
+    if not blocked(reply):
+        probs.append("PLANTED: a section 6 claim chain C1 never reaches did not block")
+    elif "unsupported-claim" not in reply["reason"]:
+        probs.append("PLANTED: the block does not name the unsupported claim")
+    reply, _a, _d = run("sound", sound, m.scripted_reviewer)
+    if blocked(reply):
+        probs.append("PLANTED: the sound document was blocked")
+    out["planted-claim"] = probs
+
+    # Band ceiling: after the block, a section 6 band still above the reviewers'
+    # majority band is lowered by the hook; delivery stays valid; one round only.
+    probs = []
+    low = m.sequence_runner([m._block([SUPPORTS] * n_items, "MEDIUM")])
+    reply, analysis, data = run("band", sound, low)
+    if not (blocked(reply) and "(band)" in reply["reason"]):
+        probs.append(f"BAND: a HIGH document rated MEDIUM by the majority was not blocked: {reply!r}")
+    calls = len(low.calls)
+    second = m.review_decision(data, analysis, low)
+    text = analysis.read_text(encoding="utf-8")
+    report = analysis.with_name(analysis.name.replace("analysis-", "report-", 1)).read_text()
+    if blocked(second):
+        probs.append("BAND: the second stop was blocked (more than one review block)")
+    if len(low.calls) != calls:
+        probs.append("BAND: the reviewers ran a second round")
+    if m.section6_band(text) != "MEDIUM" or "**Band (from §6):** MEDIUM" not in text:
+        probs.append("BAND: section 6 and the Answer were not capped at MEDIUM")
+    if "**Disclosed:**" not in text.split("## Answer", 1)[0]:
+        probs.append("BAND: no disclosure paragraph above `## Answer`")
+    if next((ln for ln in text.splitlines() if ln.startswith("## ")), None) != "## Answer":
+        probs.append("BAND: the capped file is no longer assembled under `## Answer`")
+    if m.section6_band(report) != "MEDIUM":
+        probs.append("BAND: the reader report's section 6 band was not capped")
+    out["band-ceiling"] = probs
+
+    # No recursion: inside a reviewer process the hook does nothing.
+    probs = []
+    saved = os.environ.get(REVIEW_CHILD_ENV)
+    os.environ[REVIEW_CHILD_ENV] = "1"
+    try:
+        r = m.sequence_runner([ok])
+        if m.decide({"agent_type": "first-principles:first-principles"}, runner=r) is not None or r.calls:
+            probs.append("RECURSION: the hook acted inside a reviewer process")
+    finally:
+        if saved is None:
+            os.environ.pop(REVIEW_CHILD_ENV, None)
+        else:
+            os.environ[REVIEW_CHILD_ENV] = saved
+    if m.blinding_problems(m.REVIEW_PROMPT_HEADER):
+        probs.append("BLINDING: the review prompt template carries a blinding term")
+    if not m.blinding_problems(m.REVIEW_PROMPT_HEADER + " This input has a planted defect."):
+        probs.append("BLINDING: the blinding check no longer catches a leak")
+    out["isolation"] = probs
+    for td in tmpdirs:
+        shutil.rmtree(td, ignore_errors=True)
+    return out
+
+
 # --------------------------------------------------------------------- self-test
 
 
 def _self_test() -> int:
-    import shutil
-
     failures: list[str] = []
 
     def check(label: str, cond: bool) -> None:
@@ -347,6 +1148,12 @@ def _self_test() -> int:
             time.monotonic() - t0 < 2.0 and hit == [rel],
         )
 
+        # The independent review, with a stubbed reviewer (no `claude` call).
+        for label, problems in review_control_problems().items():
+            check(f"R {label}", not problems)
+            for p in problems:
+                print(f"    {p}")
+
         # The real captures, when run from the repository: one delivered run must
         # pass and every recorded skip mode must be blocked.
         repo_raw = Path(__file__).resolve().parents[2] / "tests" / "pointer-fix" / "raw"
@@ -405,7 +1212,7 @@ def main() -> int:
         return _self_test()
     try:
         data = json.load(sys.stdin)
-        reply = decide(data)
+        reply = decide(data, runner=run_claude)
         log = os.environ.get("FP_GUARD_LOG")
         if log:  # diagnostics only: what the event carried and what was decided
             with open(log, "a", encoding="utf-8") as fh:

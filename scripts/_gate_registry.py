@@ -1152,8 +1152,21 @@ ENTRIES: tuple[GateEntry, ...] = (
             "recorded skip blocked, every delivered run passed — above a "
             "capture floor. Must-fail controls rename the matcher, drop the "
             "guard file, duplicate the entry, and stub the guard to always "
-            "allow and to always block; each turns the gate red. Whether a "
-            "blocked agent then delivers is a live reading, never gated here."
+            "allow and to always block; each turns the gate red. Once a run "
+            "has delivered, the same guard has the analysis's sections 1, 3, "
+            "4, 5 and 6 reviewed by three fresh `claude -p` processes on a "
+            "pinned model other than the author's, blocks the stop once on a "
+            "majority objection and then caps the delivered confidence band at "
+            "the reviewers' majority band, and lets the stop through with a "
+            "disclosure when the reviewers fail. Offline, with a stub reviewer, "
+            "the gate requires every reviewer argv to carry the pinned "
+            "`--model`, k of at least three calls with one dissenter never "
+            "blocking, a planted unsupported claim to block, and a reviewer "
+            "failure to allow; must-fail controls drop `--model`, replace the "
+            "vote with a single call, turn a failure into a block and make the "
+            "stub approve everything. Whether a blocked agent then delivers, "
+            "and whether the live reviewers agree or are right, are live "
+            "readings, never gated here."
         ),
         consumes=(
             "control_ids",

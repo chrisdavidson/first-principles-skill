@@ -63,6 +63,18 @@ answering in chat instead, say — the hook sends it back to its procedure, at m
 It reads only the agent's own transcript and the files it wrote. If `python3` is missing or the
 hook errors, it does nothing and the agent finishes as it would have without it.
 
+**The independent review.** Once the analysis is delivered, the same hook sends its sections 1,
+3, 4, 5 and 6 — nothing else — to three fresh `claude -p --model claude-opus-5-5` processes,
+which run with no tools, no plugins and no hooks, in parallel. Where a majority of them find a
+conclusion claim its derivations do not support, a figure that does not recompute, a stronger
+rival, a confidence band above what the evidence licenses, or another material objection, the
+hook sends the agent back once with those objections to revise or rebut; on its next stop the
+reviewers' majority band is a ceiling, and a band left above it is lowered in the analysis and
+its reader report with a `**Disclosed:**` paragraph. The review is one round of three calls per
+run and adds their time and cost to it; a record lands beside the analysis as
+`independent-review-<UTC>.json`. If the reviewers fail, the analysis is delivered unreviewed and
+the hook says so. Set `FP_REVIEW_DISABLE=1` in the environment to turn the review off.
+
 ## More
 
 - [Getting started](https://github.com/chrisdavidson/first-principles-skill/blob/master/docs/GETTING-STARTED.md)
