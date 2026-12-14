@@ -973,8 +973,16 @@ ENTRIES: tuple[GateEntry, ...] = (
             "that drift. C08/C09/C10 are the threshold's own falsifiability set: a "
             "noise-sized effect must NOT clear, a run with no drift-control arm must "
             "NOT clear, and a real effect MUST clear, so the bar is reachable in "
-            "both directions. Offline and deterministic; it never invokes `claude` "
-            "and the live run is manual and separate."
+            "both directions. The trackb-3 controls (C28-C37) hold the "
+            "halo-controlled redesign in `docs/trackb-3-preregistration.md` to its "
+            "text: a judge argv naming the generator's own model is refused, an "
+            "un-neutralised pair with the agent's format tells fails the blinding "
+            "check, a neutral rewrite over the word cap fails, judges guessing the "
+            "arm above the pre-registered blinding cap void the run, and a noise-sized "
+            "effect does not clear twice the floored cross-day drift while a real "
+            "one does. C35 applies the blinding check to the frozen trackb-2 pairs "
+            "and requires it to refuse them. Offline and deterministic; it never "
+            "invokes `claude` and the live run is manual and separate."
         ),
         consumes=(
             "registered_surfaces",
