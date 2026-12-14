@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 AGENT_TYPES = frozenset({"first-principles:first-principles", "first-principles"})
@@ -86,9 +87,29 @@ def analysis_paths(transcript: Path) -> list[str]:
     return found
 
 
+def run_start(transcript: Path) -> float | None:
+    """Epoch seconds of the transcript's first timestamped entry, else None.
+
+    A file last written before this is an earlier run's, however it came to be
+    named in this run's tool calls (a Read, an `ls`, a `find`). None means the
+    transcript carries no readable timestamp, and the check is then skipped.
+    """
+    with transcript.open(encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                stamp = json.loads(line).get("timestamp")
+                if isinstance(stamp, str):
+                    return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+            except (ValueError, AttributeError):
+                continue
+    return None
+
+
 def delivery_problem(transcript: Path, cwd: Path) -> str | None:
     """None when the run delivered; otherwise what is missing, in one line."""
     paths = analysis_paths(transcript)
+    started = run_start(transcript)
+    stale: list[str] = []
     if not paths:
         return (
             "you have not created the analysis file -- no "
@@ -97,6 +118,10 @@ def delivery_problem(transcript: Path, cwd: Path) -> str | None:
     for raw in reversed(paths):
         analysis = Path(raw) if os.path.isabs(raw) else cwd / raw
         if not analysis.is_file():
+            continue
+        # 2 s of slack for filesystem timestamp granularity and clock skew.
+        if started is not None and analysis.stat().st_mtime < started - 2:
+            stale.append(raw)
             continue
         first_h2 = next(
             (
@@ -120,6 +145,11 @@ def delivery_problem(transcript: Path, cwd: Path) -> str | None:
                 "the steps after it"
             )
         return None
+    if stale:
+        return (
+            f"`{stale[-1]}` was last written before this run began -- it is an earlier "
+            "run's file, not yours; create this run's own analysis file"
+        )
     return f"`{paths[-1]}` was named in your tool calls but does not exist on disk"
 
 
@@ -282,6 +312,49 @@ def _self_test() -> int:
             "C07 named-but-absent file blocked",
             bool(r) and "does not exist" in r["reason"],
         )
+
+        # Stale file: an earlier run's assembled analysis and report, named only in
+        # a Read tool_result of this run, must not satisfy the guard.
+        stale_dir = root / "c14"
+        (stale_dir / ".first-principles").mkdir(parents=True)
+        old = 1_700_000_000
+        for fname, body in (
+            (f"analysis-{stamp}.md", assembled),
+            (f"report-{stamp}.md", report),
+        ):
+            fp = stale_dir / ".first-principles" / fname
+            fp.write_text(body)
+            os.utime(fp, (old, old))
+        t = stale_dir / "t.jsonl"
+        stamped = [
+            json.loads(ln)
+            for ln in (
+                tool_line("use", f"cat {rel}"),
+                tool_line("result", f"{rel}\n## Answer"),
+            )
+        ]
+        for i, e in enumerate(stamped):
+            e["timestamp"] = f"2026-12-14T10:00:0{i}.000Z"
+        t.write_text("\n".join(json.dumps(e) for e in stamped) + "\n")
+        stale_data = {
+            "agent_type": "first-principles:first-principles",
+            "agent_transcript_path": str(t),
+            "cwd": str(stale_dir),
+            "session_id": "selftest-c14",
+            "agent_id": "a1",
+        }
+        _block_count_file(stale_data).unlink(missing_ok=True)
+        r = decide(stale_data)
+        _block_count_file(stale_data).unlink(missing_ok=True)
+        check(
+            "C14 earlier run's assembled file named in a tool result is blocked",
+            bool(r) and "earlier run" in r["reason"],
+        )
+        # Same transcript, file written during the run: delivered, passes.
+        for fname in (f"analysis-{stamp}.md", f"report-{stamp}.md"):
+            os.utime(stale_dir / ".first-principles" / fname, None)
+        check("C15 same file written this run passes", decide(stale_data) is None)
+        _block_count_file(stale_data).unlink(missing_ok=True)
 
         # Another agent type is never blocked.
         cwd = root / "c08"
