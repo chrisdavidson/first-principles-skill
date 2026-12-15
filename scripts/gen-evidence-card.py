@@ -68,6 +68,13 @@ REPO_ROOT: Path = Path(__file__).resolve().parents[1]
 CARD_PATH: Path = REPO_ROOT / "docs" / "EVIDENCE.md"
 TRACKB_RESULT_PATH: Path = REPO_ROOT / "docs" / "data" / "trackb-result.json"
 PREREG_PATH: Path = REPO_ROOT / "docs" / "trackb-preregistration.md"
+# The superseded v9.13 run (frozen evidence -- read only, never written) and the
+# erratum that explains why it was superseded.
+SUPERSEDED_RESULT_PATH: Path = REPO_ROOT / "tests" / "trackb-run-v9.13" / "result.json"
+SUPERSEDED_ERRATUM = "docs/trackb-transport-erratum.md"
+SUPERSEDED_ERRATUM_LITERAL = (
+    "**The `null` status stands as recorded, and its meaning narrows.**"
+)
 
 GENERATED_MARKER = "<!-- GENERATED — DO NOT EDIT -->"
 
@@ -99,6 +106,9 @@ class Fact:
     literal: str  # verbatim substring that must be present in source
     bound: str  # the disclosed limit of this reading
     section: str  # which card section it belongs to
+    # Further (source, literal) pins this fact's bound rests on, each verified
+    # like `literal` (present exactly once).
+    also: tuple[tuple[str, str], ...] = ()
 
 
 # Section keys, in render order.
@@ -137,14 +147,20 @@ FACTS: tuple[Fact, ...] = (
         fact_id="MATERIAL-ERRORS",
         headline="None of the errors changed a recommendation",
         reading="zero material errors in 65 examined load-bearing claims",
-        n="65 claims across 6 analyses",
+        n="65 claims, effectively 6 documents (3 problems x 2 arms)",
         measured="2026-07-22",
         source="docs/v8.7-correctness-spot-check.md",
         literal="zero material errors were found in 65 examined load-bearing",
         bound=(
             "'Material' was defined before the results were known: an error whose "
             "correction would change the recommendation or its direction. Six of the "
-            "65 claims were still simply wrong."
+            "65 claims were still simply wrong. The 65 claims are not 65 independent "
+            "observations: they are clustered inside six documents (three problems, "
+            "each answered twice), so the effective sample is six, arguably three. "
+            "Zero material errors in six documents still allows, at 95% confidence "
+            "(exact binomial, 1 - 0.05^(1/6)), up to about 39% of documents carrying "
+            "one; treating the three problems as the independent units, about 63%. "
+            "It is a floor on how bad things were, not a rate."
         ),
         section=SEC_OUTPUT,
     ),
@@ -162,9 +178,25 @@ FACTS: tuple[Fact, ...] = (
         bound=(
             "One six-document sample. It is why this page publishes no composite "
             "quality score — but it does not prove the rubric is worthless, only that "
-            "it is a formatting instrument being asked a question it cannot answer."
+            "it is a formatting instrument being asked a question it cannot answer. "
+            "Of the two divergent cases, the first (the most accurate document, "
+            "condA-P2, failing) rests on a verdict that flipped from FAIL to PASS when "
+            "its identical, unchanged text was re-judged on another day, so it may "
+            "not be a stable divergence at all. The second (the least accurate "
+            "document, condA-P3, passing) held on the same re-judge (PASS to PASS, "
+            "all six bands reproduced exactly) and carries the finding on its own."
         ),
         section=SEC_HONESTY,
+        also=(
+            (
+                "docs/v8.7-quality-baseline-freeze.md",
+                "| condA-P2 | 11 | 12 | 5/6 | +1 | **FAIL → PASS (VERDICT FLIP)** |",
+            ),
+            (
+                "docs/v8.7-quality-baseline-freeze.md",
+                "| condA-P3 | 12 | 12 | **6/6 (exact)** | +0 | PASS → PASS |",
+            ),
+        ),
     ),
     Fact(
         fact_id="REAL-USE-CONFORMED-LESS",
@@ -211,7 +243,10 @@ FACTS: tuple[Fact, ...] = (
         n="6 documents (3 problems × 2 arms)",
         measured="2026-07-22",
         source="docs/v8.6-quality-ab-experiment.md",
-        literal="2/3 PASS",
+        literal=(
+            "**Arm A: 2/3 PASS, band total 35, mean 11.67.\n"
+            "Arm B: 2/3 PASS, band total 35, mean 11.67.**"
+        ),
         bound=(
             "The contrast tested was a 3.6% change in the agent's instruction length. "
             "It supports 'this particular compression cost nothing measurable', not "
@@ -227,7 +262,7 @@ FACTS: tuple[Fact, ...] = (
         n="13 adversarial fixtures",
         measured="2026-09-18",
         source="docs/conformance-baseline.md",
-        literal="10 of 13",
+        literal="**False-negative rate:** 10 of 13 corpus items' catalogued falsehood",
         bound=(
             "This is published so that a clean reading from that detector is read "
             "correctly: it means the instrument found nothing, never that the analysis "
@@ -243,7 +278,7 @@ FACTS: tuple[Fact, ...] = (
         n="8 live runs",
         measured="2026-09-06",
         source="docs/conformance-baseline.md",
-        literal="5 of 8",
+        literal="**Live conformance rate:** 5 of 8 runs attempted scored zero form defects",
         bound=(
             "Conditional on the agent having been dispatched — it is not an "
             "end-to-end rate for an ordinary user prompt. One failing run had 31 of 31 "
@@ -283,6 +318,19 @@ def verify_facts(facts: tuple[Fact, ...] = FACTS, root: Path = REPO_ROOT) -> lis
         if required not in present_sections:
             problems.append(f"no fact carries required section {required!r}")
 
+    erratum = root / SUPERSEDED_ERRATUM
+    if not erratum.is_file():
+        problems.append(f"{SUPERSEDED_ERRATUM} does not exist")
+    else:
+        problems.extend(
+            _literal_problems(
+                "TRACKB-SUPERSEDED",
+                SUPERSEDED_ERRATUM,
+                SUPERSEDED_ERRATUM_LITERAL,
+                erratum.read_text(encoding="utf-8"),
+            )
+        )
+
     seen: set[str] = set()
     for fact in facts:
         if fact.fact_id in seen:
@@ -298,13 +346,42 @@ def verify_facts(facts: tuple[Fact, ...] = FACTS, root: Path = REPO_ROOT) -> lis
             problems.append(f"{fact.fact_id}: source {fact.source} does not exist")
             continue
         text = src.read_text(encoding="utf-8")
-        if fact.literal not in text:
-            problems.append(
-                f"{fact.fact_id}: pinned literal not found in {fact.source} — "
-                f"the published reading no longer matches its source: {fact.literal!r}"
+        problems.extend(_literal_problems(fact.fact_id, fact.source, fact.literal, text))
+        for also_source, also_literal in fact.also:
+            also_src = root / also_source
+            if not also_src.is_file():
+                problems.append(
+                    f"{fact.fact_id}: source {also_source} does not exist"
+                )
+                continue
+            problems.extend(
+                _literal_problems(
+                    fact.fact_id,
+                    also_source,
+                    also_literal,
+                    also_src.read_text(encoding="utf-8"),
+                )
             )
 
     return problems
+
+
+def _literal_problems(fact_id: str, source: str, literal: str, text: str) -> list[str]:
+    """A pin must occur exactly once: a literal that occurs twice survives an
+    edit to either occurrence, so it does not pin the reading it is cited for."""
+    count = text.count(literal)
+    if count == 0:
+        return [
+            f"{fact_id}: pinned literal not found in {source} — "
+            f"the published reading no longer matches its source: {literal!r}"
+        ]
+    if count > 1:
+        return [
+            f"{fact_id}: pinned literal is ambiguous in {source} — it occurs "
+            f"{count} times, so editing one occurrence would not break generation: "
+            f"{literal!r}"
+        ]
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -365,6 +442,20 @@ def load_trackb(path: Path = TRACKB_RESULT_PATH) -> dict | None:
     return data
 
 
+def load_superseded(path: Path = SUPERSEDED_RESULT_PATH) -> dict:
+    """Read the superseded v9.13 run's recorded result, for disclosure only."""
+    if not path.is_file():
+        raise EvidenceError(f"{path} (the superseded v9.13 record) does not exist")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise EvidenceError(f"{path} is not valid JSON: {exc}") from exc
+    for field in ("status", "observed_effect", "reason", "run_id"):
+        if not isinstance(data, dict) or field not in data:
+            raise EvidenceError(f"{path} missing field {field!r}")
+    return data
+
+
 def trackb_publishable(result: dict | None) -> bool:
     """True only for a cleared run. Null/inconclusive/absent all render nothing."""
     return bool(result) and result.get("status") == "cleared"
@@ -407,6 +498,7 @@ def _rel_link(source: str) -> str:
 def render(
     facts: tuple[Fact, ...] = FACTS,
     trackb: dict | None = None,
+    superseded: dict | None = None,
 ) -> str:
     lines: list[str] = [
         GENERATED_MARKER,
@@ -526,6 +618,27 @@ def render(
                     "",
                 ]
             )
+        if trackb.get("supersedes"):
+            # A cleared result that replaced an earlier null must not be shown
+            # alone: the earlier run is disclosed beside it, read from its record.
+            old = superseded if superseded is not None else load_superseded()
+            lines.extend(
+                [
+                    (
+                        f"**An earlier run of this comparison, v9.13 (`{old['run_id']}`), came "
+                        f"out `{old['status']}`:** {old['observed_effect']} ({old['reason']}). "
+                        "It has been superseded, not deleted: an erratum found that its "
+                        "agent-arm captures were the main session's summary of the agent's "
+                        "analysis rather than the analysis itself, so it answered a narrower "
+                        "question than the one pre-registered. The result above is the "
+                        "re-registered run, scored on the agent's own delivered document. "
+                        "Two runs were made and the first was null; read the cleared one "
+                        "with that in mind. "
+                        f"See [the erratum]({_rel_link(SUPERSEDED_ERRATUM)})."
+                    ),
+                    "",
+                ]
+            )
         lines.extend(
             [
                 "The effect threshold and the full analysis plan were fixed in writing",
@@ -638,7 +751,11 @@ def describe() -> dict:
         # DECLARED: the product surface this gate guards.
         "registered_surfaces": ["docs/EVIDENCE.md"],
         # OBSERVED: the source files the live leg actually re-reads each run.
-        "checked_files": sorted({f.source for f in FACTS}),
+        "checked_files": sorted(
+            {f.source for f in FACTS}
+            | {src for f in FACTS for src, _ in f.also}
+            | {SUPERSEDED_ERRATUM}
+        ),
         # A zero reached by emptying the registry must be distinguishable from
         # a zero reached by every literal locating; this is that floor.
         "population_floors": {"facts": _MIN_FACTS},
@@ -860,6 +977,100 @@ def _c13_trackb2_requires_and_renders_caveat(tmp_root: Path) -> str | None:
     return None
 
 
+def _copy_sources_root(tmp_root: Path, name: str) -> Path:
+    """A throwaway root holding copies of every cited source (never the originals)."""
+    import shutil
+
+    root = tmp_root / name
+    srcs = {f.source for f in FACTS} | {src for f in FACTS for src, _ in f.also}
+    for rel in srcs | {SUPERSEDED_ERRATUM}:
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / rel, dest)
+    return root
+
+
+def _c14_one_occurrence_edit_breaks_generation(tmp_root: Path) -> str | None:
+    """The formerly ambiguous pins ('10 of 13', '5 of 8' each occur twice in
+    docs/conformance-baseline.md): editing the occurrence each fact is cited
+    for must fail verification, and so must a pin that occurs twice."""
+    root = _copy_sources_root(tmp_root, "c14")
+    if verify_facts(root=root):
+        return "pristine source copy did not verify: " + "; ".join(verify_facts(root=root))
+    base = root / "docs" / "conformance-baseline.md"
+    original = base.read_text(encoding="utf-8")
+    for fact_id, old, new in (
+        ("DETECTOR-SENSITIVITY", "10 of 13 corpus items'", "9 of 13 corpus items'"),
+        ("LIVE-CONFORMANCE", "5 of 8 runs attempted", "6 of 8 runs attempted"),
+    ):
+        if original.count(old) != 1:
+            return f"{fact_id}: expected exactly one {old!r} in the baseline copy"
+        base.write_text(original.replace(old, new), encoding="utf-8")
+        if not any(p.startswith(f"{fact_id}:") for p in verify_facts(root=root)):
+            return f"{fact_id}: editing its cited occurrence did not fail verification"
+    base.write_text(original, encoding="utf-8")
+    # A literal that occurs twice must be flagged as ambiguous.
+    twin = FACTS[0].__class__(**{**FACTS[0].__dict__, "literal": "10 of 13", "source": "docs/conformance-baseline.md", "fact_id": "TWIN", "also": ()})
+    if not any("ambiguous" in p for p in verify_facts((twin,) + FACTS[1:], root=root)):
+        return "a literal occurring twice was not flagged as ambiguous"
+    return None
+
+
+def _c15_superseded_null_disclosed(tmp_root: Path) -> str | None:
+    """A cleared result that supersedes the v9.13 null renders the disclosure
+    (from the frozen record, not typed), and cannot render without its record."""
+    cleared = {
+        "status": "cleared",
+        "preregistered_threshold": "t",
+        "observed_effect": "agent arm scored +1.0 points higher",
+        "n_per_arm": 10,
+        "measured": "2026-01-01",
+        "run_id": "r",
+        "supersedes": "trackb",
+    }
+    out = render(trackb=cleared)
+    if "v9.13" not in out or "trackb-transport-erratum.md" not in out:
+        return "cleared record that supersedes v9.13 did not disclose the v9.13 null"
+    old = load_superseded()
+    if old["observed_effect"] not in out:
+        return "the disclosure did not carry the v9.13 record's own observed_effect"
+    missing = tmp_root / "no-such-result.json"
+    try:
+        load_superseded(missing)
+    except EvidenceError:
+        pass
+    else:
+        return "a missing v9.13 record was accepted"
+    no_super = {k: v for k, v in cleared.items() if k != "supersedes"}
+    if "An earlier run of this comparison" in render(trackb=no_super):
+        return "disclosure rendered for a record that supersedes nothing"
+    root = _copy_sources_root(tmp_root, "c15")
+    err = root / SUPERSEDED_ERRATUM
+    err.write_text(
+        err.read_text(encoding="utf-8").replace("stands as recorded", "stands"),
+        encoding="utf-8",
+    )
+    if not any(p.startswith("TRACKB-SUPERSEDED") for p in verify_facts(root=root)):
+        return "editing the erratum's pinned sentence did not fail verification"
+    return None
+
+
+def _c16_bounds_state_clustering_and_flip() -> str | None:
+    """The two bounds this page owes: clustered n for the 65-claim result, and
+    the flipped verdict under one of the two divergence cases."""
+    by_id = {f.fact_id: f for f in FACTS}
+    if "effectively 6 documents" not in by_id["MATERIAL-ERRORS"].n:
+        return "MATERIAL-ERRORS n does not state the effective sample"
+    if "clustered" not in by_id["MATERIAL-ERRORS"].bound:
+        return "MATERIAL-ERRORS bound does not disclose the clustering"
+    bound = by_id["CONFORMANCE-NOT-CORRECTNESS"].bound
+    if "flipped from FAIL to PASS" not in bound:
+        return "CONFORMANCE-NOT-CORRECTNESS bound does not disclose the flipped verdict"
+    if not by_id["CONFORMANCE-NOT-CORRECTNESS"].also:
+        return "the flipped-verdict disclosure is not pinned to its source"
+    return None
+
+
 _CONTROLS: tuple[tuple[str, object], ...] = (
     ("C01-literals-located", _c01_all_literals_located),
     ("C02-corrupted-literal-caught", _c02_corrupted_literal_is_caught),
@@ -877,6 +1088,12 @@ _CONTROLS: tuple[tuple[str, object], ...] = (
         "C13-trackb2-requires-and-renders-caveat",
         _c13_trackb2_requires_and_renders_caveat,
     ),
+    (
+        "C14-one-occurrence-edit-breaks-generation",
+        _c14_one_occurrence_edit_breaks_generation,
+    ),
+    ("C15-superseded-null-disclosed", _c15_superseded_null_disclosed),
+    ("C16-bounds-state-clustering-and-flip", _c16_bounds_state_clustering_and_flip),
 )
 
 

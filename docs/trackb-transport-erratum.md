@@ -3,8 +3,9 @@
 **Raised:** 2026-09-26 · **Tier:** product (`docs/PROCESS.md` §2 — a false sentence on a
 committed evidence surface is product regardless of whether its subject is apparatus)
 **Concerns:** `tests/trackb-run-v9.13/` (frozen), `docs/trackb-preregistration.md` §7
-**Does not concern:** `docs/EVIDENCE.md`, which publishes no comparative claim — the null
-result was never published, and `gen-evidence-card.py` controls C06/C07 kept it unpublished.
+**Does not concern:** the cleared `trackb-2` result on `docs/EVIDENCE.md`, which supersedes
+this run; the card discloses this null beside it (`gen-evidence-card.py` control C15). The v9.13
+null itself was never published as a result, and controls C06/C07 keep any null unpublished.
 
 ---
 
