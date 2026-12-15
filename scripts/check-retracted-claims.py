@@ -1041,6 +1041,17 @@ REGISTRY: tuple[RetractedClaim, ...] = (
             "Falsifier: python3 tests/audit-first/run_audit.py held."
         ),
     ),
+    RetractedClaim(
+        literal="registered in no CI job",
+        retracted_by="999.196 review of the delivery guard (rec 6): CHAIN-JUDGE help text",
+        corrected=(
+            "scripts/check-claim-chain-judge.py said the judge was registered in no "
+            "CI job and no battery entry. Its --self-test is registered in both "
+            "(CHAIN-JUDGE: .github/workflows/validation.yml and "
+            "scripts/check-firewall-battery.sh); only the live reading is ungated. "
+            "Falsifier: python3 scripts/check-registration.py --self-test."
+        ),
+    ),
 )
 
 

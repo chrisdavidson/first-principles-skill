@@ -81,9 +81,9 @@ assumed:
 
 Disclosed bounds
 ----------------
-(a) **This is a measurement, never a gate.** It is registered in no CI job and
-    in no `scripts/check-firewall-battery.sh` entry, and it exits 0 whatever
-    the verdicts say. A live reading carries its N and is an observation:
+(a) **This is a measurement, never a gate.** Only its offline `--self-test` is
+    registered (CHAIN-JUDGE: a CI job and a battery entry); the live reading
+    is gated nowhere, and it exits 0 whatever the verdicts say. A live reading carries its N and is an observation:
     `docs/v8.7-constraint-teardown.md` §2 item 3 bars a K-of-N live
     result from gating a phase, measured on the S-P04 vector swinging
     2/5 -> 0/5 -> 2/5 with no source change.
@@ -899,8 +899,8 @@ def render_report(docs: list[DocResult]) -> str:
     lines.append(
         f"N = {len(docs)} document(s), {judged} judged claim(s). "
         "This is an observation, not a gate: `docs/v8.7-constraint-teardown.md` "
-        "section 2 item 3 bars a K-of-N live result from gating a phase, and this "
-        "tool is registered in no CI job and no battery entry."
+        "section 2 item 3 bars a K-of-N live result from gating a phase, and "
+        "only this tool's offline --self-test is registered (CHAIN-JUDGE)."
     )
     lines.append("")
     lines.append(
@@ -2265,7 +2265,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=(
             "Ask, per claim, whether the derivation chain it names supports it. "
-            "A measurement, never a gate: registered in no CI job and no battery entry."
+            "A measurement, never a gate: only its offline --self-test is registered (CHAIN-JUDGE)."
         )
     )
     ap.add_argument("--analysis", nargs="+", help="one or more analysis .md files")
