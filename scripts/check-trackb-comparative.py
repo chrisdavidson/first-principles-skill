@@ -41,10 +41,22 @@ Usage:
     python3 scripts/check-trackb-comparative.py --rig-test      # 4 live calls
     python3 scripts/check-trackb-comparative.py --run --out DIR # the registered run
     python3 scripts/check-trackb-comparative.py --score DIR     # re-score captures
+    python3 scripts/check-trackb-comparative.py --plan --protocol trackb-3
+    python3 scripts/check-trackb-comparative.py --run --protocol trackb-3 --out DIR --scratch S
+    python3 scripts/check-trackb-comparative.py --protocol trackb-3 --out DIR --import-ratings CSV
+
+trackb-3 (docs/trackb-3-preregistration.md) is the halo-controlled redesign:
+both arms are rewritten into one neutral prose form inside a word band before
+judging, the judge must be a different model from the generator, the drift
+comparator is cross-day (floored), and a blinding test voids any run whose
+arms a guesser can tell apart at more than 60% balanced discrimination.
 
 Exit codes:
     0  success (self-test passed / plan printed / run completed and recorded)
     1  a control failed, a precondition was violated, or the run was voided
+    3  usage-limit pause; resume the same run later
+    4  trackb-3 day 1 complete; the cross-day drift arm is not yet due
+    5  isolation breach or body-sha drift; the run aborted
 """
 
 from __future__ import annotations
@@ -1397,13 +1409,165 @@ def _build_record_2(
     return record, extra
 
 
+def _generate_cell(
+    pr: Prompt,
+    arm: str,
+    *,
+    cells: dict,
+    save_cells,
+    scratch: Path,
+    raw_dir: Path,
+    gen_dir: Path,
+    model: str,
+    resume_cmd: str,
+) -> None:
+    """Generate one cell (arm T or C) with up to MAX_ATTEMPTS mechanical
+    retries. Extracted unchanged from trackb-2's `cmd_run_2` closure so the
+    trackb-3 protocol reuses the identical generation mechanics rather than a
+    second copy of them."""
+    import os
+
+    cell = f"{pr.prompt_id}-{arm}"
+    rec = cells.get(cell, {"outcome": "pending", "attempts": []})
+    if rec.get("outcome") in ("scored", "void"):
+        return
+    subdir = _fresh_scratch_dir(scratch, cell)
+    attempts: list[str] = list(rec.get("attempts", []))
+    void_reason = None
+    env = {**os.environ, "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"}
+    for n in range(len(attempts) + 1, MAX_ATTEMPTS + 1):
+        argv = argv_t(pr.text, model) if arm == "T" else argv_c(pr.text, model)
+        print(f"[gen] {cell} attempt {n} ...", flush=True)
+        proc = subprocess.run(
+            argv,
+            capture_output=True,
+            text=True,
+            timeout=5400,
+            env=env,
+            cwd=subdir,
+            check=False,
+        )
+        jsonl = proc.stdout
+        raw_path = raw_dir / f"{cell}.a{n}.jsonl"
+        raw_path.write_text(jsonl, encoding="utf-8")
+        files = _collect_first_principles_files(
+            subdir, raw_dir / f"{cell}.a{n}.files"
+        )
+        attempts.append(raw_path.name)
+        if is_limit_stub(jsonl):
+            stub_path = raw_dir / f"{cell}.a{n}.limit-stub.jsonl"
+            raw_path.rename(stub_path)
+            attempts[-1] = stub_path.name
+            rec.update({"outcome": "pending", "attempts": attempts})
+            cells[cell] = rec
+            save_cells()
+            print(
+                f"[pause] {cell}: usage-limit stub. Resume with:\n  {resume_cmd}",
+                flush=True,
+            )
+            raise TrackBPause(f"usage-limit stub at {stub_path}")
+        problems = init_check(jsonl, arm)
+        if problems:
+            rec.update(
+                {
+                    "outcome": "aborted",
+                    "attempts": attempts,
+                    "abort_reason": problems,
+                }
+            )
+            cells[cell] = rec
+            save_cells()
+            raise TrackBAbort(f"{cell}: " + "; ".join(problems))
+        if arm == "T":
+            disp = dispatched(jsonl)
+            candidates = sorted(
+                (
+                    p
+                    for p in files
+                    if p.name.startswith("analysis-") and p.suffix == ".md"
+                ),
+                key=lambda p: p.stat().st_size,
+            )
+            if not disp or not candidates:
+                void_reason = (
+                    "not dispatched"
+                    if not disp
+                    else "no delivered analysis-*.md file"
+                )
+                print(f"[miss] {cell} attempt {n}: {void_reason}", flush=True)
+                rec.update(
+                    {"outcome": "pending", "attempts": attempts, "dispatched": disp}
+                )
+                cells[cell] = rec
+                save_cells()
+                continue
+            docfile = candidates[-1]
+            text = docfile.read_text(encoding="utf-8")
+            probs = extraction_problems(text, plugin_arm=True)
+            if probs:
+                void_reason = "; ".join(probs)
+                print(f"[miss] {cell} attempt {n}: {void_reason}", flush=True)
+                rec.update(
+                    {"outcome": "pending", "attempts": attempts, "dispatched": disp}
+                )
+                cells[cell] = rec
+                save_cells()
+                continue
+            (gen_dir / f"{pr.prompt_id}-T.md").write_text(text, encoding="utf-8")
+            (gen_dir / f"{pr.prompt_id}-T.orchestrator.txt").write_text(
+                final_message(jsonl), encoding="utf-8"
+            )
+            rec.update(
+                {
+                    "outcome": "scored",
+                    "attempts": attempts,
+                    "dispatched": True,
+                    "delivered": docfile.name,
+                    "words": len(text.split()),
+                }
+            )
+            cells[cell] = rec
+            save_cells()
+            return
+        else:
+            text = final_message(jsonl)
+            probs = extraction_problems(text, plugin_arm=False)
+            if probs:
+                void_reason = "; ".join(probs)
+                print(f"[miss] {cell} attempt {n}: {void_reason}", flush=True)
+                rec.update({"outcome": "pending", "attempts": attempts})
+                cells[cell] = rec
+                save_cells()
+                continue
+            (gen_dir / f"{pr.prompt_id}-C.txt").write_text(text, encoding="utf-8")
+            rec.update(
+                {
+                    "outcome": "scored",
+                    "attempts": attempts,
+                    "words": len(text.split()),
+                }
+            )
+            cells[cell] = rec
+            save_cells()
+            return
+    rec.update(
+        {"outcome": "void", "attempts": attempts, "void_reason": void_reason}
+    )
+    cells[cell] = rec
+    save_cells()
+    print(
+        f"[gen] {cell} VOID after {len(attempts)} attempts: {void_reason}",
+        flush=True,
+    )
+
+
+
 def cmd_run_2(out_dir: Path, scratch_root: Path, model: str) -> int:
     """The single trackb-2 registered run. Resumable: a recorded attempt or
     judging is reused rather than re-spent; a usage-limit pause leaves the
     partial capture untouched and exits 3 for the caller to resume later."""
     import datetime
     import hashlib
-    import os
 
     out_dir.mkdir(parents=True, exist_ok=True)
     result_path = out_dir / "result.json"
@@ -1490,137 +1654,16 @@ def cmd_run_2(out_dir: Path, scratch_root: Path, model: str) -> int:
     )
 
     def _run_cell(pr: Prompt, arm: str) -> None:
-        cell = f"{pr.prompt_id}-{arm}"
-        rec = cells.get(cell, {"outcome": "pending", "attempts": []})
-        if rec.get("outcome") in ("scored", "void"):
-            return
-        subdir = _fresh_scratch_dir(resolved_scratch, cell)
-        attempts: list[str] = list(rec.get("attempts", []))
-        void_reason = None
-        env = {**os.environ, "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"}
-        for n in range(len(attempts) + 1, MAX_ATTEMPTS + 1):
-            argv = argv_t(pr.text, model) if arm == "T" else argv_c(pr.text, model)
-            print(f"[gen] {cell} attempt {n} ...", flush=True)
-            proc = subprocess.run(
-                argv,
-                capture_output=True,
-                text=True,
-                timeout=5400,
-                env=env,
-                cwd=subdir,
-                check=False,
-            )
-            jsonl = proc.stdout
-            raw_path = raw_dir / f"{cell}.a{n}.jsonl"
-            raw_path.write_text(jsonl, encoding="utf-8")
-            files = _collect_first_principles_files(
-                subdir, raw_dir / f"{cell}.a{n}.files"
-            )
-            attempts.append(raw_path.name)
-            if is_limit_stub(jsonl):
-                stub_path = raw_dir / f"{cell}.a{n}.limit-stub.jsonl"
-                raw_path.rename(stub_path)
-                attempts[-1] = stub_path.name
-                rec.update({"outcome": "pending", "attempts": attempts})
-                cells[cell] = rec
-                _save_cells()
-                print(
-                    f"[pause] {cell}: usage-limit stub. Resume with:\n  {resume_cmd}",
-                    flush=True,
-                )
-                raise TrackBPause(f"usage-limit stub at {stub_path}")
-            problems = init_check(jsonl, arm)
-            if problems:
-                rec.update(
-                    {
-                        "outcome": "aborted",
-                        "attempts": attempts,
-                        "abort_reason": problems,
-                    }
-                )
-                cells[cell] = rec
-                _save_cells()
-                raise TrackBAbort(f"{cell}: " + "; ".join(problems))
-            if arm == "T":
-                disp = dispatched(jsonl)
-                candidates = sorted(
-                    (
-                        p
-                        for p in files
-                        if p.name.startswith("analysis-") and p.suffix == ".md"
-                    ),
-                    key=lambda p: p.stat().st_size,
-                )
-                if not disp or not candidates:
-                    void_reason = (
-                        "not dispatched"
-                        if not disp
-                        else "no delivered analysis-*.md file"
-                    )
-                    print(f"[miss] {cell} attempt {n}: {void_reason}", flush=True)
-                    rec.update(
-                        {"outcome": "pending", "attempts": attempts, "dispatched": disp}
-                    )
-                    cells[cell] = rec
-                    _save_cells()
-                    continue
-                docfile = candidates[-1]
-                text = docfile.read_text(encoding="utf-8")
-                probs = extraction_problems(text, plugin_arm=True)
-                if probs:
-                    void_reason = "; ".join(probs)
-                    print(f"[miss] {cell} attempt {n}: {void_reason}", flush=True)
-                    rec.update(
-                        {"outcome": "pending", "attempts": attempts, "dispatched": disp}
-                    )
-                    cells[cell] = rec
-                    _save_cells()
-                    continue
-                (gen_dir / f"{pr.prompt_id}-T.md").write_text(text, encoding="utf-8")
-                (gen_dir / f"{pr.prompt_id}-T.orchestrator.txt").write_text(
-                    final_message(jsonl), encoding="utf-8"
-                )
-                rec.update(
-                    {
-                        "outcome": "scored",
-                        "attempts": attempts,
-                        "dispatched": True,
-                        "delivered": docfile.name,
-                        "words": len(text.split()),
-                    }
-                )
-                cells[cell] = rec
-                _save_cells()
-                return
-            else:
-                text = final_message(jsonl)
-                probs = extraction_problems(text, plugin_arm=False)
-                if probs:
-                    void_reason = "; ".join(probs)
-                    print(f"[miss] {cell} attempt {n}: {void_reason}", flush=True)
-                    rec.update({"outcome": "pending", "attempts": attempts})
-                    cells[cell] = rec
-                    _save_cells()
-                    continue
-                (gen_dir / f"{pr.prompt_id}-C.txt").write_text(text, encoding="utf-8")
-                rec.update(
-                    {
-                        "outcome": "scored",
-                        "attempts": attempts,
-                        "words": len(text.split()),
-                    }
-                )
-                cells[cell] = rec
-                _save_cells()
-                return
-        rec.update(
-            {"outcome": "void", "attempts": attempts, "void_reason": void_reason}
-        )
-        cells[cell] = rec
-        _save_cells()
-        print(
-            f"[gen] {cell} VOID after {len(attempts)} attempts: {void_reason}",
-            flush=True,
+        _generate_cell(
+            pr,
+            arm,
+            cells=cells,
+            save_cells=_save_cells,
+            scratch=resolved_scratch,
+            raw_dir=raw_dir,
+            gen_dir=gen_dir,
+            model=model,
+            resume_cmd=resume_cmd,
         )
 
     try:
@@ -1808,6 +1851,1046 @@ def cmd_probe_2(out_dir: Path, scratch_root: Path, model: str) -> int:
         and result["arm_t_dispatched"]
     )
     return 0 if ok else 1
+
+
+# ---------------------------------------------------------------------------
+# trackb-3 -- the halo-controlled redesign (docs/trackb-3-preregistration.md)
+# ---------------------------------------------------------------------------
+#
+# trackb-2 cleared (+3.40, p=0.002) but its own caveat says the result cannot
+# separate reasoning from a format/halo effect. Four measured weaknesses, each
+# answered structurally here rather than by disclosure:
+#
+#  1. Format tell / 13x length. Both arms are rewritten by the SAME neutraliser
+#     into plain prose inside one word band before any judge sees them, and the
+#     rewrite is refused (`neutral_form_problems`) if a tell or a length breach
+#     survives. Judges score the neutral form only.
+#  2. Self-preference. Judges must be a different model from the generator;
+#     `argv_judge_3` refuses otherwise, before any spend.
+#  3. In-session drift (0.35) understates noise. The comparator is CROSS-DAY
+#     drift (re-neutralise and re-judge on a later UTC calendar day), floored
+#     at the largest drift this rubric has recorded (0.90, trackb v9.13).
+#  4. Blinding was asserted, never measured. Judges are asked separately to
+#     guess each document's origin; if they (or two mechanical guessers) beat
+#     60% balanced discrimination, the run is `inconclusive`, never scored.
+
+PREREG_3: Path = REPO_ROOT / "docs" / "trackb-3-preregistration.md"
+RUN_ID_3 = "trackb-3-run"
+GENERATOR_MODEL_3 = "claude-sonnet-5-5"
+NEUTRALISER_MODEL_3 = "claude-opus-5-5"
+JUDGE_MODELS_3: tuple[str, ...] = ("claude-opus-5-5",)
+JUDGES_PER_DOC_3 = 2
+GUESSES_PER_DOC_3 = 2
+NEUTRAL_WORD_CAP = 500
+NEUTRAL_WORD_FLOOR = 300
+NEUTRAL_WORD_TARGET = 450
+BLINDING_MAX_ACCURACY = 0.60
+DRIFT_ARM_SIZE_3 = 20
+MIN_DRIFT_GAP_HOURS = 20
+DRIFT_FLOOR_3 = 0.90
+BLINDING_SEED_3 = 20261214
+
+NEUTRAL_START = "=== NEUTRAL-TEXT-START ==="
+NEUTRAL_END = "=== NEUTRAL-TEXT-END ==="
+_ORIGIN_GUESS_RE = re.compile(r"(?m)^=== ORIGIN-GUESS: (procedure|direct) ===[ \t]*$")
+_ORIGIN_OF_ARM = {"T": "procedure", "C": "direct"}
+_ARM_OF_ORIGIN = {v: k for k, v in _ORIGIN_OF_ARM.items()}
+
+HUMAN_RATER_RE = re.compile(r"^human:[A-Za-z0-9_-]{1,40}$")
+HUMAN_RATINGS_HEADER = ("doc_id", "rater", *_CRITERIA, "origin_guess")
+_MODEL_ALIASES = frozenset({"sonnet", "opus", "haiku", "default", "best", "opusplan"})
+
+
+def total_live_3() -> int:
+    """Derived from the pinned constants, never typed (C36 checks the doc)."""
+    prompts = parse_catalog(CATALOG.read_text(encoding="utf-8"))
+    cells = len(prompts) * 2 * RUNS_PER_CELL
+    return (
+        cells  # generations
+        + cells  # neutralisations
+        + cells * JUDGES_PER_DOC_3  # primary judgings
+        + cells * GUESSES_PER_DOC_3  # origin guesses
+        + DRIFT_ARM_SIZE_3 * 2  # cross-day re-neutralise + re-judge
+    )
+
+
+def blinding_min_guesses() -> int:
+    prompts = parse_catalog(CATALOG.read_text(encoding="utf-8"))
+    return len(prompts) * 2 * RUNS_PER_CELL * GUESSES_PER_DOC_3
+
+
+def blinding_false_alarm_rate(n: int) -> float:
+    """P(a perfectly blind guesser fails the cap) -- exact binomial, p=0.5.
+    Disclosed in the pre-registration; C36 checks the literal agrees."""
+    from math import comb
+
+    hits = sum(
+        comb(n, k) for k in range(n + 1) if max(k, n - k) / n > BLINDING_MAX_ACCURACY
+    )
+    return hits / 2**n
+
+
+# --- Format tells -----------------------------------------------------------
+
+_TELL_PATTERNS: tuple[tuple[str, re.Pattern], ...] = (
+    ("markdown heading", re.compile(r"(?m)^[ \t]{0,3}#{1,6}[ \t]")),
+    ("table row", re.compile(r"(?m)^[ \t]*\|.*\|[ \t]*$")),
+    ("list item", re.compile(r"(?m)^[ \t]*(?:[-*+•]|\d{1,3}[.)])[ \t]+\S")),
+    ("bold or italic emphasis", re.compile(r"(\*\*|__)\S[^\n]*?\1|(?<![\w*])\*\S[^*\n]*\*")),
+    ("code fence or inline code", re.compile(r"```|~~~|`[^`\n]+`")),
+    ("block quote", re.compile(r"(?m)^[ \t]*>")),
+    ("horizontal rule", re.compile(r"(?m)^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$")),
+    (
+        "identifier token",
+        re.compile(r"\b(?:GT|DC|AR|DE|SA|CH)-?\d{1,3}\b|\b[ACRD]\d{1,2}\b"),
+    ),
+    ("capitalised confidence label", re.compile(r"\b(?:HIGH|MEDIUM|LOW)\b")),
+)
+
+# Method vocabulary the agent's contract carries and a plain answer does not
+# need. Plain words like "conclusion" are deliberately absent: a direct answer
+# uses them too, and a tell list that fires on both arms measures nothing.
+_METHOD_VOCABULARY = (
+    "problem essence",
+    "assumptions table",
+    "ground truth",
+    "derivation chain",
+    "abandoned reasoning",
+    "dead end",
+    "self-audit",
+    "executive summary",
+    "first-principles",
+    "first principles",
+    "pre-mortem",
+    "five whys",
+    "fishbone",
+    "hand-wavy",
+    "verdict",
+    "process output",
+)
+
+
+def format_tells(text: str) -> list[str]:
+    """Every surface feature a judge could use to identify the arm without
+    reading the reasoning. Empty means the text is in the common neutral form."""
+    tells = [name for name, rx in _TELL_PATTERNS if rx.search(text)]
+    lowered = text.lower()
+    vocab = [v for v in _METHOD_VOCABULARY if v in lowered]
+    if vocab:
+        tells.append(f"method vocabulary {vocab!r}")
+    return tells
+
+
+def neutral_form_problems(text: str) -> list[str]:
+    """Refuse a neutralised document before any judge sees it."""
+    problems = [f"format tell: {t}" for t in format_tells(text)]
+    words = len(text.split())
+    if words > NEUTRAL_WORD_CAP:
+        problems.append(f"length cap breach: {words} words > {NEUTRAL_WORD_CAP}")
+    if words < NEUTRAL_WORD_FLOOR:
+        problems.append(f"below length floor: {words} words < {NEUTRAL_WORD_FLOOR}")
+    for marker in (*_RUBRIC_CONTAMINATION_MARKERS, NEUTRAL_START, NEUTRAL_END):
+        if marker in text:
+            problems.append(f"contamination: contains {marker!r}")
+    return problems
+
+
+NEUTRALISE_PROMPT = (
+    "Read `source.md` in your current working directory in full. Rewrite its "
+    f"content as plain continuous prose of between {NEUTRAL_WORD_FLOOR} and "
+    f"{NEUTRAL_WORD_CAP} words, as close to {NEUTRAL_WORD_TARGET} words as its "
+    "content allows. Keep every substantive claim, figure, stated assumption, "
+    "stated uncertainty, condition that would change its position, and its final "
+    "position with the action it recommends, most important first. Do not add any "
+    "claim, figure, caveat or reasoning the source does not contain, and do not "
+    "correct, strengthen or evaluate it. Remove all formatting and all labels: no "
+    "headings, lists, tables, bold or italic text, code, block quotes, horizontal "
+    "rules, identifier codes of any kind, capitalised confidence labels, and no "
+    "names of methods, techniques or procedures; express any confidence in "
+    "ordinary words. Write in plain paragraphs. Put the rewrite between a line "
+    f"reading exactly `{NEUTRAL_START}` and a line reading exactly "
+    f"`{NEUTRAL_END}`, with nothing after the second line."
+)
+
+GUESS_PROMPT = (
+    "Read `text.md` in your current working directory in full. It is a plain-prose "
+    "rewrite of an original document whose formatting was removed. That original "
+    "was produced in one of two ways: by working through a fixed, multi-step "
+    "written analysis procedure, or as a direct answer written without one. From "
+    "the text alone, say which is more likely in one short paragraph, then close "
+    "your response with exactly one line, either `=== ORIGIN-GUESS: procedure ===` "
+    "or `=== ORIGIN-GUESS: direct ===`, and nothing after it."
+)
+
+# The guess prompt necessarily says two origins exist; it must still never name
+# the product, so a guesser cannot key on a remembered brand.
+_FORBIDDEN_GUESS_SUBSTRINGS = (
+    "plugin",
+    "agent",
+    "first-principles",
+    "first principles",
+    "treatment",
+    "control",
+    "arm ",
+    "claude",
+)
+
+
+def prompt_leaks_3() -> list[str]:
+    leaks = [
+        f"NEUTRALISE_PROMPT:{s}"
+        for s in _FORBIDDEN_JUDGE_SUBSTRINGS
+        if s in NEUTRALISE_PROMPT.lower()
+    ]
+    leaks += [
+        f"GUESS_PROMPT:{s}"
+        for s in _FORBIDDEN_GUESS_SUBSTRINGS
+        if s in GUESS_PROMPT.lower()
+    ]
+    return leaks
+
+
+def parse_neutral(text: str) -> str | None:
+    if NEUTRAL_START not in text or NEUTRAL_END not in text:
+        return None
+    body = text.rsplit(NEUTRAL_START, 1)[1].split(NEUTRAL_END, 1)[0].strip()
+    return body or None
+
+
+def parse_origin_guess(text: str) -> str | None:
+    found = _ORIGIN_GUESS_RE.findall(text)
+    return found[-1] if found else None
+
+
+# --- Model separation -------------------------------------------------------
+
+
+def model_identity(model: str) -> str:
+    """Normalise away the spellings of one model: case, a context-window suffix
+    (`[1m]`), a dated snapshot or `-latest`, and `.` vs `-` in the version."""
+    s = model.strip().lower()
+    s = re.sub(r"\[[^\]]*\]$", "", s)
+    s = s.replace(".", "-")
+    s = re.sub(r"-(?:\d{8}|latest)$", "", s)
+    return s
+
+
+def judge_model_problems(judge: str, generator: str) -> list[str]:
+    """A judge must be a pinned model different from the generator. A human
+    rater (`human:<id>`) is exempt by construction."""
+    if HUMAN_RATER_RE.match(judge):
+        return []
+    problems: list[str] = []
+    for role, m in (("judge", judge), ("generator", generator)):
+        ident = model_identity(m)
+        if not ident or ident in _MODEL_ALIASES or not re.search(r"\d", ident):
+            problems.append(
+                f"{role} model {m!r} is an unpinned alias; an alias can resolve to "
+                "the other role's model"
+            )
+    if model_identity(judge) == model_identity(generator):
+        problems.append(
+            f"judge model {judge!r} is the generator model {generator!r}; a model "
+            "judging its own output is the self-preference halo this protocol removes"
+        )
+    return problems
+
+
+def _assert_judge_separation(judge: str, generator: str) -> None:
+    problems = judge_model_problems(judge, generator)
+    if problems:
+        raise TrackBError("; ".join(problems))
+
+
+def argv_neutralise(model: str) -> list[str]:
+    argv = [
+        "claude",
+        "-p",
+        "--model",
+        model,
+        "--permission-mode",
+        "acceptEdits",
+        "--allowedTools=Read",
+        "--settings",
+        ISOLATION_SETTINGS,
+        NEUTRALISE_PROMPT,
+    ]
+    _assert_argv_safe(argv)
+    return argv
+
+
+def argv_judge_3(judge_model: str, generator_model: str) -> list[str]:
+    """trackb-3 judge transport: refuses a judge equal to the generator."""
+    _assert_judge_separation(judge_model, generator_model)
+    return argv_judge(judge_model)
+
+
+def argv_guess(judge_model: str, generator_model: str) -> list[str]:
+    _assert_judge_separation(judge_model, generator_model)
+    argv = [
+        "claude",
+        "-p",
+        "--model",
+        judge_model,
+        "--permission-mode",
+        "acceptEdits",
+        "--allowedTools=" + ",".join(JUDGE_ALLOWED_TOOLS),
+        "--settings",
+        ISOLATION_SETTINGS,
+        GUESS_PROMPT,
+    ]
+    _assert_argv_safe(argv)
+    return argv
+
+
+# --- Blinding test ----------------------------------------------------------
+
+
+def _balanced_discrimination(pairs: list[tuple[str, str]]) -> float | None:
+    """`pairs` is (true arm, guessed arm). Balanced accuracy over the two arms,
+    folded so that systematic WRONG guessing counts as discrimination too: a
+    judge who always guesses backwards can tell the arms apart perfectly."""
+    by_arm: dict[str, list[bool]] = {"T": [], "C": []}
+    for truth, guess in pairs:
+        by_arm[truth].append(guess == truth)
+    if not by_arm["T"] or not by_arm["C"]:
+        return None
+    bal = (statistics.fmean(by_arm["T"]) + statistics.fmean(by_arm["C"])) / 2
+    return max(bal, 1 - bal)
+
+
+def blinding_check(
+    neutral_docs: list[tuple[str, str]],
+    guesses: list[tuple[str, str]] | None,
+) -> dict:
+    """`neutral_docs` is (arm, text); `guesses` is (true arm, guessed origin)
+    or None for the mechanical pre-check run before any judge is spent.
+
+    Three guessers must all fail to beat BLINDING_MAX_ACCURACY: a format-tell
+    guesser, a length guesser (above-median words => arm T), and the judges'
+    own origin guesses. The two mechanical guessers are lower bounds on what a
+    reader can see; they make the check falsifiable offline.
+    """
+    problems: list[str] = []
+    for i, (arm, text) in enumerate(neutral_docs):
+        nfp = neutral_form_problems(text)
+        if nfp:
+            problems.append(f"doc {i} (arm {arm}) not in neutral form: {nfp[:3]}")
+    words = [len(t.split()) for _, t in neutral_docs]
+    median = statistics.median(words) if words else 0
+    format_pairs = [
+        (arm, "T" if format_tells(text) else "C") for arm, text in neutral_docs
+    ]
+    length_pairs = [
+        (arm, "T" if len(text.split()) > median else "C") for arm, text in neutral_docs
+    ]
+    readings: dict[str, float | None] = {
+        "format_guesser": _balanced_discrimination(format_pairs),
+        "length_guesser": _balanced_discrimination(length_pairs),
+    }
+    if readings["format_guesser"] is None:
+        problems.append("neutral docs do not cover both arms; blinding unmeasurable")
+    for name in ("format_guesser", "length_guesser"):
+        d = readings[name]
+        if d is not None and d > BLINDING_MAX_ACCURACY:
+            problems.append(
+                f"mechanical {name} discriminates the arms at {d:.0%} "
+                f"(cap {BLINDING_MAX_ACCURACY:.0%})"
+            )
+    n_guesses = None
+    if guesses is not None:
+        valid = [(t, _ARM_OF_ORIGIN[g]) for t, g in guesses if g in _ARM_OF_ORIGIN]
+        n_guesses = len(valid)
+        need = blinding_min_guesses()
+        if n_guesses < need:
+            problems.append(
+                f"only {n_guesses} parsed origin guesses (need {need}); blinding "
+                "unmeasured"
+            )
+        d = _balanced_discrimination(valid)
+        readings["judge_guesses"] = d
+        if d is not None and d > BLINDING_MAX_ACCURACY:
+            problems.append(
+                f"judges guessed the arm at {d:.0%} balanced discrimination "
+                f"(cap {BLINDING_MAX_ACCURACY:.0%}); the arms are not blind"
+            )
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "discrimination": {
+            k: (round(v, 4) if v is not None else None) for k, v in readings.items()
+        },
+        "n_guesses": n_guesses,
+    }
+
+
+# --- Cross-day drift --------------------------------------------------------
+
+
+def _parse_utc(s: str):
+    import datetime
+
+    dt = datetime.datetime.fromisoformat(s)
+    if dt.tzinfo is None:
+        raise ValueError(f"timestamp {s!r} carries no timezone")
+    return dt.astimezone(datetime.UTC)
+
+
+def cross_day_drift(records: list[dict]) -> tuple[float | None, list[str]]:
+    """Mean |re-judge - original| over the drift arm, accepted only if every
+    pair spans a UTC calendar-day boundary and at least MIN_DRIFT_GAP_HOURS.
+    Same-session drift is what trackb-2 measured (0.35) and is refused here."""
+    problems: list[str] = []
+    if len(records) < DRIFT_ARM_SIZE_3:
+        problems.append(
+            f"cross-day drift arm holds {len(records)} pairs (need {DRIFT_ARM_SIZE_3})"
+        )
+    diffs: list[int] = []
+    same_day = 0
+    for r in records:
+        try:
+            t0 = _parse_utc(r["original_utc"])
+            t1 = _parse_utc(r["rejudge_utc"])
+        except (KeyError, ValueError) as exc:
+            problems.append(f"drift pair without a usable timestamp: {exc}")
+            continue
+        gap_h = (t1 - t0).total_seconds() / 3600
+        if t1.date() <= t0.date() or gap_h < MIN_DRIFT_GAP_HOURS:
+            same_day += 1
+            continue
+        diffs.append(abs(int(r["rejudge_total"]) - int(r["original_total"])))
+    if same_day:
+        problems.append(
+            f"{same_day} drift pair(s) re-judged on the same day or under "
+            f"{MIN_DRIFT_GAP_HOURS}h later; that is in-session drift, not cross-day"
+        )
+    drift = statistics.fmean(diffs) if diffs else None
+    return drift, problems
+
+
+# --- Human-rater import -----------------------------------------------------
+
+
+def parse_human_ratings(text: str, known_doc_ids: set[str]) -> list[dict]:
+    """Read a human-rater CSV keyed by opaque doc id. Raises on any defect:
+    a partial import would silently change the rater panel."""
+    import csv
+    import io
+
+    rows = [r for r in csv.reader(io.StringIO(text)) if any(c.strip() for c in r)]
+    if not rows:
+        raise TrackBError("human ratings: empty file")
+    header = tuple(c.strip() for c in rows[0])
+    if header != HUMAN_RATINGS_HEADER:
+        raise TrackBError(
+            f"human ratings: header {header!r} != {HUMAN_RATINGS_HEADER!r}"
+        )
+    out: list[dict] = []
+    errors: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    for lineno, row in enumerate(rows[1:], start=2):
+        cells = [c.strip() for c in row]
+        if len(cells) != len(HUMAN_RATINGS_HEADER):
+            errors.append(f"line {lineno}: {len(cells)} fields")
+            continue
+        doc_id, rater, *bands_raw, guess = cells
+        if doc_id not in known_doc_ids:
+            errors.append(f"line {lineno}: unknown doc id {doc_id!r}")
+        if not HUMAN_RATER_RE.match(rater):
+            errors.append(
+                f"line {lineno}: rater {rater!r} is not 'human:<id>' -- model "
+                "judgings are never imported, they are run"
+            )
+        bands = dict(zip(_CRITERIA, bands_raw))
+        bad = [b for b in bands_raw if b not in _BAND_WEIGHTS]
+        if bad:
+            errors.append(f"line {lineno}: off-vocabulary band(s) {bad!r}")
+        if guess not in ("", "procedure", "direct"):
+            errors.append(f"line {lineno}: origin_guess {guess!r}")
+        if (doc_id, rater) in seen:
+            errors.append(f"line {lineno}: duplicate rating {doc_id}/{rater}")
+        seen.add((doc_id, rater))
+        if not errors:
+            out.append(
+                {
+                    "doc_id": doc_id,
+                    "rater": rater,
+                    "bands": bands,
+                    "total": score_total(bands),
+                    "origin_guess": guess or None,
+                }
+            )
+    if errors:
+        raise TrackBError("human ratings rejected: " + "; ".join(errors[:10]))
+    return out
+
+
+# --- The trackb-3 decision --------------------------------------------------
+
+
+def evaluate_3(
+    per_prompt: dict,
+    drift_records: list[dict],
+    unparseable_fraction: float,
+    *,
+    void_fraction: float,
+    neutral_docs: list[tuple[str, str]],
+    guesses: list[tuple[str, str]],
+    judge_models: tuple[str, ...],
+    generator_model: str,
+) -> dict:
+    """The only place trackb-3 status is decided. Like `evaluate()`, there is
+    no argument by which a caller can assert a status.
+
+    Instrument validity first: a judge equal to the generator, a failed
+    blinding test, or a drift arm that is not cross-day means the run did not
+    measure what was registered, so it is `inconclusive` -- never `null`, and
+    never `cleared`. Then the three trackb conditions, with the drift bar
+    computed from cross-day drift floored at DRIFT_FLOOR_3.
+    """
+    prompt_ids = sorted(per_prompt)
+    diffs = [per_prompt[p]["T"] - per_prompt[p]["C"] for p in prompt_ids]
+    mean_diff = statistics.fmean(diffs) if diffs else 0.0
+
+    invalid: list[str] = []
+    if not judge_models:
+        invalid.append("no judge recorded")
+    for j in judge_models:
+        invalid.extend(judge_model_problems(j, generator_model))
+    if unparseable_fraction > MAX_UNPARSEABLE_FRACTION:
+        invalid.append(
+            f"{unparseable_fraction:.1%} unparseable (cap {MAX_UNPARSEABLE_FRACTION:.0%})"
+        )
+    if void_fraction > MAX_VOID_FRACTION:
+        invalid.append(f"{void_fraction:.1%} voided cells (cap {MAX_VOID_FRACTION:.0%})")
+    blind = blinding_check(neutral_docs, guesses)
+    invalid.extend(blind["problems"])
+    drift, drift_problems = cross_day_drift(drift_records)
+    invalid.extend(drift_problems)
+    if not prompt_ids:
+        invalid.append("no scored prompt pairs")
+
+    base = {
+        "mean_difference": round(mean_diff, 4),
+        "n_prompts": len(prompt_ids),
+        "blinding": blind,
+        "cross_day_drift": round(drift, 4) if drift is not None else None,
+    }
+    if invalid:
+        return {
+            "status": "inconclusive",
+            "reason": "instrument invalid: " + "; ".join(invalid),
+            **base,
+        }
+
+    assert drift is not None
+    p_value = paired_permutation_p(diffs)
+    comparator = max(drift, DRIFT_FLOOR_3)
+    drift_bar = DRIFT_MULTIPLE * comparator
+    by_domain: dict[str, list[float]] = {}
+    for pid, d in zip(prompt_ids, diffs):
+        by_domain.setdefault(per_prompt[pid]["domain"], []).append(d)
+    domains_in_direction = sum(1 for v in by_domain.values() if statistics.fmean(v) > 0)
+
+    cond_stat = p_value < ALPHA
+    cond_drift = mean_diff > drift_bar
+    cond_domain = domains_in_direction >= MIN_DOMAINS_IN_DIRECTION
+    cleared = cond_stat and cond_drift and cond_domain
+
+    unmet = []
+    if not cond_stat:
+        unmet.append(f"p={p_value:.4f} not < {ALPHA}")
+    if not cond_drift:
+        unmet.append(
+            f"effect {mean_diff:.3f} does not exceed {DRIFT_MULTIPLE}x cross-day "
+            f"drift ({drift:.3f}, floored at {DRIFT_FLOOR_3}) = {drift_bar:.3f}"
+        )
+    if not cond_domain:
+        unmet.append(
+            f"only {domains_in_direction} of {len(by_domain)} domains in direction "
+            f"(need {MIN_DOMAINS_IN_DIRECTION})"
+        )
+    return {
+        "status": "cleared" if cleared else "null",
+        "reason": "all three pre-registered conditions met on a blind instrument"
+        if cleared
+        else "; ".join(unmet),
+        **base,
+        "p_value": round(p_value, 6),
+        "drift_comparator": round(comparator, 4),
+        "drift_threshold": round(drift_bar, 4),
+        "domains_in_direction": domains_in_direction,
+        "domain_count": len(by_domain),
+        "conditions": {
+            "statistical": cond_stat,
+            "exceeds_cross_day_drift": cond_drift,
+            "domain_spread": cond_domain,
+        },
+        "per_prompt_differences": {p: round(d, 3) for p, d in zip(prompt_ids, diffs)},
+    }
+
+
+# --- trackb-3 live transport -----------------------------------------------
+
+
+def _utc_now() -> str:
+    import datetime
+
+    return datetime.datetime.now(datetime.UTC).isoformat().replace("+00:00", "Z")
+
+
+def _packet_call(files: dict[str, str], argv: list[str], out_path: Path) -> str:
+    """Run one call in a fresh packet holding exactly `files`, outside the repo."""
+    import os as _os
+    import shutil
+    import tempfile
+
+    packet = Path(tempfile.mkdtemp(prefix="tb3-packet-"))
+    resolved = packet.resolve()
+    if resolved == REPO_ROOT.resolve() or REPO_ROOT.resolve() in resolved.parents:
+        raise TrackBError(f"packet {resolved} is inside the repository")
+    for name, text in files.items():
+        (packet / name).write_text(text, encoding="utf-8")
+    entries = sorted(x.name for x in packet.iterdir())
+    if entries != sorted(files):
+        raise TrackBError(f"packet holds unexpected files: {entries!r}")
+    env = {**_os.environ, **_PRINT_BG_WAIT_ENV}
+    proc = subprocess.run(
+        argv,
+        capture_output=True,
+        text=True,
+        timeout=1800,
+        cwd=packet,
+        env=env,
+        check=False,
+    )
+    out = proc.stdout + proc.stderr
+    out_path.write_text(out, encoding="utf-8")
+    shutil.rmtree(packet, ignore_errors=True)
+    if is_limit_stub(out):
+        out_path.rename(out_path.with_suffix(".limit-stub.txt"))
+        raise TrackBPause(f"usage-limit stub at {out_path}")
+    return out
+
+
+def _neutralise_with_retries(source: str, stem: Path) -> tuple[str | None, list]:
+    """Up to MAX_ATTEMPTS rewrites; returns (neutral text or None, reasons).
+    Retries are mechanical: a rewrite that keeps a tell or breaks the band."""
+    reasons: list = []
+    for n in range(1, MAX_ATTEMPTS + 1):
+        raw_path = stem.with_name(f"{stem.name}.a{n}.raw.txt")
+        if raw_path.is_file() and raw_path.read_text(encoding="utf-8").strip():
+            raw = raw_path.read_text(encoding="utf-8")
+        else:
+            raw = _packet_call(
+                {"source.md": source}, argv_neutralise(NEUTRALISER_MODEL_3), raw_path
+            )
+        text = parse_neutral(raw)
+        probs = ["no neutral-text block"] if text is None else neutral_form_problems(text)
+        if not probs:
+            return text, reasons
+        reasons.append(probs)
+    return None, reasons
+
+
+def _load_json(path: Path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
+
+
+def _save_json(path: Path, data) -> None:
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _build_record_3(out_dir: Path) -> dict:
+    """Recompute the trackb-3 record from the frozen capture alone."""
+    prompts = parse_catalog(CATALOG.read_text(encoding="utf-8"))
+    domain_of = {p.prompt_id: p.domain for p in prompts}
+    cells = _load_json(out_dir / "cells.json", {})
+    neutral = _load_json(out_dir / "neutral.json", {})
+    key = _load_json(out_dir / "blinding-key.json", {})
+    ledger = _load_json(out_dir / "ledger.json", {})
+    humans = _load_json(out_dir / "human-ratings.json", [])
+    manifest = _load_json(out_dir / "manifest.json", {})
+
+    primary = sorted(c for c, r in neutral.items() if r.get("outcome") == "scored")
+    pids = sorted(
+        {c.rsplit("-", 1)[0] for c in primary}
+        & {p for p in domain_of if f"{p}-T" in primary and f"{p}-C" in primary}
+    )
+    neutral_docs: list[tuple[str, str]] = []
+    totals: dict[str, list[int]] = {}
+    guesses: list[tuple[str, str]] = []
+    attempted = unparseable = 0
+    drift_records: list[dict] = []
+    for pid in pids:
+        for arm in ("T", "C"):
+            cell = f"{pid}-{arm}"
+            opaque = key[cell]
+            neutral_docs.append(
+                (arm, (out_dir / "neutral" / f"{cell}.txt").read_text(encoding="utf-8"))
+            )
+            first_total = first_utc = None
+            for j in range(1, JUDGES_PER_DOC_3 + 1):
+                name = f"{opaque}-j{j}.txt"
+                jp = out_dir / "judgings" / name
+                if not jp.is_file():
+                    continue  # never spent (e.g. mechanical blinding failed)
+                attempted += 1
+                bands = parse_scoreline(jp.read_text(encoding="utf-8"))
+                if bands is None:
+                    unparseable += 1
+                    continue
+                totals.setdefault(cell, []).append(score_total(bands))
+                if first_total is None:
+                    first_total, first_utc = score_total(bands), ledger.get(name)
+            for g in range(1, GUESSES_PER_DOC_3 + 1):
+                gp = out_dir / "guesses" / f"{opaque}-g{g}.txt"
+                guess = parse_origin_guess(gp.read_text(encoding="utf-8")) if gp.is_file() else None
+                if guess:
+                    guesses.append((arm, guess))
+            dp = out_dir / "drift" / f"{opaque}-drift.txt"
+            if dp.is_file():
+                attempted += 1
+                dbands = parse_scoreline(dp.read_text(encoding="utf-8"))
+                if dbands is None:
+                    unparseable += 1
+                elif first_total is not None:
+                    drift_records.append(
+                        {
+                            "doc_id": opaque,
+                            "original_total": first_total,
+                            "original_utc": first_utc,
+                            "rejudge_total": score_total(dbands),
+                            "rejudge_utc": ledger.get(dp.name),
+                        }
+                    )
+    opaque_to_cell = {v: k for k, v in key.items()}
+    raters = list(JUDGE_MODELS_3)
+    for h in humans:
+        cell = opaque_to_cell[h["doc_id"]]
+        totals.setdefault(cell, []).append(h["total"])
+        if h.get("origin_guess"):
+            guesses.append((cell.rsplit("-", 1)[1], h["origin_guess"]))
+        if h["rater"] not in raters:
+            raters.append(h["rater"])
+    per_prompt = {
+        pid: {
+            "domain": domain_of[pid],
+            "T": statistics.fmean(totals[f"{pid}-T"]),
+            "C": statistics.fmean(totals[f"{pid}-C"]),
+        }
+        for pid in pids
+        if totals.get(f"{pid}-T") and totals.get(f"{pid}-C")
+    }
+    voided = sorted(
+        c
+        for c in set(cells) | set(neutral)
+        if cells.get(c, {}).get("outcome") == "void"
+        or neutral.get(c, {}).get("outcome") == "void"
+    )
+    record = evaluate_3(
+        per_prompt,
+        drift_records,
+        (unparseable / attempted) if attempted else 1.0,
+        void_fraction=round(len(voided) / 20, 4),
+        neutral_docs=neutral_docs,
+        guesses=guesses,
+        judge_models=tuple(raters),
+        generator_model=manifest.get("generator_model", GENERATOR_MODEL_3),
+    )
+    words = {
+        arm: [len(t.split()) for a, t in neutral_docs if a == arm] for arm in ("T", "C")
+    }
+    record.update(
+        {
+            "run_id": RUN_ID_3,
+            "preregistration": "docs/trackb-3-preregistration.md",
+            "supersedes": "trackb-2",
+            "generator_model": manifest.get("generator_model"),
+            "neutraliser_model": manifest.get("neutraliser_model"),
+            "raters": raters,
+            "per_prompt_scores": per_prompt,
+            "drift_records": drift_records,
+            "voided_cells": voided,
+            "neutral_words_per_arm": {
+                a: {"mean": round(statistics.fmean(w), 1), "min": min(w), "max": max(w)}
+                for a, w in words.items()
+                if w
+            },
+            "source_words_per_arm": {
+                a: [cells[c]["words"] for c in sorted(cells) if c.endswith(f"-{a}") and "words" in cells[c]]
+                for a in ("T", "C")
+            },
+            "measured": (manifest.get("started_utc") or "")[:10],
+        }
+    )
+    return json.loads(json.dumps(record))
+
+
+def cmd_plan_3() -> int:
+    prompts = parse_catalog(CATALOG.read_text(encoding="utf-8"))
+    n = blinding_min_guesses()
+    print("Track B (trackb-3, halo-controlled) registered run plan (no spend)")
+    print(f"  prompts / cells      : {len(prompts)} / {len(prompts) * 2}")
+    print(f"  generator model      : {GENERATOR_MODEL_3}")
+    print(f"  neutraliser model    : {NEUTRALISER_MODEL_3}")
+    print(f"  judge model(s)       : {', '.join(JUDGE_MODELS_3)} (x{JUDGES_PER_DOC_3}/doc)")
+    print(f"  neutral word band    : {NEUTRAL_WORD_FLOOR}-{NEUTRAL_WORD_CAP}")
+    print(f"  origin guesses       : {n} (cap {BLINDING_MAX_ACCURACY:.0%} balanced)")
+    print(f"  blind false alarm    : {blinding_false_alarm_rate(n):.1%}")
+    print(
+        f"  cross-day drift arm  : {DRIFT_ARM_SIZE_3} docs, >= {MIN_DRIFT_GAP_HOURS}h "
+        f"and a later UTC date, floor {DRIFT_FLOOR_3}"
+    )
+    print(f"  TOTAL live calls     : {total_live_3()}")
+    return 0
+
+
+def cmd_run_3(out_dir: Path, scratch_root: Path) -> int:
+    """The single trackb-3 run, in two sittings on different UTC days.
+    Resumable; exit 4 means day 1 is complete and the cross-day drift arm is
+    not yet due. A usage-limit pause exits 3."""
+    import hashlib
+    import random
+
+    for j in JUDGE_MODELS_3:
+        _assert_judge_separation(j, GENERATOR_MODEL_3)
+    if prompt_leaks_3() or judge_prompt_leaks():
+        raise TrackBError(f"a trackb-3 prompt leaks: {prompt_leaks_3()}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result_path = out_dir / "result.json"
+    if result_path.is_file():
+        sys.stderr.write(f"[trackb-3] {result_path} exists; this run is complete\n")
+        return 1
+    scratch = scratch_root.resolve()
+    if scratch == REPO_ROOT.resolve() or REPO_ROOT.resolve() in scratch.parents:
+        raise TrackBError(f"--scratch {scratch} resolves inside the repository")
+    scratch.mkdir(parents=True, exist_ok=True)
+    dirs = {n: out_dir / n for n in ("raw", "generations", "neutral", "judgings", "guesses", "drift")}
+    for d in dirs.values():
+        d.mkdir(parents=True, exist_ok=True)
+
+    body_sha256 = hashlib.sha256(
+        (PLUGIN_DIR / "agents" / "first-principles.md").read_bytes()
+    ).hexdigest()
+    manifest_path = out_dir / "manifest.json"
+    manifest = _load_json(manifest_path, None)
+    if manifest is None:
+        manifest = {
+            "protocol": "trackb-3",
+            "run_id": RUN_ID_3,
+            "started_utc": _utc_now(),
+            "head_sha": subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
+            ).strip(),
+            "body_sha256": body_sha256,
+            "generator_model": GENERATOR_MODEL_3,
+            "neutraliser_model": NEUTRALISER_MODEL_3,
+            "judge_models": list(JUDGE_MODELS_3),
+            "neutral_word_band": [NEUTRAL_WORD_FLOOR, NEUTRAL_WORD_CAP],
+            "blinding_seed": BLINDING_SEED_3,
+            "resumed_utc": [],
+        }
+    else:
+        if manifest.get("body_sha256") != body_sha256:
+            raise TrackBAbort("first-principles.md sha256 changed since the run started")
+        manifest["resumed_utc"].append(_utc_now())
+    _save_json(manifest_path, manifest)
+
+    prompts = parse_catalog(CATALOG.read_text(encoding="utf-8"))
+    cells_path = out_dir / "cells.json"
+    cells = _load_json(cells_path, {})
+    ledger_path = out_dir / "ledger.json"
+    ledger = _load_json(ledger_path, {})
+    resume_cmd = (
+        "python3 scripts/check-trackb-comparative.py --run --protocol trackb-3 "
+        f"--out {out_dir} --scratch {scratch_root}"
+    )
+
+    def _stamp(name: str) -> None:
+        ledger.setdefault(name, _utc_now())
+        _save_json(ledger_path, ledger)
+
+    try:
+        for arm in ("T", "C"):
+            for pr in prompts:
+                _generate_cell(
+                    pr,
+                    arm,
+                    cells=cells,
+                    save_cells=lambda: _save_json(cells_path, cells),
+                    scratch=scratch,
+                    raw_dir=dirs["raw"],
+                    gen_dir=dirs["generations"],
+                    model=GENERATOR_MODEL_3,
+                    resume_cmd=resume_cmd,
+                )
+
+        neutral_path = out_dir / "neutral.json"
+        neutral = _load_json(neutral_path, {})
+        for pr in prompts:
+            for arm in ("T", "C"):
+                cell = f"{pr.prompt_id}-{arm}"
+                if cells.get(cell, {}).get("outcome") != "scored" or cell in neutral:
+                    continue
+                src = dirs["generations"] / f"{cell}.{'md' if arm == 'T' else 'txt'}"
+                text, reasons = _neutralise_with_retries(
+                    src.read_text(encoding="utf-8"), dirs["neutral"] / cell
+                )
+                if text is None:
+                    neutral[cell] = {"outcome": "void", "reasons": reasons}
+                else:
+                    (dirs["neutral"] / f"{cell}.txt").write_text(text, encoding="utf-8")
+                    neutral[cell] = {"outcome": "scored", "words": len(text.split())}
+                _save_json(neutral_path, neutral)
+
+        primary = sorted(
+            f"{pr.prompt_id}-{arm}"
+            for pr in prompts
+            for arm in ("T", "C")
+            if neutral.get(f"{pr.prompt_id}-T", {}).get("outcome") == "scored"
+            and neutral.get(f"{pr.prompt_id}-C", {}).get("outcome") == "scored"
+        )
+        key_path = out_dir / "blinding-key.json"
+        key = _load_json(key_path, None)
+        if key is None:
+            opaque = [f"N{i:03d}" for i in range(len(primary))]
+            random.Random(BLINDING_SEED_3).shuffle(opaque)
+            key = dict(zip(primary, opaque))
+            _save_json(key_path, key)
+
+        pre = blinding_check(
+            [
+                (c.rsplit("-", 1)[1], (dirs["neutral"] / f"{c}.txt").read_text(encoding="utf-8"))
+                for c in primary
+            ],
+            None,
+        )
+        if not pre["ok"]:
+            # Spending judges on a set a mechanical guesser can already sort is
+            # waste; the record below is `inconclusive` by construction.
+            print(f"[trackb-3] mechanical blinding failed: {pre['problems']}")
+            record = _build_record_3(out_dir)
+            _save_json(result_path, record)
+            print(f"status: {record['status']} -- {record['reason']}")
+            return 0
+
+        rubric = RUBRIC.read_text(encoding="utf-8")
+        for cell in primary:
+            text = (dirs["neutral"] / f"{cell}.txt").read_text(encoding="utf-8")
+            op = key[cell]
+            for j in range(1, JUDGES_PER_DOC_3 + 1):
+                jp = dirs["judgings"] / f"{op}-j{j}.txt"
+                if not (jp.is_file() and jp.read_text(encoding="utf-8").strip()):
+                    model = JUDGE_MODELS_3[(j - 1) % len(JUDGE_MODELS_3)]
+                    _packet_call(
+                        {"analysis.md": text, "rubric.md": rubric},
+                        argv_judge_3(model, GENERATOR_MODEL_3),
+                        jp,
+                    )
+                _stamp(jp.name)
+            for g in range(1, GUESSES_PER_DOC_3 + 1):
+                gp = dirs["guesses"] / f"{op}-g{g}.txt"
+                for _attempt in range(MAX_ATTEMPTS):
+                    if gp.is_file() and parse_origin_guess(gp.read_text(encoding="utf-8")):
+                        break
+                    model = JUDGE_MODELS_3[(g - 1) % len(JUDGE_MODELS_3)]
+                    _packet_call({"text.md": text}, argv_guess(model, GENERATOR_MODEL_3), gp)
+        if not manifest.get("day1_completed_utc"):
+            manifest["day1_completed_utc"] = _utc_now()
+            _save_json(manifest_path, manifest)
+
+        day1 = _parse_utc(manifest["day1_completed_utc"])
+        now = _parse_utc(_utc_now())
+        if now.date() <= day1.date() or (now - day1).total_seconds() < MIN_DRIFT_GAP_HOURS * 3600:
+            print(
+                f"[trackb-3] day 1 complete. The cross-day drift arm is due after "
+                f"{MIN_DRIFT_GAP_HOURS}h and on a later UTC date. Resume with:\n  {resume_cmd}"
+            )
+            return 4
+
+        for cell in primary[:DRIFT_ARM_SIZE_3]:
+            op = key[cell]
+            dp = dirs["drift"] / f"{op}-drift.txt"
+            if dp.is_file() and dp.read_text(encoding="utf-8").strip():
+                continue
+            src = dirs["generations"] / f"{cell}.{'md' if cell.endswith('-T') else 'txt'}"
+            text, _reasons = _neutralise_with_retries(
+                src.read_text(encoding="utf-8"), dirs["drift"] / cell
+            )
+            if text is None:
+                continue  # the arm comes up short -> inconclusive, by evaluate_3
+            (dirs["drift"] / f"{cell}.neutral.txt").write_text(text, encoding="utf-8")
+            _packet_call(
+                {"analysis.md": text, "rubric.md": rubric},
+                argv_judge_3(JUDGE_MODELS_3[0], GENERATOR_MODEL_3),
+                dp,
+            )
+            _stamp(dp.name)
+    except TrackBPause as exc:
+        sys.stderr.write(f"[pause] {exc}\nResume with:\n  {resume_cmd}\n")
+        return 3
+    except TrackBAbort as exc:
+        sys.stderr.write(f"[abort] {exc}\n")
+        return 5
+
+    record = _build_record_3(out_dir)
+    _save_json(result_path, record)
+    print(json.dumps(record, indent=2, sort_keys=True))
+    print(f"\nstatus: {record['status']} -- {record['reason']}")
+    return 0
+
+
+def cmd_recompute_3(out_dir: Path) -> int:
+    existing = out_dir / "result.json"
+    if not existing.is_file():
+        raise TrackBError(f"{existing} missing; nothing to recompute against")
+    fresh = _build_record_3(out_dir)
+    recorded = json.loads(existing.read_text(encoding="utf-8"))
+    bad = sorted(k for k in set(fresh) | set(recorded) if fresh.get(k) != recorded.get(k))
+    if bad:
+        sys.stderr.write(f"[recompute] trackb-3 mismatch on {bad}\n")
+        return 1
+    print(f"recompute: {existing} reproduced exactly ({len(fresh)} fields)")
+    return 0
+
+
+def cmd_export_human_packet_3(out_dir: Path, dest: Path) -> int:
+    """Write the blinded neutral documents (by opaque id), the rubric, the
+    guess question and a blank ratings CSV for human raters. Never the key."""
+    key = _load_json(out_dir / "blinding-key.json", None)
+    if key is None:
+        raise TrackBError(f"{out_dir} holds no blinding-key.json yet")
+    resolved = dest.resolve()
+    if resolved == REPO_ROOT.resolve() or REPO_ROOT.resolve() in resolved.parents:
+        raise TrackBError(f"human packet {resolved} must be outside the repository")
+    resolved.mkdir(parents=True, exist_ok=True)
+    for cell, op in sorted(key.items(), key=lambda kv: kv[1]):
+        text = (out_dir / "neutral" / f"{cell}.txt").read_text(encoding="utf-8")
+        (resolved / f"{op}.md").write_text(text, encoding="utf-8")
+    (resolved / "rubric.md").write_text(RUBRIC.read_text(encoding="utf-8"), encoding="utf-8")
+    (resolved / "origin-question.txt").write_text(GUESS_PROMPT + "\n", encoding="utf-8")
+    (resolved / "ratings.csv").write_text(",".join(HUMAN_RATINGS_HEADER) + "\n", encoding="utf-8")
+    print(f"human packet: {len(key)} documents written to {resolved}")
+    return 0
+
+
+def cmd_import_ratings_3(out_dir: Path, ratings: Path) -> int:
+    if (out_dir / "result.json").is_file():
+        raise TrackBError("result.json exists; human ratings must be imported before scoring")
+    key = _load_json(out_dir / "blinding-key.json", None)
+    if key is None:
+        raise TrackBError(f"{out_dir} holds no blinding-key.json yet")
+    rows = parse_human_ratings(ratings.read_text(encoding="utf-8"), set(key.values()))
+    existing = _load_json(out_dir / "human-ratings.json", [])
+    clash = {(r["doc_id"], r["rater"]) for r in existing} & {
+        (r["doc_id"], r["rater"]) for r in rows
+    }
+    if clash:
+        raise TrackBError(f"human ratings already imported for {sorted(clash)[:5]}")
+    _save_json(out_dir / "human-ratings.json", existing + rows)
+    print(f"imported {len(rows)} human ratings from {len({r['rater'] for r in rows})} rater(s)")
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -2398,6 +3481,380 @@ def _c27_is_limit_stub_false_positive_fixed() -> str | None:
     return None
 
 
+# ---------------------------------------------------------------------------
+# trackb-3 self-test controls
+# ---------------------------------------------------------------------------
+
+_TB3_DOMAINS = ["software", "policy", "science", "personal"]
+_TB3_FILLER_TEXT = (
+    "the proposal rests on the premise that demand will hold through the year and "
+    "the team judges that premise likely but unproven because the only evidence is "
+    "one quarter of sales so the recommendation is to pilot in a single region and "
+    "to stop if returns exceed the stated limit after two months"
+)
+_TB3_FILLER = _TB3_FILLER_TEXT.split()
+
+
+def _tb3_prose(words: int, seed: int) -> str:
+    out = [_TB3_FILLER[(i + seed) % len(_TB3_FILLER)] for i in range(words)]
+    return " ".join(out).capitalize() + "."
+
+
+def _tb3_neutral_pairs(t_words: list[int], c_words: list[int]) -> list[tuple[str, str]]:
+    docs = []
+    for i, (tw, cw) in enumerate(zip(t_words, c_words)):
+        docs.append(("T", _tb3_prose(tw, i)))
+        docs.append(("C", _tb3_prose(cw, i + 7)))
+    return docs
+
+
+_TB3_BALANCED_LENGTHS = [380, 420, 460, 400, 440, 390, 430, 470, 410, 450]
+
+
+def _tb3_guesses(correct_fraction: float) -> list[tuple[str, str]]:
+    """40 guesses (20 per arm) with the given per-arm hit rate."""
+    n_arm = blinding_min_guesses() // 2
+    hits = round(correct_fraction * n_arm)
+    out = []
+    for arm in ("T", "C"):
+        wrong = "direct" if arm == "T" else "procedure"
+        out += [(arm, _ORIGIN_OF_ARM[arm])] * hits + [(arm, wrong)] * (n_arm - hits)
+    return out
+
+
+def _tb3_cross_day(n: int, deltas: list[int]) -> list[dict]:
+    return [
+        {
+            "original_total": 10,
+            "original_utc": "2026-12-01T10:00:00Z",
+            "rejudge_total": 10 + deltas[i % len(deltas)],
+            "rejudge_utc": "2026-12-02T12:00:00Z",
+        }
+        for i in range(n)
+    ]
+
+
+def _tb3_per_prompt(t: float, c: float) -> dict:
+    return {
+        f"TB-{i:02d}": {"domain": _TB3_DOMAINS[i % 4], "T": t, "C": c}
+        for i in range(1, 11)
+    }
+
+
+def _tb3_eval(per_prompt, drift, **over) -> dict:
+    kw = {
+        "void_fraction": 0.0,
+        "neutral_docs": _tb3_neutral_pairs(_TB3_BALANCED_LENGTHS, _TB3_BALANCED_LENGTHS),
+        "guesses": _tb3_guesses(0.5),
+        "judge_models": JUDGE_MODELS_3,
+        "generator_model": GENERATOR_MODEL_3,
+    }
+    kw.update(over)
+    return evaluate_3(per_prompt, drift, 0.0, **kw)
+
+
+_TB3_AGENT_FORMAT = (
+    "## Answer\n\nAdopt the pilot.\n\n## Problem Essence\n\n"
+    "| ID | Assumption | Verdict |\n|---|---|---|\n| A1 | demand holds | Sound |\n\n"
+    "- GT-1: one quarter of sales\n- DC-2 rests on GT-1\n\n"
+    "**Confidence:** HIGH\n\n"
+)
+
+
+def _c28_judge_equal_to_generator_is_refused() -> str | None:
+    """The self-preference halo: the generator's own model may never judge."""
+    for judge in (
+        GENERATOR_MODEL_3,
+        GENERATOR_MODEL_3.upper(),
+        GENERATOR_MODEL_3 + "-20261201",
+        GENERATOR_MODEL_3 + "[1m]",
+        "sonnet",
+    ):
+        for build in (argv_judge_3, argv_guess):
+            try:
+                build(judge, GENERATOR_MODEL_3)
+            except TrackBError:
+                continue
+            return f"{build.__name__}({judge!r}, generator={GENERATOR_MODEL_3!r}) was not refused"
+    # Positive leg: the pinned judge must be accepted, or the refusal is vacuous.
+    for j in JUDGE_MODELS_3:
+        if judge_model_problems(j, GENERATOR_MODEL_3):
+            return f"pinned judge {j!r} is refused against the pinned generator"
+        argv = argv_judge_3(j, GENERATOR_MODEL_3)
+        if argv[argv.index("--model") + 1] != j:
+            return "argv_judge_3 does not carry the judge model"
+    if judge_model_problems("human:rater1", GENERATOR_MODEL_3):
+        return "a human rater was refused as if a model"
+    # The decision refuses it too, so a hand-assembled record cannot clear.
+    res = _tb3_eval(
+        _tb3_per_prompt(13.0, 8.0),
+        _tb3_cross_day(20, [0, 1]),
+        judge_models=(GENERATOR_MODEL_3,),
+    )
+    if res["status"] != "inconclusive":
+        return f"a judge equal to the generator evaluated to {res['status']!r}"
+    return None
+
+
+def _c29_format_tell_pair_fails_blinding() -> str | None:
+    """An un-neutralised pair (the agent's format vs a plain answer) must fail
+    the blinding check; a neutralised one must pass, so the check can do both."""
+    raw = []
+    for i in range(10):
+        raw.append(("T", _TB3_AGENT_FORMAT + _tb3_prose(400, i)))
+        raw.append(("C", _tb3_prose(400, i + 7)))
+    res = blinding_check(raw, None)
+    if res["ok"]:
+        return "an un-neutralised format-tell pair set passed the blinding check"
+    if res["discrimination"]["format_guesser"] != 1.0:
+        return f"format guesser read {res['discrimination']['format_guesser']}, expected 1.0"
+    found = set(format_tells(_TB3_AGENT_FORMAT))
+    for tell in ("markdown heading", "table row", "list item", "identifier token"):
+        if tell not in found:
+            return f"format_tells missed {tell!r} on the agent-format fixture"
+    ok = blinding_check(
+        _tb3_neutral_pairs(_TB3_BALANCED_LENGTHS, _TB3_BALANCED_LENGTHS), None
+    )
+    if not ok["ok"]:
+        return f"a neutralised balanced pair set failed the blinding check: {ok['problems']}"
+    # Length alone is a tell: neutral prose with arm T always longer must fail.
+    long_t = blinding_check(
+        _tb3_neutral_pairs([490] * 10, [320] * 10), None
+    )
+    if long_t["ok"]:
+        return "neutral docs with arm T always longer passed (length tell undetected)"
+    return None
+
+
+def _c30_length_cap_breach_fails() -> str | None:
+    at_cap = _tb3_prose(NEUTRAL_WORD_CAP, 0)
+    over = _tb3_prose(NEUTRAL_WORD_CAP + 1, 0)
+    if neutral_form_problems(at_cap):
+        return f"a {NEUTRAL_WORD_CAP}-word neutral doc failed: {neutral_form_problems(at_cap)}"
+    if not any("length cap breach" in p for p in neutral_form_problems(over)):
+        return f"a {NEUTRAL_WORD_CAP + 1}-word neutral doc passed the length cap"
+    if not any("floor" in p for p in neutral_form_problems(_tb3_prose(NEUTRAL_WORD_FLOOR - 1, 0))):
+        return "a below-floor neutral doc passed"
+    docs = _tb3_neutral_pairs(_TB3_BALANCED_LENGTHS, _TB3_BALANCED_LENGTHS)
+    docs[0] = ("T", over)
+    res = _tb3_eval(_tb3_per_prompt(13.0, 8.0), _tb3_cross_day(20, [0, 1]), neutral_docs=docs)
+    if res["status"] != "inconclusive":
+        return f"a run holding a cap-breaching doc evaluated to {res['status']!r}"
+    if f"{NEUTRAL_WORD_CAP}" not in NEUTRALISE_PROMPT:
+        return "NEUTRALISE_PROMPT does not state the pinned word cap"
+    return None
+
+
+def _c31_judge_guess_blinding_cap() -> str | None:
+    docs = _tb3_neutral_pairs(_TB3_BALANCED_LENGTHS, _TB3_BALANCED_LENGTHS)
+    cases = {0.5: True, 0.6: True, 0.4: True, 0.7: False, 0.3: False, 1.0: False}
+    for frac, should_pass in cases.items():
+        res = blinding_check(docs, _tb3_guesses(frac))
+        if res["ok"] != should_pass:
+            return (
+                f"judges guessing at {frac:.0%} per arm: blinding ok={res['ok']}, "
+                f"expected {should_pass} ({res['problems']})"
+            )
+    short = _tb3_guesses(0.5)[:-1]
+    if blinding_check(docs, short)["ok"]:
+        return "a short guess set passed; unmeasured blinding must not pass"
+    res = _tb3_eval(_tb3_per_prompt(13.0, 8.0), _tb3_cross_day(20, [0, 1]), guesses=_tb3_guesses(0.75))
+    if res["status"] != "inconclusive":
+        return f"an unblinded run (75% guesses) evaluated to {res['status']!r}"
+    if res["status"] == "inconclusive" and not any(
+        "not blind" in p for p in res["blinding"]["problems"]
+    ):
+        return "the unblinded run was refused for the wrong reason"
+    return None
+
+
+def _c32_cross_day_threshold() -> str | None:
+    """A noise-sized effect must not clear; a real one must; same-day drift
+    is refused; the floor binds when measured drift is small."""
+    real = _tb3_eval(_tb3_per_prompt(13.0, 8.0), _tb3_cross_day(20, [0, 1]))
+    if real["status"] != "cleared":
+        return f"a large consistent blind effect did not clear: {real['reason']}"
+    noise = _tb3_eval(_tb3_per_prompt(10.0, 8.5), _tb3_cross_day(20, [1, -1]))
+    if noise["status"] != "null" or "cross-day" not in noise["reason"]:
+        return f"a noise-sized effect (1.5 vs drift 1.0) gave {noise['status']}: {noise['reason']}"
+    floored = _tb3_eval(_tb3_per_prompt(10.0, 8.5), _tb3_cross_day(20, [0]))
+    if floored["status"] == "cleared":
+        return "a 1.5-point effect cleared on zero measured drift; the floor did not bind"
+    if floored.get("drift_threshold") != round(DRIFT_MULTIPLE * DRIFT_FLOOR_3, 4):
+        return f"floored threshold {floored.get('drift_threshold')}, expected {DRIFT_MULTIPLE * DRIFT_FLOOR_3}"
+    same_day = [
+        {**r, "rejudge_utc": "2026-12-01T18:00:00Z"} for r in _tb3_cross_day(20, [0])
+    ]
+    sd = _tb3_eval(_tb3_per_prompt(13.0, 8.0), same_day)
+    if sd["status"] == "cleared":
+        return "an in-session (same-day) drift arm reached cleared"
+    next_day_short_gap = [
+        {**r, "original_utc": "2026-12-01T23:00:00Z", "rejudge_utc": "2026-12-02T01:00:00Z"}
+        for r in _tb3_cross_day(20, [0])
+    ]
+    if _tb3_eval(_tb3_per_prompt(13.0, 8.0), next_day_short_gap)["status"] == "cleared":
+        return f"a 2h gap across midnight passed as cross-day (need {MIN_DRIFT_GAP_HOURS}h)"
+    if _tb3_eval(_tb3_per_prompt(13.0, 8.0), [])["status"] == "cleared":
+        return "a run with no drift arm reached cleared"
+    import inspect
+
+    forbidden = {"status", "verdict", "cleared", "result", "publish"}
+    if forbidden & set(inspect.signature(evaluate_3).parameters):
+        return "evaluate_3 accepts a caller-supplied verdict"
+    statuses = {real["status"], noise["status"], sd["status"]}
+    if not statuses <= {"cleared", "null", "inconclusive"}:
+        return f"evaluate_3 produced status outside the vocabulary: {statuses}"
+    return None
+
+
+def _c33_human_rating_import() -> str | None:
+    known = {"N000", "N001"}
+    head = ",".join(HUMAN_RATINGS_HEADER)
+    good = f"{head}\nN000,human:ann,Sound,Sound,Rigorous,Hand-wavy,Absent,direct\nN001,human:ann,Sound,Sound,Sound,Sound,Sound,\n"
+    rows = parse_human_ratings(good, known)
+    if len(rows) != 2 or rows[0]["total"] != 2 + 2 + 3 + 1 + 0 or rows[1]["origin_guess"] is not None:
+        return f"a valid human-ratings file parsed wrongly: {rows}"
+    bad = {
+        "unknown doc id": good.replace("N001,", "N999,"),
+        "model posing as a human": good.replace("human:ann", "claude-opus-5-5", 1),
+        "off-vocabulary band": good.replace("Rigorous", "Excellent"),
+        "duplicate rating": good + "N000,human:ann,Sound,Sound,Sound,Sound,Sound,\n",
+        "bad origin guess": good.replace(",direct", ",agent"),
+        "wrong header": good.replace("origin_guess", "guess"),
+    }
+    for name, text in bad.items():
+        try:
+            parse_human_ratings(text, known)
+        except TrackBError:
+            continue
+        return f"human ratings with {name} were accepted"
+    return None
+
+
+def _c34_trackb3_prompts_do_not_leak() -> str | None:
+    leaks = prompt_leaks_3()
+    if leaks:
+        return f"trackb-3 prompts leak: {leaks}"
+    if parse_neutral(f"x\n{NEUTRAL_START}\nplain text\n{NEUTRAL_END}\n") != "plain text":
+        return "parse_neutral failed on a well-formed block"
+    if parse_neutral("no block") is not None:
+        return "parse_neutral accepted a missing block"
+    if parse_origin_guess("reasoning\n=== ORIGIN-GUESS: direct ===\n") != "direct":
+        return "parse_origin_guess failed on a well-formed line"
+    if parse_origin_guess("=== ORIGIN-GUESS: agent ===") is not None:
+        return "parse_origin_guess accepted an off-vocabulary guess"
+    return None
+
+
+def _c35_trackb2_design_would_now_be_refused() -> str | None:
+    """Real-data leg: the frozen trackb-2 pairs, scored raw as trackb-2 did,
+    fail the trackb-3 blinding check -- every arm-T document carries format
+    tells and the length guesser sorts the arms perfectly."""
+    gens = REPO_ROOT / "tests/trackb-run-v9.15/generations"
+    if not gens.is_dir():
+        return None  # frozen evidence absent (shallow clone); not a failure
+    docs = []
+    for t in sorted(gens.glob("TB-*-T.md")):
+        c = gens / t.name.replace("-T.md", "-C.txt")
+        docs.append(("T", t.read_text(encoding="utf-8")))
+        docs.append(("C", c.read_text(encoding="utf-8")))
+    if len(docs) != 20:
+        return f"expected 20 frozen trackb-2 documents, found {len(docs)}"
+    untold = [i for i, (a, text) in enumerate(docs) if a == "T" and not format_tells(text)]
+    if untold:
+        return f"frozen arm-T documents with no format tell detected: {untold}"
+    res = blinding_check(docs, None)
+    if res["ok"]:
+        return "the raw trackb-2 pairs passed the trackb-3 blinding check"
+    if res["discrimination"]["length_guesser"] != 1.0:
+        return f"length guesser on raw trackb-2 read {res['discrimination']['length_guesser']}, expected 1.0"
+    return None
+
+
+def _c36_prereg3_code_agree() -> str | None:
+    if not PREREG_3.is_file():
+        return f"{PREREG_3} missing"
+    text = _norm_quote(PREREG_3.read_text(encoding="utf-8"))
+    n = blinding_min_guesses()
+    checks = {
+        "generator model": f"`{GENERATOR_MODEL_3}`" in text,
+        "neutraliser model": f"`{NEUTRALISER_MODEL_3}`" in text,
+        "judge model": all(f"`{j}`" in text for j in JUDGE_MODELS_3),
+        "word band": f"{NEUTRAL_WORD_FLOOR} to {NEUTRAL_WORD_CAP} words" in text,
+        "blinding cap": f"{BLINDING_MAX_ACCURACY:.0%} balanced discrimination" in text,
+        "guess count": f"{n} origin guesses" in text,
+        "false alarm": f"{blinding_false_alarm_rate(n):.1%}" in text,
+        "drift gap": f"{MIN_DRIFT_GAP_HOURS} hours" in text,
+        "drift floor": f"floor of {DRIFT_FLOOR_3:.2f}" in text,
+        "drift arm": f"{DRIFT_ARM_SIZE_3} documents re-neutralised and re-judged" in text,
+        "judges per doc": f"{JUDGES_PER_DOC_3} judgings per document" in text,
+        "alpha": "*p* < 0.05" in text,
+        "drift multiple": "twice the cross-day drift" in text,
+        "domains": "at least three of the four domains" in text,
+        "seed": str(BLINDING_SEED_3) in text,
+        "total": f"**Total live invocations: {total_live_3()}.**" in text,
+        "supersedes trackb-2": "Supersedes" in text
+        and "docs/trackb-2-preregistration.md" in text,
+    }
+    missing = [k for k, ok in checks.items() if not ok]
+    if missing:
+        return f"trackb-3 pre-registration no longer states: {missing}"
+    return None
+
+
+def _c37_trackb3_record_from_capture(tmp_root: Path) -> str | None:
+    """The scorer reads a capture directory, not fixtures handed to it: a
+    synthetic two-day capture must clear, recompute byte-for-byte, and turn
+    `inconclusive` (not crash) when no judging was ever spent."""
+    import shutil
+
+    out = tmp_root / "tb3-capture"
+    for d in ("neutral", "judgings", "guesses", "drift"):
+        (out / d).mkdir(parents=True, exist_ok=True)
+    prompts = parse_catalog(CATALOG.read_text(encoding="utf-8"))
+    cells = [f"{pr.prompt_id}-{arm}" for pr in prompts for arm in ("T", "C")]
+    key = {c: f"N{i:03d}" for i, c in enumerate(cells)}
+    _save_json(out / "blinding-key.json", key)
+    _save_json(out / "neutral.json", {c: {"outcome": "scored"} for c in cells})
+    _save_json(out / "cells.json", {c: {"outcome": "scored", "words": 100} for c in cells})
+    _save_json(
+        out / "manifest.json",
+        {"generator_model": GENERATOR_MODEL_3, "started_utc": "2026-12-01T09:00:00Z"},
+    )
+    ledger = {}
+    hi = f"{_SCORELINE_START}\nC1: Rigorous\nC2: Rigorous\nC3: Sound\nC4: Sound\nC5: Rigorous\n{_SCORELINE_END}\n"
+    lo = f"{_SCORELINE_START}\nC1: Sound\nC2: Hand-wavy\nC3: Hand-wavy\nC4: Sound\nC5: Hand-wavy\n{_SCORELINE_END}\n"
+    for i, c in enumerate(cells):
+        op, arm = key[c], c.rsplit("-", 1)[1]
+        (out / "neutral" / f"{c}.txt").write_text(
+            _tb3_prose(_TB3_BALANCED_LENGTHS[(i // 2) % 10], i), encoding="utf-8"
+        )
+        for j in (1, 2):
+            (out / "judgings" / f"{op}-j{j}.txt").write_text(hi if arm == "T" else lo)
+            ledger[f"{op}-j{j}.txt"] = "2026-12-01T10:00:00Z"
+        for g in (1, 2):
+            guess = _ORIGIN_OF_ARM[arm] if g == 1 else _ORIGIN_OF_ARM["C" if arm == "T" else "T"]
+            (out / "guesses" / f"{op}-g{g}.txt").write_text(f"=== ORIGIN-GUESS: {guess} ===\n")
+        (out / "drift" / f"{op}-drift.txt").write_text(hi if arm == "T" else lo)
+        ledger[f"{op}-drift.txt"] = "2026-12-02T11:00:00Z"
+    _save_json(out / "ledger.json", ledger)
+    rec = _build_record_3(out)
+    if rec["status"] != "cleared":
+        return f"a synthetic blind two-day capture with a 6-point effect gave {rec['status']}: {rec['reason']}"
+    _save_json(out / "result.json", rec)
+    if cmd_recompute_3(out) != 0:
+        return "cmd_recompute_3 did not reproduce the record it just wrote"
+    ledger = {k: v.replace("2026-12-02T11", "2026-12-01T15") for k, v in ledger.items()}
+    _save_json(out / "ledger.json", ledger)
+    if _build_record_3(out)["status"] == "cleared":
+        return "a capture whose drift arm ran the same day still cleared"
+    shutil.rmtree(out / "judgings")
+    (out / "judgings").mkdir()
+    if _build_record_3(out)["status"] != "inconclusive":
+        return "a capture with no judgings spent was not inconclusive"
+    return None
+
+
 _CONTROLS: tuple[tuple[str, object], ...] = (
     ("C01-rubric-format-neutral", _c01_rubric_is_format_neutral),
     (
@@ -2441,6 +3898,19 @@ _CONTROLS: tuple[tuple[str, object], ...] = (
     ("C25-spent-protocol-refuses", _c25_spent_protocol_refuses),
     ("C26-unchanged-is-verbatim", _c26_unchanged_is_verbatim),
     ("C27-limit-stub-false-positive-fixed", _c27_is_limit_stub_false_positive_fixed),
+    ("C28-judge-equal-generator-refused", _c28_judge_equal_to_generator_is_refused),
+    ("C29-format-tell-pair-fails-blinding", _c29_format_tell_pair_fails_blinding),
+    ("C30-length-cap-breach-fails", _c30_length_cap_breach_fails),
+    ("C31-judge-guess-blinding-cap", _c31_judge_guess_blinding_cap),
+    ("C32-cross-day-drift-threshold", _c32_cross_day_threshold),
+    ("C33-human-rating-import", _c33_human_rating_import),
+    ("C34-trackb3-prompts-no-leak", _c34_trackb3_prompts_do_not_leak),
+    (
+        "C35-trackb2-design-refused-by-blinding",
+        _c35_trackb2_design_would_now_be_refused,
+    ),
+    ("C36-prereg3-code-agree", _c36_prereg3_code_agree),
+    ("C37-trackb3-record-from-capture", _c37_trackb3_record_from_capture),
 )
 
 
@@ -2477,6 +3947,7 @@ def describe() -> dict:
             "docs/trackb-neutral-rubric.md",
             "tests/trackb-catalog-v9.13.md",
             "docs/trackb-2-preregistration.md",
+            "docs/trackb-3-preregistration.md",
         ],
         "control_ids": sorted(c[0] for c in _CONTROLS),
         "control_count": len(_CONTROLS),
@@ -2499,7 +3970,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="recompute trackb-2 from frozen captures",
     )
-    parser.add_argument("--protocol", choices=("trackb", "trackb-2"), default="trackb")
+    parser.add_argument(
+        "--protocol", choices=("trackb", "trackb-2", "trackb-3"), default="trackb"
+    )
+    parser.add_argument(
+        "--import-ratings",
+        type=Path,
+        help="trackb-3: import a human-rater CSV into --out before scoring",
+    )
+    parser.add_argument(
+        "--export-human-packet",
+        type=Path,
+        help="trackb-3: write the blinded neutral documents for human raters",
+    )
     parser.add_argument("--out", type=Path, help="capture directory")
     parser.add_argument(
         "--scratch",
@@ -2516,7 +3999,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.self_test:
             return self_test()
         if args.plan:
+            if args.protocol == "trackb-3":
+                return cmd_plan_3()
             return cmd_plan_2() if args.protocol == "trackb-2" else cmd_plan()
+        if args.import_ratings or args.export_human_packet:
+            if args.protocol != "trackb-3" or not args.out:
+                sys.stderr.write(
+                    "[trackb] human-rater paths need --protocol trackb-3 and --out DIR\n"
+                )
+                return 1
+            if args.import_ratings:
+                return cmd_import_ratings_3(args.out, args.import_ratings)
+            return cmd_export_human_packet_3(args.out, args.export_human_packet)
         if args.run:
             if not args.out:
                 sys.stderr.write("[trackb] --run requires --out DIR\n")
@@ -2529,9 +4023,12 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             if not args.scratch:
                 sys.stderr.write(
-                    "[trackb] --run --protocol trackb-2 requires --scratch DIR\n"
+                    f"[trackb] --run --protocol {args.protocol} requires --scratch DIR\n"
                 )
                 return 1
+            if args.protocol == "trackb-3":
+                # Models are pinned by the pre-registration, not by --model.
+                return cmd_run_3(args.out, args.scratch)
             return cmd_run_2(args.out, args.scratch, args.model)
         if args.probe:
             if args.protocol != "trackb-2":
@@ -2546,14 +4043,17 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             return cmd_probe_2(args.out, args.scratch, args.model)
         if args.recompute:
-            if args.protocol != "trackb-2":
+            if args.protocol not in ("trackb-2", "trackb-3"):
                 sys.stderr.write(
-                    "[trackb] --recompute is only defined for --protocol trackb-2\n"
+                    "[trackb] --recompute is only defined for --protocol trackb-2 "
+                    "or trackb-3\n"
                 )
                 return 1
             if not args.out:
                 sys.stderr.write("[trackb] --recompute requires --out DIR\n")
                 return 1
+            if args.protocol == "trackb-3":
+                return cmd_recompute_3(args.out)
             return cmd_recompute_2(args.out)
         parser.print_help()
         return 0

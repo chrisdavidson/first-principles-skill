@@ -24,6 +24,19 @@ cannot read. The new CI and battery gate CORRECT-01 runs the offline self-test. 
 control plants each key's known-wrong answer and must score below the threshold. The live driver
 (`run`) has not been executed. No plugin or agent file changed.
 
+### Added — trackb-3 halo-controlled comparison protocol, registered, not run
+
+- [`docs/trackb-3-preregistration.md`](docs/trackb-3-preregistration.md) supersedes
+  `docs/trackb-2-preregistration.md` as the protocol for any future agent-vs-unaided claim, and
+  leaves the trackb-2 run and reading untouched. Both arms are rewritten by one neutraliser into
+  plain prose of 300 to 500 words before judging. The judge is a different pinned model from the
+  generator (`claude-opus-5-5` judging `claude-sonnet-5-5`). The drift comparator is cross-day,
+  floored at 0.90, replacing trackb-2's in-session drift. A blinding test makes a run
+  `inconclusive` when its arms can be told apart at more than 60% balanced discrimination. A
+  human-rater import path is included.
+- `scripts/check-trackb-comparative.py --protocol trackb-3` is the executable form; TRACKB-01
+  gains controls C28-C37. C35 requires the blinding check to refuse the frozen trackb-2 pairs.
+
 ### Measured — backlog 999.199, not released
 
 The 999.199 change (correct an appended block by appending a `## Replace:` replacement block, applied
