@@ -1,5 +1,5 @@
 {
-  "description": "first-principles delivery guard (backlog 999.196): refuses the first-principles agent's stop, at most twice per run, until its analysis file is assembled and its reader report exists.",
+  "description": "first-principles delivery guard (backlog 999.196): refuses the first-principles agent's stop, at most twice per run, until its analysis file is assembled and its reader report exists; then, only when FP_REVIEW=on is set (off by default), has the delivered analysis reviewed in a fresh context by a pinned, different model (majority of three) and refuses the stop once more on majority objections, capping the confidence band at the reviewers' majority band.",
   "hooks": {
     "SubagentStop": [
       {
@@ -8,7 +8,7 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/delivery-guard.py\"",
-            "timeout": 30
+            "timeout": 420
           }
         ]
       }
