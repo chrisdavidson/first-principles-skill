@@ -516,7 +516,9 @@ def evaluate_ledger(ledger, const: dict, rules: dict = RULES) -> dict:
         s["id"] for cid in order for s in chains[cid].get("steps", [])
     ]
     best = None
-    for cand in sorted(dict.fromkeys(candidates), key=rules["id_key"]):
+    for cand in sorted(
+        dict.fromkeys(candidates), key=lambda c: (rules["id_key"](c), c)
+    ):
         after = run({cand: replacement})[0]
         gain = round(after - belief, _GAIN_DIGITS)
         if best is None or gain > best[0]:
@@ -537,6 +539,567 @@ def evaluate_ledger(ledger, const: dict, rules: dict = RULES) -> dict:
 
 def render(record: dict) -> str:
     return json.dumps(record, sort_keys=True)
+
+
+# ---------------------------------------------------------------------------
+# Self-test. Fixture ledgers carry their own numbers (test vectors); every locked
+# target and every mass is read from prereg.json.
+# ---------------------------------------------------------------------------
+
+_CONTROL_IDS = (
+    "V1-worked-examples",
+    "V2-cautious-vectors",
+    "V3-panel-not-triple-counted",
+    "P1-prereg-mutation",
+    "Z1-zadeh-never-high",
+    "E1-ast-evaluator",
+    "E2-arithmetic-mismatch-fails",
+    "U1-drop-reasons",
+    "D1-determinism",
+    "S1-stub-conjunction",
+    "S2-stub-k-summed",
+    "S3-stub-dempster-panel",
+    "S4-stub-tie-order",
+    "R1-roster-complete",
+)
+# Typed separately from _CONTROL_IDS: removing a control from both the call sequence
+# and the list above still leaves it here, and R1 turns red.
+_ROSTER_LOCK = (
+    "V1-worked-examples", "V2-cautious-vectors", "V3-panel-not-triple-counted",
+    "P1-prereg-mutation", "Z1-zadeh-never-high", "E1-ast-evaluator",
+    "E2-arithmetic-mismatch-fails", "U1-drop-reasons", "D1-determinism",
+    "S1-stub-conjunction", "S2-stub-k-summed", "S3-stub-dempster-panel",
+    "S4-stub-tie-order", "R1-roster-complete",
+)  # fmt: skip
+
+
+def _step(sid, kind="judged", rating=None, **extra):
+    return {"id": sid, "kind": kind, "rating": rating, **extra}
+
+
+def _ledger(inputs, chains, rests_on, rivals, run_id="fixture", panel=None):
+    out = {
+        "run_id": run_id,
+        "inputs": inputs,
+        "chains": chains,
+        "conclusion": {"rests_on": rests_on, "open_rivals": rivals},
+    }
+    if panel is not None:
+        out["panel"] = panel
+    return out
+
+
+def _one_chain(inputs, steps, rivals, panel=None, run_id="fixture"):
+    return _ledger(
+        inputs, {"C1": {"cites": list(inputs), "steps": steps}}, ["C1"], rivals,
+        run_id, panel,
+    )  # fmt: skip
+
+
+_READ = {"kind": "read_at_source"}
+_USER = {"kind": "user_stated"}
+
+
+def _worked_ledgers() -> dict:
+    """The worked examples of the pre-registration's section 6, as v1 ledgers."""
+    return {
+        "ex1": _one_chain({"GT-1": _READ, "GT-2": _USER}, [_step("C1.1")], 1, run_id="ex1"),
+        "ex2": _one_chain({"GT-1": _READ, "GT-2": _READ}, [_step("C1.1")], 1, run_id="ex2"),
+        "ex3": _one_chain(
+            {"GT-1": _READ}, [_step("C1.1", rating="SUPPORTS")], 2, run_id="ex3"
+        ),
+        "ex4": _one_chain(
+            {"GT-1": _READ},
+            [
+                _step("C1.1", "arithmetic", expr="2+2", claimed=5),
+                _step("C1.2", rating="SUPPORTS"),
+            ],
+            1,
+            run_id="ex4",
+        ),
+        "ex5": _ledger(
+            {"A-1": {"kind": "assumption", "type": "current constraint"}, "GT-3": _USER},
+            {
+                "C1": {"cites": ["A-1"], "steps": [_step("C1.1", rating="SUPPORTS")]},
+                "C2": {"cites": ["C1", "GT-3"], "steps": [_step("C2.1", rating="SUPPORTS")]},
+            },
+            ["C2"],
+            1,
+            run_id="ex5",
+        ),
+    }  # fmt: skip
+
+
+def _mass_triple(m: dict) -> tuple[float, float, float]:
+    return (m["holds"], m["fails"], m["dont_know"])
+
+
+_PHYS = {"A-1": {"kind": "assumption", "type": "physical law"}}
+
+
+def _extra_fixtures() -> dict:
+    """Fixtures that reach every rule leaf P1 mutates, and the Zadeh cases."""
+    arith_ok = [_step("C1.1", "arithmetic", expr="6*7", claimed=42)]
+    fx = {
+        "near_high": _one_chain(_PHYS, [], 1, run_id="near_high"),
+        "zadeh_rivals": _one_chain({}, arith_ok, 2, run_id="zadeh_rivals"),
+        "zadeh_panel": _one_chain(
+            _PHYS, [], 0, panel=[{"holds": 0.5, "fails": 0.45, "dont_know": 0.05}],
+            run_id="zadeh_panel",
+        ),
+        "dogmatic_panel": dict(
+            _worked_ledgers()["ex1"],
+            run_id="dogmatic_panel",
+            panel=[{"holds": 0.7, "fails": 0.3, "dont_know": 0}] * 3,
+        ),
+        "tolerance": _one_chain(
+            {}, [_step("C1.1", "arithmetic", expr="100", claimed=100.55)], 0,
+            run_id="tolerance",
+        ),
+        "arithmetic_recomputes": _one_chain({}, arith_ok, 1),
+        "arithmetic_mismatch": _one_chain(
+            {}, [_step("C1.1", "arithmetic", expr="6*7", claimed=43)], 1
+        ),
+        "unknown_assumption": _one_chain(
+            {"A-1": {"kind": "unknown_assumption"}}, [], 1
+        ),
+    }  # fmt: skip
+    for kind in ("read_at_source", "user_stated", "recalled"):
+        fx[kind] = _one_chain({"GT-1": {"kind": kind}}, [], 1, run_id=kind)
+    for rating, row in RATING_ROWS.items():
+        fx[row] = _one_chain({}, [_step("C1.1", rating=rating)], 1, run_id=row)
+    for typ, row in ASSUMPTION_TYPES.items():
+        fx[row] = _one_chain(
+            {"A-1": {"kind": "assumption", "type": typ}}, [], 1, run_id=row
+        )
+    return fx
+
+
+def _fixture_output(const: dict) -> str:
+    ledgers = {**_worked_ledgers(), **_extra_fixtures()}
+    return "\n".join(
+        render(evaluate_ledger(ledgers[name], const)) for name in sorted(ledgers)
+    )
+
+
+def _v1_problems(const: dict, rules: dict = RULES) -> list[str]:
+    probs = []
+    w = const["worked_examples"]
+    d = w["decimals"]
+    for name, ledger in _worked_ledgers().items():
+        rec = evaluate_ledger(ledger, const, rules)
+        locked = w[name]
+        if rec["dropped"] is not None:
+            probs.append(f"{name.upper()}: dropped {rec['dropped']}")
+            continue
+        got = {
+            "belief": round(rec["belief"], d),
+            "plausibility": round(rec["plausibility"], d),
+            "k": round(rec["k"], d),
+            "band": rec["band"],
+            "most_valuable": rec["most_valuable"]["id"],
+        }
+        for leaf, val in got.items():
+            if leaf in locked and val != locked[leaf]:
+                probs.append(f"{name.upper()}: {leaf} is {val}, locked {locked[leaf]}")
+    over_full = (0.9, 0.3, -0.2)
+    clip = round(rules["conjunction"]([over_full, over_full])[1], d)
+    if clip != w["clip_fails"]:
+        probs.append(f"CLIP: fails is {clip}, locked {w['clip_fails']}")
+    return probs
+
+
+def _v2_problems(const: dict, panel=cautious_combine) -> list[str]:
+    probs = []
+    w = const["worked_examples"]
+    d = w["decimals"]
+    eps = const["cautious"]["dogmatic_discount"]
+    ident, pair = w["cautious_identical"], w["cautious_pair"]
+    for label, members, locked in (
+        ("IDENTICAL", [_mass_triple(ident["reviewer"])] * ident["count"], ident),
+        (
+            "PAIR",
+            [_mass_triple(pair["reviewer_1"]), _mass_triple(pair["reviewer_2"])],
+            pair,
+        ),
+    ):
+        got = tuple(round(x, d) for x in panel(members, eps))
+        if got != _mass_triple(locked["result"]):
+            probs.append(f"CAUTIOUS-{label}: {got}, locked {locked['result']}")
+    return probs
+
+
+def _dempster_panel(members, eps):
+    m = members[0]
+    for other in members[1:]:
+        m = dempster(m, other)[0]
+    return m
+
+
+def _figures(rec: dict) -> tuple:
+    return (rec["belief"], rec["plausibility"], rec["k"])
+
+
+def _check_v3(const: dict) -> list[str]:
+    probs = []
+    reviewer = const["worked_examples"]["cautious_identical"]["reviewer"]
+    base = _worked_ledgers()["ex1"]
+    one = evaluate_ledger(dict(base, panel=[reviewer]), const)
+    three = evaluate_ledger(dict(base, panel=[reviewer] * 3), const)
+    if _figures(one) != _figures(three):
+        probs.append(
+            f"TRIPLE-COUNTED: one reviewer {_figures(one)}, three {_figures(three)}"
+        )
+    demp = evaluate_ledger(
+        dict(base, panel=[reviewer] * 3), const, {**RULES, "panel": _dempster_panel}
+    )
+    if round(demp["belief"], 9) == round(three["belief"], 9):
+        probs.append("VACUOUS: Dempster across the panel gives the same Belief")
+    return probs
+
+
+# The P1 sweep: every row of the mass tables and every named rule leaf. The control
+# also requires this list to equal what a walk of prereg.json finds.
+_P1_TARGETS = (
+    "mass.read_at_source", "mass.user_stated", "mass.recalled",
+    "mass.judged_unrated", "mass.judged_supports", "mass.judged_does_not_support",
+    "mass.judged_undecidable", "mass.arithmetic_recomputes",
+    "mass.arithmetic_mismatch", "mass.open_rival",
+    "assumption_mass.physical_law", "assumption_mass.current_constraint",
+    "assumption_mass.convention", "assumption_mass.untested_belief",
+    "assumption_mass.id_not_in_table",
+    "band.high_min_belief", "band.high_max_k", "band.low_below_belief",
+    "band.low_above_k", "arithmetic.tolerance_rel", "cautious.dogmatic_discount",
+    "most_valuable_check.replacement", "most_valuable_check.tie_break",
+)  # fmt: skip
+_P1_LEAF_VALUES = {
+    "band.high_min_belief": 0.55,
+    "band.high_max_k": 0.1,
+    "band.low_below_belief": 0.45,
+    "band.low_above_k": 0.15,
+    "arithmetic.tolerance_rel": 0.006,
+    "cautious.dogmatic_discount": 0.01,
+    "most_valuable_check.replacement": "user_stated",
+}
+_P1_SHIFT = 0.05
+
+
+def _mutate_row(row: dict) -> None:
+    """Move mass inside a row, keeping its sum at 1."""
+    if row["holds"] > 0:
+        src, dst = "holds", "dont_know"
+    elif row.get("fails", 0) > 0:
+        src, dst = "fails", "dont_know"
+    else:
+        src, dst = "dont_know", "holds"
+    row[src] -= _P1_SHIFT
+    row[dst] += _P1_SHIFT
+
+
+def _check_p1() -> list[str]:
+    import tempfile
+
+    probs = []
+    pristine = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
+    walked = [f"{t}.{r}" for t in ("mass", "assumption_mass") for r in pristine[t]]
+    walked += [
+        f"{s}.{leaf}"
+        for s in ("band", "arithmetic", "cautious", "most_valuable_check")
+        for leaf in pristine[s]
+    ]
+    if sorted(walked) != sorted(_P1_TARGETS):
+        probs.append(
+            f"SWEEP: the mutation list {sorted(_P1_TARGETS)} is not prereg.json's "
+            f"{sorted(walked)}"
+        )
+    baseline = _fixture_output(load_constants())
+
+    def output_with(data: dict) -> str | None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "prereg.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            try:
+                return _fixture_output(load_constants(path))
+            except ConfigError:
+                return None
+
+    for target in _P1_TARGETS:
+        data = json.loads(json.dumps(pristine))
+        section, leaf = target.split(".", 1)
+        if section in ("mass", "assumption_mass"):
+            _mutate_row(data[section][leaf])
+        elif target == "most_valuable_check.tie_break":
+            data[section][leaf] += "x"
+        else:
+            data[section][leaf] = _P1_LEAF_VALUES[target]
+        if output_with(data) == baseline:
+            probs.append(f"NOT-READ: mutating {target} left the output unchanged")
+    over = json.loads(json.dumps(pristine))
+    over["mass"]["read_at_source"]["holds"] += _P1_SHIFT
+    if output_with(over) is not None:
+        probs.append("UNVALIDATED: a mass row summing above 1 was accepted")
+    return probs
+
+
+def _check_z1(const: dict) -> list[str]:
+    probs = []
+    band = const["band"]
+    fx = _extra_fixtures()
+
+    def k_blind(belief, k, b):
+        return band_of(belief, 0.0, b)
+
+    for name in ("zadeh_rivals", "zadeh_panel"):
+        rec = evaluate_ledger(fx[name], const)
+        if rec["band"] == "HIGH":
+            probs.append(f"{name.upper()}: reads HIGH with K {rec['k']}")
+        if not (
+            rec["belief"] >= band["high_min_belief"] and rec["k"] > band["high_max_k"]
+        ):
+            probs.append(
+                f"{name.upper()}: not a high-Belief, high-K case: {_figures(rec)}"
+            )
+        stub = evaluate_ledger(fx[name], const, {**RULES, "band": k_blind})
+        if stub["band"] != "HIGH":
+            probs.append(f"{name.upper()}: a K-blind band does not read HIGH")
+    return probs
+
+
+def _check_e1() -> list[str]:
+    probs = []
+    if abs(safe_eval("-(2+3)*4/5**2") + 0.8) > 1e-12:
+        probs.append("GRAMMAR: -(2+3)*4/5**2 is not -0.8")
+    bad = [
+        "__import__('os')", "x", "abs(1)", "(1).real", "1 if 1 else 2", "[1]",
+        "'s'", "True", "1 and 2", "1/0", "10.0**10**10", "2**-0.5j",
+        "1+" * 500 + "1", 42,
+    ]  # fmt: skip
+    for expr in bad:
+        try:
+            safe_eval(expr)
+        except ArithmeticParseError:
+            continue
+        probs.append(f"ADMITTED: {expr!r}")
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"eval", "exec", "compile"}
+        ):
+            probs.append(f"UNSAFE-CALL: {node.func.id} at line {node.lineno}")
+    return probs
+
+
+def _check_e2(const: dict) -> list[str]:
+    probs = []
+    tol = const["arithmetic"]["tolerance_rel"]
+    mismatch_fails = const["mass"]["arithmetic_mismatch"]["fails"]
+
+    def run(expr, claimed):
+        return evaluate_ledger(
+            _one_chain(
+                {}, [_step("C1.1", "arithmetic", expr=expr, claimed=claimed)], 0
+            ),
+            const,
+        )
+
+    ok = run("6*7", 42)
+    if (ok["belief"], ok["plausibility"], ok["counts"]["arithmetic_mismatch"]) != (
+        1.0,
+        1.0,
+        0,
+    ):
+        probs.append(f"RECOMPUTES: {ok}")
+    for expr, claimed, parse in (("6*7", 43, 0), ("6*", 42, 1)):
+        rec = run(expr, claimed)
+        want = (0.0, 1.0 - mismatch_fails, 1, parse)
+        got = (
+            rec["belief"],
+            rec["plausibility"],
+            rec["counts"]["arithmetic_mismatch"],
+            rec["counts"]["parse_fail"],
+        )
+        if any(abs(a - b) > 1e-12 for a, b in zip(got, want)):
+            probs.append(f"MISMATCH {expr!r} claimed {claimed}: {got}, expected {want}")
+    inside = run("42", 42 / (1 + 0.99 * tol))
+    outside = run("42", 42 / (1 + 1.01 * tol))
+    if inside["counts"]["arithmetic_mismatch"] != 0:
+        probs.append("BOUNDARY: a claim just inside the tolerance is a mismatch")
+    if outside["counts"]["arithmetic_mismatch"] != 1:
+        probs.append("BOUNDARY: a claim just outside the tolerance recomputes")
+    return probs
+
+
+def _check_u1(const: dict) -> list[str]:
+    probs = []
+    read = {"GT-1": _READ}
+    good = _one_chain(read, [_step("C1.1")], 0)
+    cases = [
+        ("mutual cycle", _ledger({}, {"C1": {"cites": ["C2"], "steps": []}, "C2": {"cites": ["C1"], "steps": []}}, ["C1"], 0), "cycle"),
+        ("self cycle", _ledger(read, {"C1": {"cites": ["C1", "GT-1"], "steps": []}}, ["C1"], 0), "cycle"),
+        ("empty rests_on", dict(good, conclusion={"rests_on": [], "open_rivals": 0}), "no_rests_on"),
+        ("no conclusion", {k: v for k, v in good.items() if k != "conclusion"}, "malformed"),
+        ("no run_id", {k: v for k, v in good.items() if k != "run_id"}, "malformed"),
+        ("kind guess", _one_chain({"GT-1": {"kind": "guess"}}, [], 0), "malformed"),
+        ("rating MAYBE", _one_chain(read, [_step("C1.1", rating="MAYBE")], 0), "malformed"),
+    ]  # fmt: skip
+    for label, ledger, reason in cases:
+        rec = evaluate_ledger(ledger, const)
+        if rec["dropped"] != reason or rec["belief"] is not None:
+            probs.append(f"{label}: dropped {rec['dropped']!r}, expected {reason!r}")
+    unk = evaluate_ledger(
+        _ledger(read, {"C1": {"cites": ["GT-1", "GT-9"], "steps": []}}, ["C1"], 0),
+        const,
+    )
+    got = (
+        unk["dropped"],
+        unk["counts"]["unknown_ids"],
+        unk["belief"],
+        (unk["most_valuable"] or {}).get("id"),
+    )
+    if got != (None, 1, 0.0, "GT-9"):
+        probs.append(f"UNKNOWN-ID: {got}, expected (None, 1, 0.0, 'GT-9')")
+    return probs
+
+
+def _reverse_keys(obj):
+    if isinstance(obj, dict):
+        return {k: _reverse_keys(obj[k]) for k in reversed(list(obj))}
+    if isinstance(obj, list):
+        return [_reverse_keys(v) for v in obj]
+    return obj
+
+
+def _check_d1(const: dict) -> list[str]:
+    import contextlib
+    import io
+    import tempfile
+
+    probs = []
+    ledgers = _worked_ledgers()
+    for name, ledger in ledgers.items():
+        a = render(evaluate_ledger(ledger, const))
+        b = render(evaluate_ledger(json.loads(json.dumps(ledger)), const))
+        c = render(evaluate_ledger(_reverse_keys(ledger), const))
+        if not a == b == c:
+            probs.append(f"{name.upper()}: output differs between identical runs")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src = root / "ledgers"
+        src.mkdir()
+        for name, ledger in ledgers.items():
+            (src / f"{name}.json").write_text(json.dumps(ledger), encoding="utf-8")
+        outs = []
+        for i in (1, 2):
+            out = root / f"out{i}.jsonl"
+            with contextlib.redirect_stdout(io.StringIO()):
+                main([str(src), "--jsonl", str(out)])
+            outs.append(out.read_bytes())
+        if outs[0] != outs[1]:
+            probs.append("CLI: two runs wrote different files")
+        ids = [json.loads(line)["run_id"] for line in outs[0].decode().splitlines()]
+        if ids != sorted(ledgers):
+            probs.append(f"CLI: lines in order {ids}, expected {sorted(ledgers)}")
+    return probs
+
+
+def _stub_sum_conjunction(items):
+    h = sum(i[0] for i in items)
+    keep = 1.0
+    for _, f, _ in items:
+        keep *= 1.0 - f
+    f = 1.0 - keep
+    if h + f > 1.0:
+        f = 1.0 - h
+    return (h, f, max(0.0, 1.0 - h - f))
+
+
+def _stub_tie_order(input_id: str):
+    rank, *rest = id_key(input_id)
+    return ({0: 2, 1: 1, 2: 0}.get(rank, rank), *rest)
+
+
+def self_test() -> int:
+    failures: list[str] = []
+    executed: list[str] = []
+
+    def control(cid: str, problems: list[str]) -> None:
+        executed.append(cid)
+        print(f"ds-confidence --self-test: {cid} {'FAIL' if problems else 'PASS'}")
+        if problems:
+            failures.append(cid)
+            for q in problems:
+                print(f"    {q}")
+
+    const = load_constants()
+    control("V1-worked-examples", _v1_problems(const))
+    control("V2-cautious-vectors", _v2_problems(const))
+    control("V3-panel-not-triple-counted", _check_v3(const))
+    control("P1-prereg-mutation", _check_p1())
+    control("Z1-zadeh-never-high", _check_z1(const))
+    control("E1-ast-evaluator", _check_e1())
+    control("E2-arithmetic-mismatch-fails", _check_e2(const))
+    control("U1-drop-reasons", _check_u1(const))
+    control("D1-determinism", _check_d1(const))
+    stubs = (
+        ("S1-stub-conjunction", "conjunction", _stub_sum_conjunction),
+        ("S2-stub-k-summed", "accumulate_k", sum),
+        ("S4-stub-tie-order", "id_key", _stub_tie_order),
+    )
+    s_results = {}
+    for cid, rule, stub in stubs:
+        s_results[cid] = (
+            []
+            if _v1_problems(const, {**RULES, rule: stub})
+            else [f"STUB-UNDETECTED: V1 passes with {rule} stubbed"]
+        )
+    control("S1-stub-conjunction", s_results["S1-stub-conjunction"])
+    control("S2-stub-k-summed", s_results["S2-stub-k-summed"])
+    control(
+        "S3-stub-dempster-panel",
+        []
+        if _v2_problems(const, _dempster_panel)
+        else ["STUB-UNDETECTED: V2 passes with Dempster across the panel"],
+    )
+    control("S4-stub-tie-order", s_results["S4-stub-tie-order"])
+
+    r1 = []
+    if executed != [c for c in _ROSTER_LOCK if c != "R1-roster-complete"]:
+        r1.append(
+            f"ROSTER: executed {executed}, the roster lock is {list(_ROSTER_LOCK)}"
+        )
+    if tuple(_CONTROL_IDS) != _ROSTER_LOCK:
+        r1.append("ROSTER-IDS: _CONTROL_IDS differs from the roster lock")
+    control("R1-roster-complete", r1)
+
+    if failures:
+        print(
+            f"ds-confidence --self-test: FAIL ({len(failures)} of {len(_CONTROL_IDS)})"
+        )
+        return 1
+    print(f"ds-confidence --self-test: PASS ({len(_CONTROL_IDS)} controls)")
+    return 0
+
+
+def describe() -> dict:
+    return {
+        "control_ids": list(_CONTROL_IDS),
+        "control_count": len(_CONTROL_IDS),
+        "registered_surfaces": sorted(
+            [
+                "docs/confidence-ds-ledger.md",
+                "docs/confidence-ds-preregistration.md",
+                "tests/confidence-ds/prereg.json",
+            ]
+        ),
+        "disclosed_bounds_anchors": [
+            "the calculator makes no model call and runs no live agent",
+            "a pass proves the locked rules compute as written, not that the interval ranks right answers above wrong ones",
+            "the reviewer panel is exercised offline only; the primary test runs with the reviewer off",
+            "ledgers are taken as written; whether a ledger is faithful to its analysis is phase 97 and 98's check",
+        ],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -568,8 +1131,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--jsonl", metavar="OUT", help="write the records here, one per line"
     )
+    ap.add_argument("--self-test", action="store_true", help="run the offline controls")
+    ap.add_argument(
+        "--describe", action="store_true", help="print the gate description"
+    )
     args = ap.parse_args(argv)
-    # --self-test and --describe are dispatched here, before a path is required.
+    if args.self_test:
+        return self_test()
+    if args.describe:
+        print(json.dumps(describe(), indent=2, sort_keys=True))
+        return 0
     if args.path is None:
         ap.error("a ledger path is required")
     path = Path(args.path)
