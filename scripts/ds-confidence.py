@@ -4,8 +4,10 @@
 Reads an evidence ledger (format v1, below) and computes the conclusion's Belief,
 Plausibility, the accumulated conflict K, the confidence band and the most valuable
 check, exactly as sections 4 to 6 of docs/confidence-ds-preregistration.md lock them.
-Every mass, band threshold, tie rule, tolerance and discount is read at runtime from
-tests/confidence-ds/prereg.json; none is written here. Standard library only. This is
+Every mass, band threshold, tolerance, comparison precision and discount is read at
+runtime from tests/confidence-ds/prereg.json; none is written here. The tie order is
+implemented in id_key, and the calculator refuses to run unless prereg.json's tie-rule
+leaf names that order. Standard library only. This is
 an implementation independent of the pre-registration checker's own Dempster-Shafer
 code: it imports nothing from it, so agreement on the locked vectors is a cross-check.
 
@@ -16,32 +18,42 @@ Ledger format v1 (one JSON object per run; reference: docs/confidence-ds-ledger.
                 kind  one of read_at_source, user_stated, recalled, assumption,
                       unknown_assumption
                 type  assumptions only: "physical law", "current constraint",
-                      "convention", "untested belief", or null; null or any other
-                      string counts as untested belief
-  chains      object, required: chain id -> {cites, steps}
-                cites  list of input ids and chain ids
-                steps  list of {id, kind, rating?, expr?, claimed?}
+                      "convention", "untested belief", or null. It is lowercased,
+                      stripped, cut at the first "(" and stripped again before it is
+                      matched; null or anything else counts as untested belief and is
+                      counted in unknown_type
+  chains      object, required: chain id -> {cites?, steps?}
+                cites  list of input ids and chain ids (default empty)
+                steps  list of {id, kind, rating?, expr?, claimed?} (default empty)
                          id       "C<n>.<k>"
                          kind     judged or arithmetic
                          rating   judged only: SUPPORTS, DOES-NOT-SUPPORT,
                                   UNDECIDABLE, or null (unrated)
                          expr     arithmetic only: numbers, + - * / **, unary minus
-                                  and parentheses
+                                  and parentheses; ×, ÷ and U+2212 read as * / -
                          claimed  arithmetic only: the number the analysis wrote
   conclusion  object, required: {rests_on: list of chain ids, open_rivals: int >= 0}
   panel       optional list of reviewer mass functions {holds, fails, dont_know}
   provenance  optional, free-form, ignored
 
+Every id (input keys, chain keys, cites, rests_on, step ids) is read with one trailing
+"?" removed. The conclusion's conjunction runs over the set of leaf inputs and steps
+reachable from rests_on through chain citations, each distinct id counted once.
+
 Output record (one JSON line per ledger, keys sorted, full floats):
 
-  {run_id, belief, plausibility, k, band, most_valuable: {id, belief_after},
-   dropped: null | reason, counts: {unknown_ids, arithmetic_mismatch, parse_fail}}
+  {run_id, belief, plausibility, k, band, most_valuable: null | {id, belief_after},
+   dropped: null | reason, counts: {unknown_ids, unknown_type, unreachable_defects,
+   arithmetic_mismatch, parse_fail}}
 
-Drop reasons: "malformed" (the ledger does not have the shape above, or a chain has
-neither cites nor steps), "no_rests_on" (the conclusion rests on nothing), "cycle"
-(a chain cites itself, directly or through other chains). A dropped record carries
-null figures and zero counts. A cited id found in neither inputs nor chains is not a
-drop: it takes the cited-id-absent assumption mass and is counted in unknown_ids.
+Drop reasons: "malformed" (the ledger does not have the shape above, a chain the
+conclusion reaches has neither cites nor steps, the file does not parse, or the
+evaluation raised), "no_rests_on" (the conclusion rests on nothing), "cycle" (a chain
+the conclusion reaches cites itself, directly or through other chains). A dropped
+record carries null figures and zero counts. An empty or cyclic chain the conclusion
+does not reach is not a drop: it is counted in unreachable_defects. A cited id found
+in neither inputs nor chains is not a drop: it takes the cited-id-absent assumption
+mass and is counted in unknown_ids.
 
 What it cannot see: whether a ledger is faithful to the analysis it describes, and
 whether the interval ranks right answers above wrong ones.
@@ -80,10 +92,10 @@ RATING_ROWS = {
     "DOES-NOT-SUPPORT": "judged_does_not_support",
     "UNDECIDABLE": "judged_undecidable",
 }
+# The one tie order id_key implements; load_constants refuses any other tie-rule leaf.
 TIE_BREAK = "gt_then_a_then_step_by_number"
-# Guards, not locked values: the floor under a zero claimed value, the tolerance on a
-# mass row's sum, the precision gains are compared at, and the expression length cap.
-_CLAIMED_FLOOR = 1e-12
+# Guards, not locked values: the tolerance on a mass row's sum, the precision gains are
+# compared at, and the expression length cap.
 _SUM_SLACK = 1e-9
 _GAIN_DIGITS = 12
 _EXPR_MAX = 1000
@@ -157,11 +169,15 @@ def load_constants(path: Path | str = PREREG_PATH) -> dict:
                 raise ConfigError(f"band.{leaf} is not a number")
         for section, leaf in (
             ("arithmetic", "tolerance_rel"),
+            ("arithmetic", "tolerance_floor"),
             ("cautious", "dogmatic_discount"),
         ):
             v = const[section][leaf]
             if not _is_number(v) or v < 0:
                 raise ConfigError(f"{section}.{leaf} is missing or negative")
+        dec = const["band"]["compare_decimals"]
+        if isinstance(dec, bool) or not isinstance(dec, int) or dec < 0:
+            raise ConfigError("band.compare_decimals is not a non-negative integer")
     except (KeyError, TypeError, AttributeError) as exc:
         raise ConfigError(f"prereg.json lacks a locked leaf: {exc}") from exc
     return const
@@ -240,6 +256,10 @@ def cautious_combine(members, eps):
 
 
 def band_of(belief, k, band):
+    """Section 5 readout, on Belief and K rounded to band.compare_decimals, so float
+    noise such as 1 - (1 - 0.3) = 0.30000000000000004 cannot cross a threshold."""
+    d = band["compare_decimals"]
+    belief, k = round(belief, d), round(k, d)
     if belief >= band["high_min_belief"] and k <= band["high_max_k"]:
         return "HIGH"
     if belief < band["low_below_belief"] or k > band["low_above_k"]:
@@ -248,7 +268,8 @@ def band_of(belief, k, band):
 
 
 def id_key(input_id: str):
-    """Section 5 tie order: GT by number, then A by number, then C<chain>.<step>."""
+    """Section 5 tie order: GT by number, then A by number, then C<chain>.<step>. Ids
+    reach it with any trailing "?" already stripped (_normalise)."""
     for rank, pat in ((0, r"GT-(\d+)"), (1, r"A-(\d+)"), (2, r"C(\d+)\.(\d+)")):
         m = re.fullmatch(pat, input_id)
         if m:
@@ -290,13 +311,18 @@ def _walk(node):
     raise ArithmeticParseError(f"{type(node).__name__} is not admitted")
 
 
+# Section 5 writes the operators as + − × ÷; they are read as their ASCII forms.
+_UNICODE_OPS = str.maketrans({"\u00d7": "*", "\u00f7": "/", "\u2212": "-"})
+
+
 def safe_eval(expr) -> float:
-    """Evaluate numbers, + - * / **, unary minus and parentheses; anything else, or a
-    result that is not a finite real number, raises ArithmeticParseError."""
+    """Evaluate numbers, + - * / **, unary minus and parentheses, with ×, ÷ and the
+    minus sign U+2212 read as *, / and -; anything else, or a result that is not a
+    finite real number, raises ArithmeticParseError."""
     if not isinstance(expr, str) or len(expr) > _EXPR_MAX:
         raise ArithmeticParseError("expression is not a string of admitted length")
     try:
-        value = _walk(ast.parse(expr, mode="eval"))
+        value = _walk(ast.parse(expr.translate(_UNICODE_OPS), mode="eval"))
     except ArithmeticParseError:
         raise
     except (
@@ -318,10 +344,18 @@ def safe_eval(expr) -> float:
 # Ledger evaluation.
 # ---------------------------------------------------------------------------
 
-_COUNT_KEYS = ("unknown_ids", "arithmetic_mismatch", "parse_fail")
+_COUNT_KEYS = (
+    "unknown_ids",
+    "unknown_type",
+    "unreachable_defects",
+    "arithmetic_mismatch",
+    "parse_fail",
+)
 
 
 def _validate(ledger) -> None:
+    """Shape only. An empty chain or a cycle is judged after reachability (_evaluate):
+    it drops the run only when the conclusion reaches it."""
     if not isinstance(ledger, dict):
         raise MalformedLedger("ledger is not an object")
     if not isinstance(ledger.get("run_id"), str):
@@ -340,7 +374,7 @@ def _validate(ledger) -> None:
         cites, steps = chain.get("cites", []), chain.get("steps", [])
         if not isinstance(cites, list) or not all(isinstance(c, str) for c in cites):
             raise MalformedLedger("cites")
-        if not isinstance(steps, list) or not (cites or steps):
+        if not isinstance(steps, list):
             raise MalformedLedger("steps")
         for step in steps:
             if not isinstance(step, dict) or not isinstance(step.get("id"), str):
@@ -367,21 +401,31 @@ def _validate(ledger) -> None:
                 raise MalformedLedger("panel member")
 
 
-def _has_cycle(chains: dict) -> bool:
-    state: dict[str, int] = {}
+def _strip_id(ident: str) -> str:
+    """A-11: a trailing "?" (the template's mark for an unverified ground truth) is not
+    part of the id."""
+    return ident.removesuffix("?")
 
-    def visit(cid: str) -> bool:
-        state[cid] = 1
-        for ref in chains[cid].get("cites", []):
-            if ref in chains:
-                if state.get(ref) == 1:
-                    return True
-                if ref not in state and visit(ref):
-                    return True
-        state[cid] = 2
-        return False
 
-    return any(cid not in state and visit(cid) for cid in chains)
+def _normalise(ledger: dict):
+    """Ids with any trailing "?" stripped, absent cites or steps as empty lists. When
+    two keys strip to the same id, the key that sorts first wins ("GT-5" before
+    "GT-5?"), so the result does not depend on key order."""
+    inputs: dict[str, dict] = {}
+    for key in sorted(ledger["inputs"]):
+        inputs.setdefault(_strip_id(key), ledger["inputs"][key])
+    chains: dict[str, dict] = {}
+    for key in sorted(ledger["chains"]):
+        raw = ledger["chains"][key]
+        chains.setdefault(
+            _strip_id(key),
+            {
+                "cites": [_strip_id(r) for r in raw.get("cites", [])],
+                "steps": [dict(s, id=_strip_id(s["id"])) for s in raw.get("steps", [])],
+            },
+        )
+    rests = [_strip_id(r) for r in ledger["conclusion"]["rests_on"]]
+    return inputs, chains, rests
 
 
 def _reachable(chains: dict, roots: list[str]) -> list[str]:
@@ -392,14 +436,30 @@ def _reachable(chains: dict, roots: list[str]) -> list[str]:
         if cid in seen:
             continue
         seen.append(cid)
-        stack.extend(r for r in reversed(chains[cid].get("cites", [])) if r in chains)
+        stack.extend(r for r in reversed(chains[cid]["cites"]) if r in chains)
     return seen
 
 
-def _input_mass(const: dict, spec: dict):
+def _on_cycle(chains: dict, cid: str) -> bool:
+    """True when chain cid reaches itself through its citations."""
+    return cid in _reachable(chains, chains[cid]["cites"])
+
+
+def assumption_type(raw):
+    """A-11 type rule: lowercase, strip, cut at the first "(", strip, then match one
+    of the four type names exactly. Returns the assumption_mass row, or None."""
+    if not isinstance(raw, str):
+        return None
+    return ASSUMPTION_TYPES.get(raw.strip().lower().split("(", 1)[0].strip())
+
+
+def _input_mass(const: dict, spec: dict, counts: dict):
     kind = spec["kind"]
     if kind == "assumption":
-        row = ASSUMPTION_TYPES.get(spec.get("type"), "untested_belief")
+        row = assumption_type(spec.get("type"))
+        if row is None:
+            counts["unknown_type"] += 1
+            row = "untested_belief"
         return _assumption_row(const, row)
     if kind == "unknown_assumption":
         return _assumption_row(const, "id_not_in_table")
@@ -418,8 +478,10 @@ def _step_mass(const: dict, step: dict, counts: dict):
         counts["parse_fail"] += 1
         counts["arithmetic_mismatch"] += 1
         return _row(const, "arithmetic_mismatch")
-    tol = const["arithmetic"]["tolerance_rel"]
-    if abs(value - claimed) <= tol * max(abs(claimed), _CLAIMED_FLOOR):
+    arith = const["arithmetic"]
+    if abs(value - claimed) <= arith["tolerance_rel"] * max(
+        abs(claimed), arith["tolerance_floor"]
+    ):
         return _row(const, "arithmetic_recomputes")
     counts["arithmetic_mismatch"] += 1
     return _row(const, "arithmetic_mismatch")
@@ -439,37 +501,59 @@ def _dropped(run_id, reason: str) -> dict:
 
 
 def evaluate_ledger(ledger, const: dict, rules: dict = RULES) -> dict:
-    """One ledger in, one output record out (module docstring)."""
+    """One ledger in, one output record out (module docstring). Never raises: an
+    unexpected error on one ledger drops that ledger as malformed."""
+    run_id = ledger.get("run_id") if isinstance(ledger, dict) else None
+    try:
+        return _evaluate(ledger, const, rules)
+    except Exception:  # noqa: BLE001 -- one bad ledger must not end a batch
+        return _dropped(run_id, "malformed")
+
+
+def _evaluate(ledger, const: dict, rules: dict) -> dict:
     run_id = ledger.get("run_id") if isinstance(ledger, dict) else None
     try:
         _validate(ledger)
     except MalformedLedger:
         return _dropped(run_id, "malformed")
-    inputs, chains = ledger["inputs"], ledger["chains"]
+    inputs, chains, rests = _normalise(ledger)
     concl = ledger["conclusion"]
-    if not concl["rests_on"]:
+    if not rests:
         return _dropped(run_id, "no_rests_on")
-    if _has_cycle(chains):
+    order = _reachable(chains, rests)
+    if any(not chains[c]["cites"] and not chains[c]["steps"] for c in order):
+        return _dropped(run_id, "malformed")
+    if any(_on_cycle(chains, c) for c in order):
         return _dropped(run_id, "cycle")
 
     counts = dict.fromkeys(_COUNT_KEYS, 0)
-    order = _reachable(chains, concl["rests_on"])
+    counts["unreachable_defects"] = sum(
+        1
+        for c in chains
+        if c not in order
+        and (
+            (not chains[c]["cites"] and not chains[c]["steps"]) or _on_cycle(chains, c)
+        )
+    )
+    # A-11: the conclusion's conjunction runs over the set of leaf inputs and steps
+    # reachable from rests_on, each distinct id once, however many chains cite it.
     leaf_mass: dict[str, tuple] = {}
-    unknown: list[str] = []
-    for ref in [*concl["rests_on"], *(r for c in order for r in chains[c]["cites"])]:
+    for ref in [*rests, *(r for c in order for r in chains[c]["cites"])]:
         if ref in chains or ref in leaf_mass:
             continue
         if ref in inputs:
-            leaf_mass[ref] = _input_mass(const, inputs[ref])
+            leaf_mass[ref] = _input_mass(const, inputs[ref], counts)
         else:
             leaf_mass[ref] = _assumption_row(const, "id_not_in_table")
-            unknown.append(ref)
-    counts["unknown_ids"] = len(unknown)
-    step_mass = {
-        (cid, i): _step_mass(const, step, counts)
-        for cid in order
-        for i, step in enumerate(chains[cid].get("steps", []))
-    }
+            counts["unknown_ids"] += 1
+    step_mass: dict[str, tuple] = {}
+    for cid in order:
+        for step in chains[cid]["steps"]:
+            if step["id"] not in step_mass:
+                step_mass[step["id"]] = _step_mass(const, step, counts)
+    key = rules["id_key"]
+    leaf_ids = sorted(leaf_mass, key=lambda c: (key(c), c))
+    step_ids = sorted(step_mass, key=lambda c: (key(c), c))
     rival = _row(const, "open_rival")
     panel = ledger.get("panel") or []
     members = [(m["holds"], m["fails"], m["dont_know"]) for m in panel]
@@ -481,26 +565,10 @@ def evaluate_ledger(ledger, const: dict, rules: dict = RULES) -> dict:
     conj = rules["conjunction"]
 
     def run(override: dict) -> tuple[float, float, float]:
-        memo: dict[str, tuple] = {}
-
-        def item(ref):
-            if ref in chains:
-                return chain(ref)
-            return override.get(ref, leaf_mass[ref])
-
-        def chain(cid):
-            if cid not in memo:
-                steps = chains[cid].get("steps", [])
-                memo[cid] = conj(
-                    [item(r) for r in chains[cid]["cites"]]
-                    + [
-                        override.get(s["id"], step_mass[(cid, i)])
-                        for i, s in enumerate(steps)
-                    ]
-                )
-            return memo[cid]
-
-        m = conj([item(r) for r in concl["rests_on"]])
+        m = conj(
+            [override.get(i, leaf_mass[i]) for i in leaf_ids]
+            + [override.get(s, step_mass[s]) for s in step_ids]
+        )
         ks = []
         for _ in range(concl["open_rivals"]):
             m, k = dempster(m, rival)
@@ -511,16 +579,19 @@ def evaluate_ledger(ledger, const: dict, rules: dict = RULES) -> dict:
         return m[0], 1.0 - m[1], rules["accumulate_k"](ks)
 
     belief, plaus, k = run({})
+    # A-11: candidates are the ledger's own inputs and steps (a cited id the ledger
+    # does not define, or a chain id, is never one); a replacement that lowers Belief
+    # is never reported. A tie, including a tie at no change, goes by the section 5
+    # order, so a worked example whose inputs are all already at the replacement
+    # value still names its first input.
     replacement = _row(const, const["most_valuable_check"]["replacement"])
-    candidates = list(leaf_mass) + [
-        s["id"] for cid in order for s in chains[cid].get("steps", [])
-    ]
+    candidates = [i for i in leaf_ids if i in inputs] + step_ids
     best = None
-    for cand in sorted(
-        dict.fromkeys(candidates), key=lambda c: (rules["id_key"](c), c)
-    ):
+    for cand in sorted(candidates, key=lambda c: (key(c), c)):
         after = run({cand: replacement})[0]
         gain = round(after - belief, _GAIN_DIGITS)
+        if gain < 0:
+            continue
         if best is None or gain > best[0]:
             best = (gain, cand, after)
     return {
@@ -560,6 +631,15 @@ _CONTROL_IDS = (
     "S2-stub-k-summed",
     "S3-stub-dempster-panel",
     "S4-stub-tie-order",
+    "W1-shared-evidence-once",
+    "C1-missing-cites-batch-survives",
+    "N1-assumption-type-normalised",
+    "N2-unicode-operators",
+    "N3-question-mark-ids",
+    "M1-most-valuable-candidates",
+    "T1-tie-order-multi-digit",
+    "K1-band-compare-rounded",
+    "H1-unreachable-defects-counted",
     "R1-roster-complete",
 )
 # Typed separately from _CONTROL_IDS: removing a control from both the call sequence
@@ -569,7 +649,11 @@ _ROSTER_LOCK = (
     "P1-prereg-mutation", "Z1-zadeh-never-high", "E1-ast-evaluator",
     "E2-arithmetic-mismatch-fails", "U1-drop-reasons", "D1-determinism",
     "S1-stub-conjunction", "S2-stub-k-summed", "S3-stub-dempster-panel",
-    "S4-stub-tie-order", "R1-roster-complete",
+    "S4-stub-tie-order", "W1-shared-evidence-once",
+    "C1-missing-cites-batch-survives", "N1-assumption-type-normalised",
+    "N2-unicode-operators", "N3-question-mark-ids", "M1-most-valuable-candidates",
+    "T1-tie-order-multi-digit", "K1-band-compare-rounded",
+    "H1-unreachable-defects-counted", "R1-roster-complete",
 )  # fmt: skip
 
 
@@ -655,6 +739,10 @@ def _extra_fixtures() -> dict:
         "tolerance": _one_chain(
             {}, [_step("C1.1", "arithmetic", expr="100", claimed=100.55)], 0,
             run_id="tolerance",
+        ),
+        "zero_claimed": _one_chain(
+            {}, [_step("C1.1", "arithmetic", expr="0.0000001", claimed=0)], 0,
+            run_id="zero_claimed",
         ),
         "arithmetic_recomputes": _one_chain({}, arith_ok, 1),
         "arithmetic_mismatch": _one_chain(
@@ -769,7 +857,8 @@ _P1_TARGETS = (
     "assumption_mass.convention", "assumption_mass.untested_belief",
     "assumption_mass.id_not_in_table",
     "band.high_min_belief", "band.high_max_k", "band.low_below_belief",
-    "band.low_above_k", "arithmetic.tolerance_rel", "cautious.dogmatic_discount",
+    "band.low_above_k", "band.compare_decimals", "arithmetic.tolerance_rel",
+    "arithmetic.tolerance_floor", "cautious.dogmatic_discount",
     "most_valuable_check.replacement", "most_valuable_check.tie_break",
 )  # fmt: skip
 _P1_LEAF_VALUES = {
@@ -777,7 +866,9 @@ _P1_LEAF_VALUES = {
     "band.high_max_k": 0.1,
     "band.low_below_belief": 0.45,
     "band.low_above_k": 0.15,
+    "band.compare_decimals": 0,
     "arithmetic.tolerance_rel": 0.006,
+    "arithmetic.tolerance_floor": 0.001,
     "cautious.dogmatic_discount": 0.01,
     "most_valuable_check.replacement": "user_stated",
 }
@@ -943,6 +1034,7 @@ def _check_u1(const: dict) -> list[str]:
         ("no run_id", {k: v for k, v in good.items() if k != "run_id"}, "malformed"),
         ("kind guess", _one_chain({"GT-1": {"kind": "guess"}}, [], 0), "malformed"),
         ("rating MAYBE", _one_chain(read, [_step("C1.1", rating="MAYBE")], 0), "malformed"),
+        ("reached empty chain", _ledger(read, {"C1": {"cites": ["C2"], "steps": []}, "C2": {}}, ["C1"], 0), "malformed"),
     ]  # fmt: skip
     for label, ledger, reason in cases:
         rec = evaluate_ledger(ledger, const)
@@ -958,8 +1050,10 @@ def _check_u1(const: dict) -> list[str]:
         unk["belief"],
         (unk["most_valuable"] or {}).get("id"),
     )
-    if got != (None, 1, 0.0, "GT-9"):
-        probs.append(f"UNKNOWN-ID: {got}, expected (None, 1, 0.0, 'GT-9')")
+    # GT-9 is not in the ledger, so it is never the most valuable check (A-11);
+    # GT-1 is already at the replacement value and wins at no change.
+    if got != (None, 1, 0.0, "GT-1"):
+        probs.append(f"UNKNOWN-ID: {got}, expected (None, 1, 0.0, 'GT-1')")
     return probs
 
 
@@ -1020,6 +1114,294 @@ def _stub_tie_order(input_id: str):
     return ({0: 2, 1: 1, 2: 0}.get(rank, rank), *rest)
 
 
+def _check_panel_path(const: dict, rules: dict = RULES) -> list[str]:
+    """Two different reviewers through evaluate_ledger's own panel rule must land within
+    the locked precision of the same ledger with Example 7's locked cautious result as
+    its single reviewer; Dempster across the two lands well outside it."""
+    w = const["worked_examples"]
+    pair, tol = w["cautious_pair"], 10 ** -w["decimals"]
+    base = _worked_ledgers()["ex1"]
+    got = evaluate_ledger(
+        dict(base, panel=[pair["reviewer_1"], pair["reviewer_2"]]), const, rules
+    )
+    want = evaluate_ledger(dict(base, panel=[pair["result"]]), const)
+    if got["dropped"] is not None or any(
+        abs(got[f] - want[f]) > tol for f in ("belief", "plausibility")
+    ):
+        return [
+            f"PANEL-PATH: two reviewers give {_figures(got)}, expected {_figures(want)}"
+        ]
+    return []
+
+
+def _belief(ledger: dict, const: dict, rules: dict = RULES) -> float | None:
+    return evaluate_ledger(ledger, const, rules)["belief"]
+
+
+def _close(a, b) -> bool:
+    return a is not None and b is not None and abs(a - b) <= 1e-12
+
+
+def _check_w1(const: dict) -> list[str]:
+    """A-11: each distinct leaf input and step counts once in the conclusion."""
+    probs = []
+    read = const["mass"]["read_at_source"]["holds"]
+    sup = const["mass"]["judged_supports"]["holds"]
+    gt = {"GT-1": _READ}
+    cases = (
+        ("shared input", _ledger(gt, {"C1": {"cites": ["GT-1"]}, "C2": {"cites": ["GT-1"]}}, ["C1", "C2"], 0), read),
+        ("chain cited and in rests_on", _ledger(gt, {"C1": {"cites": ["GT-1"]}, "C2": {"cites": ["C1"], "steps": [_step("C2.1", rating="SUPPORTS")]}}, ["C1", "C2"], 0), read * sup),
+        ("duplicate ids", _ledger(gt, {"C1": {"cites": ["GT-1", "GT-1"]}}, ["C1", "C1"], 0), read),
+        ("step id in two chains", _ledger(gt, {"C1": {"cites": ["GT-1"], "steps": [_step("C1.1", rating="SUPPORTS")]}, "C2": {"cites": ["C1"], "steps": [_step("C1.1", rating="SUPPORTS")]}}, ["C2"], 0), read * sup),
+    )  # fmt: skip
+    for label, ledger, want in cases:
+        got = _belief(ledger, const)
+        if not _close(got, want):
+            probs.append(f"{label}: Belief {got}, expected {want}")
+    return probs
+
+
+def _check_c1(const: dict) -> list[str]:
+    """CR-01: absent cites or steps default to empty; no ledger raises; a directory
+    always yields one record per file; an unparseable file keeps its stem as run_id."""
+    import contextlib
+    import io
+    import tempfile
+
+    probs = []
+    sup = const["mass"]["judged_supports"]["holds"]
+    read = const["mass"]["read_at_source"]["holds"]
+    no_cites = _ledger(
+        {},
+        {"C1": {"steps": [_step("C1.1", rating="SUPPORTS")]}},
+        ["C1"],
+        0,
+        run_id="no_cites",
+    )
+    no_steps = _ledger(
+        {"GT-1": _READ}, {"C1": {"cites": ["GT-1"]}}, ["C1"], 0, run_id="no_steps"
+    )
+    for ledger, want in ((no_cites, sup), (no_steps, read)):
+        try:
+            rec = evaluate_ledger(ledger, const)
+        except Exception as exc:  # noqa: BLE001
+            probs.append(f"{ledger['run_id']}: raised {type(exc).__name__}")
+            continue
+        if rec["dropped"] is not None or not _close(rec["belief"], want):
+            probs.append(
+                f"{ledger['run_id']}: {rec['dropped']!r}, Belief {rec['belief']}"
+            )
+
+    def boom(items):
+        raise RuntimeError("unexpected")
+
+    try:
+        rec = evaluate_ledger(
+            _worked_ledgers()["ex1"], const, {**RULES, "conjunction": boom}
+        )
+        if rec["dropped"] != "malformed" or rec["run_id"] != "ex1":
+            probs.append(
+                f"RAISING-RULE: dropped {rec['dropped']!r}, run_id {rec['run_id']!r}"
+            )
+    except Exception as exc:  # noqa: BLE001
+        probs.append(f"RAISING-RULE: evaluate_ledger raised {type(exc).__name__}")
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "ledgers"
+        src.mkdir()
+        (src / "a.json").write_text(json.dumps(no_cites), encoding="utf-8")
+        (src / "b.json").write_text(
+            json.dumps(_worked_ledgers()["ex1"]), encoding="utf-8"
+        )
+        (src / "c.json").write_text("{not json", encoding="utf-8")
+        (src / "d.json").write_bytes(b"\xff\xfe\x00")
+        out = Path(tmp) / "out.jsonl"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = main([str(src), "--jsonl", str(out)])
+            recs = [json.loads(x) for x in out.read_text().splitlines()]
+        except Exception as exc:  # noqa: BLE001
+            return probs + [f"BATCH: the directory run raised {type(exc).__name__}"]
+        got = [(r["run_id"], r["dropped"]) for r in recs]
+        want = [
+            ("no_cites", None),
+            ("ex1", None),
+            ("c", "malformed"),
+            ("d", "malformed"),
+        ]
+        if code != 0 or got != want:
+            probs.append(f"BATCH: exit {code}, records {got}, expected {want}")
+    return probs  # fmt: skip
+
+
+def _check_n1(const: dict) -> list[str]:
+    """A-11 type rule: qualified cells of the four types match; anything else is
+    untested belief and counted in unknown_type."""
+    probs = []
+    am = const["assumption_mass"]
+    cases = (
+        ("Physical law (Fourier) anchored", "physical_law", 0),
+        ("physical law (derived)", "physical_law", 0),
+        (" Current constraint (expires at term end) ", "current_constraint", 0),
+        ("CONVENTION", "convention", 0),
+        ("untested belief", "untested_belief", 0),
+        ("physical_law", "untested_belief", 1),
+        ("convention — analogy-as-evidence", "untested_belief", 1),
+        ("", "untested_belief", 1),
+        (None, "untested_belief", 1),
+    )
+    for typ, row, unknown in cases:
+        rec = evaluate_ledger(
+            _one_chain({"A-1": {"kind": "assumption", "type": typ}}, [], 0), const
+        )
+        if (
+            not _close(rec["belief"], am[row]["holds"])
+            or rec["counts"]["unknown_type"] != unknown
+        ):
+            probs.append(
+                f"TYPE {typ!r}: Belief {rec['belief']}, unknown_type "
+                f"{rec['counts']['unknown_type']}; expected {row}, {unknown}"
+            )
+    return probs  # fmt: skip
+
+
+def _check_n2(const: dict) -> list[str]:
+    """× ÷ and U+2212 read as * / -."""
+    probs = []
+    for expr in ("2 × 3", "−5+11", "12 ÷ 2", "(7 − 1) × 2 ÷ 2"):
+        rec = evaluate_ledger(
+            _one_chain({}, [_step("C1.1", "arithmetic", expr=expr, claimed=6)], 0),
+            const,
+        )
+        if (rec["counts"]["arithmetic_mismatch"], rec["counts"]["parse_fail"]) != (
+            0,
+            0,
+        ):
+            probs.append(f"UNICODE {expr!r}: counts {rec['counts']}")
+    return probs  # fmt: skip
+
+
+def _check_n3(const: dict) -> list[str]:
+    """A-11: a trailing "?" is stripped from every id before lookup and tie order."""
+    probs = []
+    read = const["mass"]["read_at_source"]["holds"]
+    ex5 = _worked_ledgers()["ex5"]
+    q = json.loads(json.dumps(ex5).replace('"GT-3"', '"GT-3?"'))
+    a, b = evaluate_ledger(ex5, const), evaluate_ledger(q, const)
+    if (b["most_valuable"] or {}).get("id") != "GT-3" or _figures(a) != _figures(b):
+        probs.append(f"TIE A-1 vs GT-3?: {b['most_valuable']}, figures {_figures(b)}")
+    for label, ledger in (
+        (
+            "cited GT-5?, input GT-5",
+            _ledger({"GT-5": _READ}, {"C1": {"cites": ["GT-5?"]}}, ["C1"], 0),
+        ),
+        (
+            "cited GT-5, input GT-5?",
+            _ledger({"GT-5?": _READ}, {"C1": {"cites": ["GT-5"]}}, ["C1"], 0),
+        ),
+        (
+            "rests_on C1?",
+            _ledger({"GT-5": _READ}, {"C1": {"cites": ["GT-5"]}}, ["C1?"], 0),
+        ),
+    ):
+        rec = evaluate_ledger(ledger, const)
+        if rec["counts"]["unknown_ids"] != 0 or not _close(rec["belief"], read):
+            probs.append(
+                f"{label}: Belief {rec['belief']}, unknown_ids {rec['counts']['unknown_ids']}"
+            )
+    rec = evaluate_ledger(_one_chain({}, [_step("C1.1?", rating="SUPPORTS")], 0), const)
+    if (rec["most_valuable"] or {}).get("id") != "C1.1":
+        probs.append(f"STEP C1.1?: most valuable {rec['most_valuable']}")
+    return probs  # fmt: skip
+
+
+def _check_m1(const: dict) -> list[str]:
+    """A-11: candidates are the ledger's own inputs and steps, never a replacement
+    that lowers Belief; with none left the check is null."""
+    probs = []
+    lowers = _one_chain(_PHYS, [_step("C1.1", "arithmetic", expr="6*7", claimed=42)], 0)
+    rec = evaluate_ledger(lowers, const)
+    if rec["most_valuable"] is not None:
+        probs.append(f"ALL-LOWER: most valuable {rec['most_valuable']}, expected null")
+    missing = _ledger({"GT-1": _READ}, {"C1": {"cites": ["GT-1"]}}, ["C1", "C9"], 0)
+    rec = evaluate_ledger(missing, const)
+    if (rec["most_valuable"] or {}).get("id") != "GT-1":
+        probs.append(
+            f"MISSING-CHAIN: most valuable {rec['most_valuable']}, expected GT-1"
+        )
+    for name, ledger in {**_worked_ledgers(), **_extra_fixtures()}.items():
+        rec = evaluate_ledger(ledger, const)
+        mv = rec["most_valuable"]
+        if mv is not None and mv["belief_after"] < rec["belief"] - 1e-12:
+            probs.append(f"{name}: most valuable {mv['id']} lowers Belief")
+    return probs  # fmt: skip
+
+
+def _tie_problems(const: dict, rules: dict = RULES) -> list[str]:
+    """Multi-digit ids order by number, not by string."""
+    probs = []
+    cases = (
+        ("GT-2 vs GT-10", _one_chain({"GT-10": _USER, "GT-2": _USER}, [], 0), "GT-2"),
+        ("C1.2 vs C1.10", _one_chain({}, [_step("C1.10"), _step("C1.2")], 0), "C1.2"),
+        (
+            "A-2 vs A-10",
+            _one_chain(
+                {"A-10": {"kind": "recalled"}, "A-2": {"kind": "recalled"}}, [], 0
+            ),
+            "A-2",
+        ),
+    )
+    for label, ledger, want in cases:
+        got = (evaluate_ledger(ledger, const, rules)["most_valuable"] or {}).get("id")
+        if got != want:
+            probs.append(f"{label}: tie goes to {got}, expected {want}")
+    return probs  # fmt: skip
+
+
+def _check_k1(const: dict, band=band_of) -> list[str]:
+    """IN-01: Belief and K are compared at band.compare_decimals."""
+    b = const["band"]
+    mid = (b["low_below_belief"] + b["high_min_belief"]) / 2
+    cases = (
+        (mid, accumulate_k([b["low_above_k"]]), "MEDIUM"),
+        (b["high_min_belief"] - 1e-15, accumulate_k([b["high_max_k"]]), "HIGH"),
+        (b["low_below_belief"] - 1e-15, 0.0, "MEDIUM"),
+        (b["low_below_belief"] - 1e-6, 0.0, "LOW"),
+        (b["high_min_belief"] - 1e-6, 0.0, "MEDIUM"),
+    )
+    return [
+        f"EDGE belief {x!r} k {k!r}: {band(x, k, b)}, expected {want}"
+        for x, k, want in cases
+        if band(x, k, b) != want
+    ]
+
+
+def _check_h1(const: dict) -> list[str]:
+    """IN-02: an empty or cyclic chain the conclusion does not reach is counted in
+    unreachable_defects and does not drop the run."""
+    probs = []
+    ex1 = _worked_ledgers()["ex1"]
+    base = evaluate_ledger(ex1, const)
+    for label, extra, n in (
+        ("unreachable empty chain", {"C9": {}}, 1),
+        ("unreachable cycle", {"C8": {"cites": ["C9"]}, "C9": {"cites": ["C8"]}}, 2),
+    ):
+        rec = evaluate_ledger(dict(ex1, chains={**ex1["chains"], **extra}), const)
+        if (
+            rec["dropped"] is not None
+            or rec["counts"]["unreachable_defects"] != n
+            or _figures(rec) != _figures(base)
+        ):
+            probs.append(
+                f"{label}: dropped {rec['dropped']!r}, unreachable_defects "
+                f"{rec['counts']['unreachable_defects']}, expected None and {n}"
+            )
+    return probs
+
+
+def _stub_string_order(input_id: str):
+    return (0, input_id)
+
+
 def self_test() -> int:
     failures: list[str] = []
     executed: list[str] = []
@@ -1035,7 +1417,7 @@ def self_test() -> int:
     const = load_constants()
     control("V1-worked-examples", _v1_problems(const))
     control("V2-cautious-vectors", _v2_problems(const))
-    control("V3-panel-not-triple-counted", _check_v3(const))
+    control("V3-panel-not-triple-counted", _check_v3(const) + _check_panel_path(const))
     control("P1-prereg-mutation", _check_p1())
     control("Z1-zadeh-never-high", _check_z1(const))
     control("E1-ast-evaluator", _check_e1())
@@ -1056,13 +1438,25 @@ def self_test() -> int:
         )
     control("S1-stub-conjunction", s_results["S1-stub-conjunction"])
     control("S2-stub-k-summed", s_results["S2-stub-k-summed"])
-    control(
-        "S3-stub-dempster-panel",
-        []
-        if _v2_problems(const, _dempster_panel)
-        else ["STUB-UNDETECTED: V2 passes with Dempster across the panel"],
-    )
-    control("S4-stub-tie-order", s_results["S4-stub-tie-order"])
+    s3 = []
+    if not _v2_problems(const, _dempster_panel):
+        s3.append("STUB-UNDETECTED: V2 passes with Dempster across the panel")
+    if not _check_panel_path(const, {**RULES, "panel": _dempster_panel}):
+        s3.append("STUB-UNDETECTED: two different reviewers pass with Dempster")
+    control("S3-stub-dempster-panel", s3)
+    s4 = list(s_results["S4-stub-tie-order"])
+    if not _tie_problems(const, {**RULES, "id_key": _stub_string_order}):
+        s4.append("STUB-UNDETECTED: multi-digit ties pass with string order")
+    control("S4-stub-tie-order", s4)
+    control("W1-shared-evidence-once", _check_w1(const))
+    control("C1-missing-cites-batch-survives", _check_c1(const))
+    control("N1-assumption-type-normalised", _check_n1(const))
+    control("N2-unicode-operators", _check_n2(const))
+    control("N3-question-mark-ids", _check_n3(const))
+    control("M1-most-valuable-candidates", _check_m1(const))
+    control("T1-tie-order-multi-digit", _tie_problems(const))
+    control("K1-band-compare-rounded", _check_k1(const))
+    control("H1-unreachable-defects-counted", _check_h1(const))
 
     r1 = []
     if executed != [c for c in _ROSTER_LOCK if c != "R1-roster-complete"]:
@@ -1095,7 +1489,7 @@ def describe() -> dict:
         ),
         "disclosed_bounds_anchors": [
             "the calculator makes no model call and runs no live agent",
-            "a pass proves the locked rules compute as written, not that the interval ranks right answers above wrong ones",
+            "a pass proves the locked rules compute as written for the ledger shapes its fixtures cover, not that the interval ranks right answers above wrong ones",
             "the reviewer panel is exercised offline only; the primary test runs with the reviewer off",
             "ledgers are taken as written; whether a ledger is faithful to its analysis is phase 97 and 98's check",
         ],
@@ -1116,10 +1510,12 @@ def _ledger_files(path: Path) -> list[Path]:
 
 
 def _evaluate_file(path: Path, const: dict) -> dict:
+    """A file that cannot be read or parsed is dropped as malformed under its file
+    name's stem, so the drop can be traced to its run."""
     try:
         ledger = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return _dropped(None, "malformed")
+    except Exception:  # noqa: BLE001 -- one bad file must not end a batch
+        return _dropped(path.stem, "malformed")
     return evaluate_ledger(ledger, const)
 
 
