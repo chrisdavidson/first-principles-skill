@@ -15,7 +15,8 @@ mechanical. It pins, using the standard library only, these files:
 
 It also recomputes the worked examples with a small Dempster-Shafer
 implementation of its own (it imports no calculator) and the power table from the
-Hanley-McNeil formula. `--self-test` is offline; it makes no model call and runs no
+Hanley-McNeil formula, and reproduces the locked DeLong reference vector with its own
+paired-AUROC implementation. `--self-test` is offline; it makes no model call and runs no
 live agent. Its must-fail controls edit every locked leaf, every binding-table cell,
 every pinned prose number, the rater prompt and baseline rows in temporary copies and
 require a failure each time, and a stubbed AUROC that always returns 0.5 must be
@@ -58,6 +59,7 @@ _CONTROL_IDS = (
     "E2-power-recompute",
     "F1-locked-constant-mutation",
     "G1-auroc-stub-detected",
+    "H1-delong-reference",
     "M1-rater-input-masked",
     "R1-roster-complete",
 )
@@ -67,7 +69,8 @@ _ROSTER_LOCK = (
     "A1-prereg-json-sha", "B1-tables-equal-json", "B2-prose-pins",
     "C1-rater-prompt-sha", "D1-baseline-recompute", "D2-manifest-integrity",
     "E1-worked-examples", "E2-power-recompute", "F1-locked-constant-mutation",
-    "G1-auroc-stub-detected", "M1-rater-input-masked", "R1-roster-complete",
+    "G1-auroc-stub-detected", "H1-delong-reference", "M1-rater-input-masked",
+    "R1-roster-complete",
 )  # fmt: skip
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -867,6 +870,95 @@ def check_e1(p: Paths) -> list[str]:
     return probs
 
 
+# ---------------------------------------------------------------------------
+# DeLong's paired AUROC comparison.
+# ---------------------------------------------------------------------------
+
+
+def inv_norm(p: float) -> float:
+    """The standard normal quantile at p, by bisection on erf."""
+    lo, hi = -10.0, 10.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if 0.5 * (1 + math.erf(mid / math.sqrt(2))) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def _midranks(xs):
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    ranks = [0.0] * len(xs)
+    i = 0
+    while i < len(xs):
+        j = i
+        while j + 1 < len(xs) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return ranks
+
+
+def _cov(a, b):
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (len(a) - 1)
+
+
+def delong_paired(correct, score_old, score_new, z, covariance=True):
+    """DeLong, DeLong and Clarke-Pearson (1988), in the midrank form of Sun and Xu
+    (2014). Returns (auc_old, auc_new, diff, se, ci_low, ci_high), diff = new - old.
+    covariance=False drops the cross terms (an anti-masking variant only)."""
+    pos = [i for i, c in enumerate(correct) if c == 1]
+    neg = [i for i, c in enumerate(correct) if c == 0]
+    m, n = len(pos), len(neg)
+    v10s, v01s, aucs = [], [], []
+    for s in (score_old, score_new):
+        x, y = [s[i] for i in pos], [s[i] for i in neg]
+        tz, tx, ty = _midranks(x + y), _midranks(x), _midranks(y)
+        v10 = [(tz[i] - tx[i]) / n for i in range(m)]
+        v01 = [1 - (tz[m + j] - ty[j]) / m for j in range(n)]
+        v10s.append(v10)
+        v01s.append(v01)
+        aucs.append(sum(v10) / m)
+    cross = 2 if covariance else 0
+    var = (
+        _cov(v10s[0], v10s[0]) + _cov(v10s[1], v10s[1]) - cross * _cov(v10s[0], v10s[1])
+    ) / m + (
+        _cov(v01s[0], v01s[0]) + _cov(v01s[1], v01s[1]) - cross * _cov(v01s[0], v01s[1])
+    ) / n
+    se = math.sqrt(var)
+    diff = aucs[1] - aucs[0]
+    return aucs[0], aucs[1], diff, se, diff - z * se, diff + z * se
+
+
+def check_h1(p: Paths) -> list[str]:
+    probs = []
+    pre = json.loads(Path(p.prereg).read_text())
+    ref = pre["delong_reference"]
+    fin = pre["gates"]["g99_final"]
+    if fin["ci_sides"] != 2:
+        probs.append(
+            f"H1-SIDES: the checker builds two-sided intervals, locked {fin['ci_sides']}"
+        )
+    z = inv_norm(1 - (1 - fin["ci_level"]) / 2)
+    d = ref["decimals"]
+    names = ("auc_old", "auc_new", "auc_diff", "se_diff", "ci_low", "ci_high")
+    got = delong_paired(ref["correct"], ref["score_old"], ref["score_new"], z)
+    for name, val in zip(names, got):
+        if round(val, d) != ref[name]:
+            probs.append(
+                f"DELONG: {name} recomputes to {round(val, d)}, locked {ref[name]}"
+            )
+    # anti-masking: with the covariance terms dropped the standard error must change,
+    # or the reference cannot tell a paired test from an unpaired one.
+    flat = delong_paired(ref["correct"], ref["score_old"], ref["score_new"], z, False)
+    if round(flat[3], d) == ref["se_diff"]:
+        probs.append("ANTI-MASK: dropping the covariance still reproduces se_diff")
+    return probs
+
+
 def hanley_mcneil(pre, n, frac):
     pw = pre["power"]
     a = pw["auroc"]
@@ -1069,6 +1161,7 @@ def self_test() -> int:
     elif not check_d1(real, auroc_fn=lambda *a, **k: 0.5):
         g1.append("STUB-UNDETECTED: D1 passed with an AUROC that always returns 0.5")
     control("G1-auroc-stub-detected", g1)
+    control("H1-delong-reference", check_h1(real))
     control(
         "M1-rater-input-masked",
         check_m1(json.loads(PREREG_PATH.read_text()), BACKUP_RUNS),

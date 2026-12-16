@@ -282,7 +282,31 @@ correct run scores above a randomly chosen wrong one, with ties counting 0.5.
 correct run) and V01 (one per wrong run); the covariance of the two AUROCs comes from the
 covariances of those components across the two scores; z is the difference of the two AUROCs over
 its standard error; the interval is the two-sided 95% interval of that difference. Standard library
-only.
+only. The checker implements it in the fast midrank form of Sun and Xu (2014), IEEE Signal
+Processing Letters 21(11):1389-1393, with the z of the interval taken from the G-99-final
+interval level by the inverse normal.
+
+**DeLong reference.** Twelve runs with an old and a new score, locked below with the AUROCs, the
+difference new minus old, its standard error and its interval. The appendix computes them by hand
+from the definition, a different method from the checker's midrank form; the checker must reproduce
+them to four decimals (control `H1-delong-reference`), and phase 99's analysis script must
+reproduce the same vector before it reads any main-block run.
+
+| Key | Label | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `delong_reference.correct` | 1 for a correct run | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `delong_reference.score_old` | old score (band ordinal) | 3 | 2 | 2 | 3 | 2 | 1 | 2 | 2 | 2 | 3 | 1 | 2 |
+| `delong_reference.score_new` | new score | 0.91 | 0.85 | 0.72 | 0.66 | 0.58 | 0.47 | 0.40 | 0.62 | 0.35 | 0.52 | 0.30 | 0.44 |
+
+| Key | Label | Value |
+|---|---|---|
+| `delong_reference.auc_old` | AUROC of the old score | 0.5571 |
+| `delong_reference.auc_new` | AUROC of the new score | 0.8286 |
+| `delong_reference.auc_diff` | AUROC_new − AUROC_old | 0.2714 |
+| `delong_reference.se_diff` | DeLong standard error of the difference | 0.1409 |
+| `delong_reference.ci_low` | lower bound of the two-sided 95% interval | -0.0048 |
+| `delong_reference.ci_high` | upper bound of the two-sided 95% interval | 0.5477 |
+| `delong_reference.decimals` | decimal places the reference is locked to | 4 |
 
 **Brier.** The mean of (p − y)², with p the predicted probability of correct and y 1 for a correct run
 and 0 for a wrong one.
@@ -431,7 +455,7 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = 8b51ebd52e677add117d379917ea35d11eb931a2934c2ed8ebd9b8bda9717808
+PREREG_JSON_SHA256 = c450565a963c41a624f8ff4c6085f5d2afb998430d3fb2b9de5f3a7d911a1827
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
@@ -503,6 +527,12 @@ the order across ground truths, assumptions and chain steps open; §5 now fixes 
 leaf names it, and the most valuable check is reported by input id, so example 1's locked value is
 now GT-2, the id of the same user-stated input. No go/no-go number was changed.
 
+**A-8 (2026-12-16, before any data): a DeLong reference.** The final GO turns on the lower bound of
+the DeLong interval, but nothing pinned how that bound is computed, so a wrong covariance term in
+phase 99 would move it undetected. §8 now locks a twelve-run reference vector, the appendix works it
+by hand, the checker implements DeLong's paired variance and must reproduce the vector, and phase 99
+must reproduce it too. No go/no-go number was changed.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -513,7 +543,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
 - every pinned prose phrase appears exactly once and each number in it equals its `prereg.json`
   leaf: control `B2-prose-pins`. Pinned are the go/no-go numbers and population counts in running
   text (§1, §7, §9, §11 and the amendments that restate a population count). Not pinned are the hand
-  arithmetic of the worked examples, which control `E1-worked-examples` recomputes,
+  arithmetic of the worked examples and of the DeLong appendix, which controls `E1-worked-examples`
+  and `H1-delong-reference` recompute,
   and explanatory figures that restate no leaf;
 - the rater prompt is the one locked, byte for byte: control `C1-rater-prompt-sha`;
 - the rater input carries no band token, on a fixture and, where the local backup exists, on every
@@ -524,6 +555,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
   `D2-manifest-integrity`;
 - the worked examples recompute with an independent implementation: control `E1-worked-examples`;
 - the power table recomputes from the stated formula: control `E2-power-recompute`;
+- the checker's DeLong implementation reproduces the locked reference vector, and dropping the
+  covariance terms does not: control `H1-delong-reference`;
 - editing any locked constant in a temporary copy turns the gate red: control
   `F1-locked-constant-mutation`;
 - every control ran, in order, against a separately written roster lock, so removing any control
@@ -533,3 +566,40 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
 It does not call a model, perform any live run, or verify in CI that the manifest's files exist (the
 run backup is local only and is not committed). It does not prove the interval works; only a G-99 GO
 on the live runs speaks to that, and §1 states what such a GO would still leave unshown.
+
+## Appendix. The DeLong reference by hand
+
+This works the §8 reference from DeLong's definition, not from the checker's midrank form. Runs 1 to
+7 are correct and runs 8 to 12 wrong. ψ(x, y) is 1 when x > y, 1/2 when x = y and 0 otherwise. A
+correct run's component V10 is ψ against each wrong run, averaged over the 5 wrong runs; a wrong
+run's component V01 is ψ of each correct run against it, averaged over the 7 correct runs. Each
+AUROC is the mean of its V10.
+
+**Old score.** Correct runs score 3, 2, 2, 3, 2, 1, 2 and wrong runs 2, 2, 3, 1, 2. A correct run at
+3 beats four wrong runs and ties one: (4 + 0.5) / 5 = 0.9. At 2 it beats one and ties three:
+(1 + 1.5) / 5 = 0.5. At 1 it ties one: 0.5 / 5 = 0.1. V10_old = 0.9, 0.5, 0.5, 0.9, 0.5, 0.1, 0.5,
+so AUROC_old = 3.9 / 7 = 0.557143. A wrong run at 2 is beaten by two and tied by four: 4/7. At 3 it
+is tied by two: 1/7. At 1 it is beaten by six and tied by one: 6.5/7. V01_old = 4/7, 4/7, 1/7,
+6.5/7, 4/7.
+
+**New score.** Correct runs score 0.91, 0.85, 0.72, 0.66, 0.58, 0.47, 0.40 and wrong runs 0.62,
+0.35, 0.52, 0.30, 0.44. The first four correct runs beat every wrong run (1 each); 0.58 beats four
+(0.8); 0.47 beats three (0.6); 0.40 beats two (0.4). V10_new = 1, 1, 1, 1, 0.8, 0.6, 0.4, so
+AUROC_new = 5.8 / 7 = 0.828571. The wrong run at 0.62 is beaten by four correct runs (4/7), 0.35 by
+seven (1), 0.52 by five (5/7), 0.30 by seven (1) and 0.44 by six (6/7).
+
+**Difference.** AUROC_new − AUROC_old = 1.9 / 7 = 0.271429.
+
+**Variance.** The variance of the difference is S10_11 + S10_22 − 2 S10_12 over the 7 correct runs
+plus S01_11 + S01_22 − 2 S01_12 over the 5 wrong runs, which equals the sample variance (divisor
+count − 1) of V10_new − V10_old over 7 plus that of V01_new − V01_old over 5.
+
+- V10 differences: 0.1, 0.5, 0.5, 0.1, 0.3, 0.5, −0.1. Sum 1.9, sum of squares 0.87, sum of squared
+  deviations 0.87 − 1.9² / 7 = 2.48 / 7 = 0.354286, sample variance 0.059048, over 7: 0.008435.
+- V01 differences: 0, 3/7, 4/7, 0.5/7, 2/7. Sum 9.5/7, sum of squares 29.25/49, sum of squared
+  deviations 29.25/49 − (9.5/7)² / 5 = 56/245 = 0.228571, sample variance 0.057143, over 5:
+  0.011429.
+
+The variance is 0.019864 (exactly 73/3675) and the standard error 0.140940. The two-sided 95% z is
+1.959964, the half-width 0.276236 and the interval (−0.004808, 0.547665). It includes 0, so on these
+runs the first condition of G-99-final would fail although AUROC_new is 0.83.

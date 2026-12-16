@@ -54,6 +54,57 @@
   "main_max": 80,
   "main_max_if_pilot_retried": 68
  },
+ "delong_reference": {
+  "auc_diff": 0.2714,
+  "auc_new": 0.8286,
+  "auc_old": 0.5571,
+  "ci_high": 0.5477,
+  "ci_low": -0.0048,
+  "correct": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "decimals": 4,
+  "score_new": [
+   0.91,
+   0.85,
+   0.72,
+   0.66,
+   0.58,
+   0.47,
+   0.4,
+   0.62,
+   0.35,
+   0.52,
+   0.3,
+   0.44
+  ],
+  "score_old": [
+   3,
+   2,
+   2,
+   3,
+   2,
+   1,
+   2,
+   2,
+   2,
+   3,
+   1,
+   2
+  ],
+  "se_diff": 0.1409
+ },
  "gates": {
   "g97": {
    "auroc_rule": "strict_greater",
