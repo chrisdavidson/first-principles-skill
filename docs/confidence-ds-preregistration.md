@@ -184,9 +184,19 @@ example carries no band or most-valuable cell, so those cells are blank.
 ## 7. Rater
 
 Phase 97 and 99 call the rater with `claude -p --model claude-haiku-5-5`: one call per run, one at a
-time, after generation. The input is sections 2, 3, 4 and 6 of the analysis and nothing else, with every line that
-begins `**Confidence:**` or `**Pre-check:**` removed first, so the agent's own band cannot reach the
-rater; never the answer key, the judge's verdict or the planted fault. A step is one arrow (`→`) line
+time, after generation. The input is sections 2, 3, 4 and 6 of the analysis and nothing else; never
+the answer key, the judge's verdict or the planted fault. It is built by `rater_input` in
+`scripts/check-confidence-prereg.py`, which phases 97 and 99 import or copy byte for byte:
+
+1. A section runs from its heading line (`# N.` or `## N.`, N its number) up to, not including, the
+   next level-one or level-two heading. Sections 2, 3, 4 and 6 are kept in that order; a missing
+   section is omitted.
+2. Every line that begins `**Confidence:**` or `**Pre-check:**` is removed, and the kept lines are
+   joined with newlines.
+3. Every whole-word, case-sensitive `HIGH`, `MEDIUM` or `LOW` left in the text is replaced with
+   `[band removed]`, because chain heads and ground truths also name a chain's band.
+
+Steps 2 and 3 together keep the agent's own band from reaching the rater. A step is one arrow (`→`) line
 of a chain, numbered from 1 within the chain. The output is one line per chain step,
 `C<n>.<k>: SUPPORTS`, `C<n>.<k>: DOES-NOT-SUPPORT` or `C<n>.<k>: UNDECIDABLE`. Unparseable output
 counts as UNDECIDABLE for every step of that run, and the count of such runs is reported. The exact
@@ -345,7 +355,7 @@ constant:
 
 ```prereg
 PREREG_JSON_SHA256 = 1ead4621908ef09c2f88babcd1366d490d7d05cb6f76aeaa28263539a3e14245
-RATER_PROMPT_SHA256 = 5e339ae28033373eb72662d2e2ca2bd0f63e804fa945fce0568c4aba12be2e77
+RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
 REGISTERED = 2026-12-16
@@ -366,6 +376,19 @@ Pre-check lines to the rater, which would leak today's band into the new score t
 with. The input is now sections 2, 3, 4 and 6 with those lines removed, a step is defined as one
 arrow line of a chain, and the prompt says so. No number was changed.
 
+**A-2 (2026-12-16, before any data): band tokens in the rater input.** A-1 removed only the
+Confidence and Pre-check lines, which does not keep the band from the rater. Applied to the frozen
+population, that rule still left a `HIGH`, `MEDIUM` or `LOW` token in 56 of the 262 runs' rater
+input, mostly in section 4 chain heads that cite another chain with its band (`C1 (…, HIGH)`) and in
+section 3 ground truths that name the band of the chain they feed. The rater would then partly read
+the old score, biasing the new score toward agreement with it. §7 now states the full rule in three
+steps, every remaining band token is replaced with `[band removed]`, a section heading may be level one
+or level two (one stored run writes `# N.`), and the rule is the function `rater_input` in the
+checker. The prompt's sentence about removed ratings now says what was removed. Control
+`M1-rater-input-masked` applies the rule to a fixture built from the measured leak shapes and, where
+the local backup exists, to every frozen run, and fails when any band token survives. No number was
+changed.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -374,6 +397,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
 - every number in a binding table equals the same leaf of `prereg.json`, and no leaf is missing from
   the tables: control `B1-tables-equal-json`;
 - the rater prompt is the one locked, byte for byte: control `C1-rater-prompt-sha`;
+- the rater input carries no band token, on a fixture and, where the local backup exists, on every
+  frozen run: control `M1-rater-input-masked`;
 - the baseline values recompute from the committed rows, and a stubbed AUROC that always returns 0.5
   fails that recomputation: controls `D1-baseline-recompute` and `G1-auroc-stub-detected`;
 - the run manifest is intact against its locked hash and against the rows: control

@@ -55,6 +55,7 @@ _CONTROL_IDS = (
     "E2-power-recompute",
     "F1-locked-constant-mutation",
     "G1-auroc-stub-detected",
+    "M1-rater-input-masked",
     "R1-roster-complete",
 )
 # Controls whose removal must turn the self-test red even if the roster above is
@@ -67,6 +68,13 @@ _REQUIRED_CONTROLS = (
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _BANDS = ("HIGH", "MEDIUM", "LOW")
+# The rater-input rule of section 7: the sections sent, the line prefixes removed, the
+# band token masked and its replacement.
+RATER_SECTIONS = (2, 3, 4, 6)
+RATER_DROP_PREFIXES = ("**Confidence:**", "**Pre-check:**")
+BAND_TOKEN = re.compile(r"\b(HIGH|MEDIUM|LOW)\b")
+BAND_MASK = "[band removed]"
+_SECTION_HEAD = re.compile(r"^#{1,2} ")
 # builder exclusion label -> prereg.json population key
 _EXCLUDED_KEYS = {
     "no judge verdict / undelivered": "excluded_no_judge_verdict",
@@ -445,6 +453,125 @@ def check_d2(p: Paths, check_disk: bool = True) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Rater input: the reference masking rule of section 7.
+# ---------------------------------------------------------------------------
+
+
+def rater_input(analysis_text: str) -> str:
+    """The text sent to the rater for one analysis (section 7, amendment A-2).
+
+    Keeps sections 2, 3, 4 and 6, in that order. A section runs from its heading line
+    (`# N.` or `## N.`) up to, not including, the next level-one or level-two heading;
+    a missing section is omitted. Every line beginning `**Confidence:**` or
+    `**Pre-check:**` is removed, the kept lines are joined with newlines, and every
+    whole-word, case-sensitive HIGH, MEDIUM or LOW is replaced by `[band removed]`.
+    Phases 97 and 99 import or copy this function byte for byte.
+    """
+    lines = analysis_text.splitlines()
+    kept: list[str] = []
+    for n in RATER_SECTIONS:
+        head = re.compile(rf"^#{{1,2}} {n}\. ")
+        start = next((i for i, ln in enumerate(lines) if head.match(ln)), None)
+        if start is None:
+            continue
+        end = next(
+            (j for j in range(start + 1, len(lines)) if _SECTION_HEAD.match(lines[j])),
+            len(lines),
+        )
+        kept.extend(
+            ln for ln in lines[start:end] if not ln.startswith(RATER_DROP_PREFIXES)
+        )
+    return BAND_TOKEN.sub(BAND_MASK, "\n".join(kept))
+
+
+# Built from the three leak shapes measured on the frozen population (a chain head
+# citing another chain with its band, a ground truth naming a chain's band, a
+# Confidence line), plus text outside the four sections that must not be sent.
+_M1_FIXTURE = """## Answer
+The answer is 42, rated HIGH.
+## 1. Problem Essence
+Essence text MEDIUM.
+## 2. Assumptions Table
+| A-1 | value holds | convention |
+## 3. Ground Truths
+- **GT-4** feeds only C2, which is rated MEDIUM; the other four feed HIGH chains.
+## 4. Derivation Chains
+### Conclusion C2: the mass is about 5.15e18 kg
+C1 (5.27e18 kg at sea-level pressure, HIGH) + GT-5
+→ step one follows
+**Confidence:** LOW
+**Pre-check:** C1 at MEDIUM, ceiling MEDIUM
+## 5. Abandoned Reasoning
+Dead end, LOW.
+## 6. Conclusion
+**Confidence:** MEDIUM
+Rests on C2.
+## Appendix
+Band HIGH.
+"""
+
+
+def check_m1(pre: dict, runs_root: Path | None = None, mask=None) -> list[str]:
+    """M1: the rater input carries no band token, on a fixture and on every frozen run."""
+    mask = mask or rater_input
+    probs = []
+    if list(RATER_SECTIONS) != pre["rater"]["sections"]:
+        probs.append(
+            f"M1-SECTIONS: rater_input keeps {list(RATER_SECTIONS)}, locked {pre['rater']['sections']}"
+        )
+    out = mask(_M1_FIXTURE)
+    for tok in BAND_TOKEN.findall(out):
+        probs.append(f"M1-FIXTURE: band token {tok} survives in the rater input")
+    if out.count(BAND_MASK) != 3:
+        probs.append(
+            f"M1-FIXTURE: expected 3 masked tokens, found {out.count(BAND_MASK)}"
+        )
+    for absent in (
+        "**Confidence:**",
+        "**Pre-check:**",
+        "Essence",
+        "Dead end",
+        "Appendix",
+        "answer is",
+    ):
+        if absent in out:
+            probs.append(f"M1-FIXTURE: {absent!r} reached the rater input")
+    for present in ("## 2.", "## 3.", "## 4.", "## 6.", "Rests on C2", "→ step one"):
+        if present not in out:
+            probs.append(f"M1-FIXTURE: {present!r} missing from the rater input")
+    if runs_root is None:
+        return probs
+    if not runs_root.is_dir():
+        print(
+            "check-confidence-prereg: M1 frozen-run leg skipped (local run backup absent)"
+        )
+        return probs
+    manifest = json.loads(MANIFEST_PATH.read_text())
+    scanned = surviving = leaked_before = 0
+    for e in manifest["runs"]:
+        fp = runs_root / e["files"]["analysis.md"]["path"]
+        if not fp.is_file():
+            probs.append(f"M1-MISSING: {fp}")
+            continue
+        text = fp.read_text(errors="replace")
+        scanned += 1
+        got = mask(text)
+        n = len(BAND_TOKEN.findall(got))
+        surviving += n
+        if BAND_MASK in got:
+            leaked_before += 1
+        if n:
+            probs.append(f"M1-LEAK: {e['run_id']} keeps {n} band tokens")
+    print(
+        f"check-confidence-prereg: M1 scanned {scanned} frozen runs, "
+        f"{leaked_before} needed masking, {surviving} band tokens survive"
+    )
+    if scanned and not leaked_before:
+        probs.append("M1-VACUOUS: no frozen run needed masking, the leg proves nothing")
+    return probs
+
+
+# ---------------------------------------------------------------------------
 # Dempster-Shafer, implemented here and nowhere else.
 # ---------------------------------------------------------------------------
 
@@ -732,6 +859,10 @@ def self_test() -> int:
     elif not check_d1(real, auroc_fn=lambda *a, **k: 0.5):
         g1.append("STUB-UNDETECTED: D1 passed with an AUROC that always returns 0.5")
     control("G1-auroc-stub-detected", g1)
+    control(
+        "M1-rater-input-masked",
+        check_m1(json.loads(PREREG_PATH.read_text()), BACKUP_RUNS),
+    )
 
     r1 = []
     if executed != [c for c in _CONTROL_IDS if c != "R1-roster-complete"]:
