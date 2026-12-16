@@ -10,17 +10,17 @@
     {
      "id": "C1.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C1.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C1.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -34,22 +34,22 @@
     {
      "id": "C2.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C2.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C2.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C2.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -62,17 +62,17 @@
     {
      "id": "C3.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -86,27 +86,27 @@
     {
      "id": "C4.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.5",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -123,52 +123,52 @@
     {
      "id": "C5.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.5",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.6",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.7",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.8",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.9",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C5.10",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -186,42 +186,42 @@
     {
      "id": "C6.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.5",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.6",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.7",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C6.8",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   }
@@ -313,6 +313,20 @@
   "gt_line_missing": 0,
   "ignored_blocks": 0,
   "open_rivals": 0,
+  "rater": {
+   "duplicate": 0,
+   "extra": 6,
+   "final": "ok",
+   "final_reason": null,
+   "missing": 0,
+   "steps": 33,
+   "unparseable": false,
+   "verdicts": {
+    "DOES-NOT-SUPPORT": 0,
+    "SUPPORTS": 33,
+    "UNDECIDABLE": 0
+   }
+  },
   "steps_per_chain": {
    "C1": 3,
    "C2": 4,

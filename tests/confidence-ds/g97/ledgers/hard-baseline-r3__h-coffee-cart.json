@@ -13,22 +13,22 @@
     {
      "id": "C1.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C1.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C1.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C1.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -44,22 +44,22 @@
     {
      "id": "C2.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C2.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C2.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C2.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -75,32 +75,32 @@
     {
      "id": "C3.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.4",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.5",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C3.6",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     }
    ]
   },
@@ -117,47 +117,47 @@
     {
      "id": "C4.1",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.2",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.3",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.4",
      "kind": "judged",
-     "rating": null
+     "rating": "DOES-NOT-SUPPORT"
     },
     {
      "id": "C4.5",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.6",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.7",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.8",
      "kind": "judged",
-     "rating": null
+     "rating": "SUPPORTS"
     },
     {
      "id": "C4.9",
      "kind": "judged",
-     "rating": null
+     "rating": "DOES-NOT-SUPPORT"
     }
    ]
   }
@@ -268,6 +268,20 @@
   "gt_line_missing": 0,
   "ignored_blocks": 0,
   "open_rivals": 0,
+  "rater": {
+   "duplicate": 0,
+   "extra": 0,
+   "final": "ok",
+   "final_reason": null,
+   "missing": 0,
+   "steps": 23,
+   "unparseable": false,
+   "verdicts": {
+    "DOES-NOT-SUPPORT": 2,
+    "SUPPORTS": 21,
+    "UNDECIDABLE": 0
+   }
+  },
   "steps_per_chain": {
    "C1": 4,
    "C2": 4,
