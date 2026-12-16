@@ -153,8 +153,27 @@ masses; it guards rounding only, and §6 exercises it with a deliberately over-f
 rule then combines each open rival in turn on the frame {holds, fails}, with the conflict K
 accumulated as 1 − Π(1 − K_j). Belief is m(holds); Plausibility is 1 − m(fails).
 
-**Reviewer panel.** When the FP_REVIEW panel is on, its members combine by Denoeux's cautious rule,
-never by Dempster's rule across members. The primary test runs with the reviewer off.
+**Reviewer panel.** When the FP_REVIEW panel is on, its members combine by Denoeux's cautious rule
+on {holds, fails}, never by Dempster's rule across members. A member with don't know 0 is first
+discounted to (1 − ε) times its masses plus ε on don't know, ε being `cautious.dogmatic_discount`.
+Each member's canonical weights are w(holds) = don't know / (holds + don't know) and w(fails) =
+don't know / (fails + don't know). The panel takes the minimum of each weight across its members and
+recombines holds ∝ (1 − w(holds)) × w(fails), fails ∝ w(holds) × (1 − w(fails)) and don't know ∝
+w(holds) × w(fails), normalised to sum to 1; the weight on the empty set scales every non-empty set
+alike, so it cancels in the normalisation and is omitted. The combined panel then enters the
+conclusion by Dempster's rule after the open rivals, as one more independent source, and its
+conflict joins K's accumulation 1 − Π(1 − K_j). The primary test runs with the reviewer off.
+
+**Arithmetic steps.** A ledger's arithmetic step is recomputed by the calculator from its
+expression, which may hold only numbers, + − × ÷, powers, unary minus and parentheses. The step
+recomputes when its value is within a relative tolerance of 0.005 of the claimed value, that is when
+|value − claimed| ≤ tolerance × max(|claimed|, 1e-12). An expression that does not parse or evaluate
+counts as a mismatch.
+
+| Key | Label | Value |
+|---|---|---|
+| `arithmetic.tolerance_rel` | relative tolerance for an arithmetic step | 0.005 |
+| `cautious.dogmatic_discount` | discount ε for a dogmatic panel member | 0.000001 |
 
 **Band readout.** HIGH when Belief is at least the first value and K at most the second; LOW when
 Belief is below the third value or K above the fourth; MEDIUM otherwise.
@@ -217,6 +236,26 @@ over-full inputs of holds 0.90 and fails 0.30, which are not valid masses and te
 only: holds 0.9 × 0.9 = 0.81, fails 1 − 0.7 × 0.7 = 0.51, the sum 1.32 exceeds 1, and fails is
 clipped to 1 − 0.81 = 0.19.
 
+**Example 6, three identical reviewers (cautious rule).** Each reviewer is 0.60 / 0.10 / 0.30.
+w(holds) = 0.30 / 0.90 = 1/3 and w(fails) = 0.30 / 0.40 = 0.75; the minimum over three identical
+members is the same pair. holds ∝ (2/3)(0.75) = 0.5, fails ∝ (1/3)(0.25) = 1/12, don't know ∝
+(1/3)(0.75) = 0.25, total 5/6; normalised 0.60 / 0.10 / 0.30, the reviewer itself (idempotence).
+Dempster's rule over three copies would give holds 0.916, counting one opinion three times.
+
+**Example 7, two different reviewers.** R1 is 0.60 / 0.10 / 0.30 and R2 0.30 / 0.20 / 0.50. R1's
+weights are 1/3 and 0.75 as above; R2's are 0.50 / 0.80 = 0.625 and 0.50 / 0.70 = 5/7. The minima
+are 1/3 and 5/7. holds ∝ (2/3)(5/7) = 10/21, fails ∝ (1/3)(2/7) = 2/21, don't know ∝ (1/3)(5/7) =
+5/21, total 17/21; normalised 10/17 = 0.588235, 2/17 = 0.117647 and 5/17 = 0.294118. Dempster's rule
+would give 0.670588 / 0.152941 with K 0.15.
+
+| Key | Mass function | holds | fails | dont_know |
+|---|---|---|---|---|
+| `worked_examples.cautious_identical.reviewer` | each of three identical reviewers | 0.6 | 0.1 | 0.3 |
+| `worked_examples.cautious_identical.result` | Example 6, cautious result | 0.6 | 0.1 | 0.3 |
+| `worked_examples.cautious_pair.reviewer_1` | Example 7, reviewer R1 | 0.6 | 0.1 | 0.3 |
+| `worked_examples.cautious_pair.reviewer_2` | Example 7, reviewer R2 | 0.3 | 0.2 | 0.5 |
+| `worked_examples.cautious_pair.result` | Example 7, cautious result | 0.588 | 0.118 | 0.294 |
+
 **Example 5, a chain citing a chain.** Chain C1 cites assumption A-1, typed current constraint
 (0.80 / 0 / 0.20), and has one judged step C1.1 SUPPORTS. Chain C2 cites C1 and GT-3 (user stated,
 0.80 / 0 / 0.20) and has one judged step C2.1 SUPPORTS. The conclusion rests on C2 alone, with one
@@ -241,6 +280,7 @@ most-valuable cell, so those cells are blank.
 |---|---|---|
 | `worked_examples.decimals` | decimal places the examples are locked to | 3 |
 | `worked_examples.clip_fails` | fails after the clip, two over-full inputs | 0.19 |
+| `worked_examples.cautious_identical.count` | identical reviewers in Example 6 | 3 |
 
 ## 7. Rater
 
@@ -374,11 +414,14 @@ The G-97 subset is the runs of three problems, with their old-band AUROC.
 on other problems use the judged-step-unrated mass. GO needs both: AUROC_new strictly greater than
 AUROC_old; and the interval's readout band flipping on strictly fewer problems than today's band.
 Both old values are recomputed on the same runs as the new ones (see Comparator below); when no run
-is dropped they equal the §10 values. Anything else is STOP.
+is dropped they equal the §10 values. Anything else is STOP. The interval's readout band over the
+262-run population must use at least two bands, and no single band may hold more than 90% of the
+runs; otherwise G-97 is STOP. A band that never moves never flips, so without this rule the flip leg
+alone could be passed by a readout that puts nearly every run in one band.
 
-| Key | Label | auroc_rule | flip_rule | old_computed_on |
-|---|---|---|---|---|
-| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer | same_runs |
+| Key | Label | auroc_rule | flip_rule | old_computed_on | max_single_band_fraction | min_bands_used |
+|---|---|---|---|---|---|---|
+| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer | same_runs | 0.9 | 2 |
 
 **G-98 (smoke).** All three smoke runs emit a ledger that passes the phase-98 checks, after at most
 one fix round. Otherwise STOP.
@@ -457,7 +500,7 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = 47b61c680376aceb64b04636d4ca24f6e95ea4b43377e634b541bdc6c5a6a511
+PREREG_JSON_SHA256 = 1e37d62a7dca1707bb4502dfa943e2e23f2a36c2b5f88bd3a652810b872b5b1e
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
@@ -542,6 +585,17 @@ and z_beta as their own leaves, so an amendment could change alpha or the power 
 values behind; they are now computed from `power.alpha` and `power.power`, and the two leaves are
 removed. No number was changed.
 
+**A-10 (2026-12-16, before any data): arithmetic tolerance, the cautious rule, and G-97 non-degeneracy.**
+The calculator recomputes each arithmetic step of a ledger and needs a tolerance for calling it a
+match; a tolerance chosen after data could be tuned to the data, so §5 now locks it with the
+arithmetic-steps paragraph and its table. §5 named Denoeux's cautious rule for the reviewer panel
+without defining it, without saying what happens to a member with no mass on don't know, and with
+no vector to pin it; §5 now defines the rule and its dogmatic discount, and Examples 6 and 7 in §6
+work two vectors by hand, with their table. The G-97 flip leg could be passed by a readout that puts
+nearly every run in one band, since a band that never moves never flips; the non-degeneracy rule in
+§11 and its two `gates.g97` columns now close that. This only tightens G-97, and no existing number
+was changed.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -551,7 +605,7 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
   the tables: control `B1-tables-equal-json`;
 - every pinned prose phrase appears exactly once and each number in it equals its `prereg.json`
   leaf: control `B2-prose-pins`. Pinned are the go/no-go numbers and population counts in running
-  text (§1, §7, §9, §11 and the amendments that restate a population count). Not pinned are the hand
+  text (§1, §5, §7, §9, §11 and the amendments that restate a population count). Not pinned are the hand
   arithmetic of the worked examples and of the DeLong appendix, which controls `E1-worked-examples`
   and `H1-delong-reference` recompute,
   and explanatory figures that restate no leaf;
@@ -562,7 +616,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
   fails that recomputation: controls `D1-baseline-recompute` and `G1-auroc-stub-detected`;
 - the run manifest is intact against its locked hash and against the rows, and every file path in
   it names its own run: control `D2-manifest-integrity`;
-- the worked examples recompute with an independent implementation: control `E1-worked-examples`;
+- the worked examples, including the cautious-rule vectors of Examples 6 and 7, recompute with an
+  independent implementation: control `E1-worked-examples`;
 - the power table recomputes from the stated formula: control `E2-power-recompute`;
 - the checker's DeLong implementation reproduces the locked reference vector, and dropping the
   covariance terms does not: control `H1-delong-reference`;

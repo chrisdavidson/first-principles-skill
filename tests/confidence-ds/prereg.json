@@ -1,4 +1,7 @@
 {
+ "arithmetic": {
+  "tolerance_rel": 0.005
+ },
  "assumption_mass": {
   "convention": {
    "dont_know": 0.3,
@@ -53,6 +56,9 @@
   "haiku_call_ceiling": 171,
   "main_max": 80,
   "main_max_if_pilot_retried": 68
+ },
+ "cautious": {
+  "dogmatic_discount": 1e-06
  },
  "delong_reference": {
   "auc_diff": 0.2714,
@@ -109,6 +115,8 @@
   "g97": {
    "auroc_rule": "strict_greater",
    "flip_rule": "strict_fewer",
+   "max_single_band_fraction": 0.9,
+   "min_bands_used": 2,
    "old_computed_on": "same_runs"
   },
   "g98": {
@@ -279,6 +287,36 @@
   "version": 1
  },
  "worked_examples": {
+  "cautious_identical": {
+   "count": 3,
+   "result": {
+    "dont_know": 0.3,
+    "fails": 0.1,
+    "holds": 0.6
+   },
+   "reviewer": {
+    "dont_know": 0.3,
+    "fails": 0.1,
+    "holds": 0.6
+   }
+  },
+  "cautious_pair": {
+   "result": {
+    "dont_know": 0.294,
+    "fails": 0.118,
+    "holds": 0.588
+   },
+   "reviewer_1": {
+    "dont_know": 0.3,
+    "fails": 0.1,
+    "holds": 0.6
+   },
+   "reviewer_2": {
+    "dont_know": 0.5,
+    "fails": 0.2,
+    "holds": 0.3
+   }
+  },
   "clip_fails": 0.19,
   "decimals": 3,
   "ex1": {
