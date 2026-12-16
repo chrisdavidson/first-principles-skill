@@ -158,6 +158,25 @@ approved on that reading. Review on (one run each, cut from three to save usage)
 3 of 86 original, 3 of 72 review-off, 5 of 24 review-on). That ceiling is a reason the review
 stays opt-in.
 
+### Measured — addendum: the cut-off runs re-run (backlog 999.202)
+
+The reading above is kept as recorded. The 16 runs the harness killed at its ceiling (the 11
+above plus 5 from branches not in this release) were re-run one at a time on the same plugin
+trees and models, with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=2700000`. None was killed and none
+printed the ceiling warning; 6 ran past the old 600-second limit (longest 1,162 seconds). Every
+re-run has a filled Answer section and a PDF report, where 8 of the 16 cut-off runs had neither.
+Six scores rose, ten were unchanged, none fell. With them substituted: review off, easy 99.3
+(+3.8 on 95.5) passes; hard 95.5 against 98.2 (the original's own mean rose, since one of its runs
+had been cut off) fails the per-problem rule on one problem, `h-vendor-tco-table`, answered fully
+correctly in 1 of 3 runs against 4 of 4, both misses a hedged recommendation given half credit.
+Review on, one run each: easy 93.0 (-2.5) passes; hard 92.1 (-6.1) fails the mean bound, mostly
+on half-credit hedges. **The null calibration changes:** on the corrected runs the rule fails
+9.21.0 against its own runs in 0 of 14 hard splits (easy 1 of 6), not 7 of 14 — the cut-offs
+were what made it noisy. So the noise reading above no longer rests on the calibration. It rests
+on the review-off agent being byte-identical to 9.21.0: two hedged answers in seven runs of one
+agent land both in the three merged runs about one time in seven. Hard review-on stays below the
+bound, a second reason the review stays opt-in.
+
 ## [9.21.0] — 2026-10-16
 
 Minor release: **an integration manifest, and the summary-schema versioning fix.** A tool that
