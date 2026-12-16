@@ -13,8 +13,9 @@ mechanical. It pins, using the standard library only, these files:
                                           count are recomputed here
   tests/confidence-ds/run-manifest.json   the sha256 of every stored run file
 
-It also recomputes the worked examples with a small Dempster-Shafer
-implementation of its own (it imports no calculator) and the power table from the
+It also recomputes the worked examples, including the cautious-rule vectors of the
+reviewer panel, with a small Dempster-Shafer implementation of its own (it imports no
+calculator) and the power table from the
 Hanley-McNeil formula, and reproduces the locked DeLong reference vector with its own
 paired-AUROC implementation. `--self-test` is offline; it makes no model call and runs no
 live agent. Its must-fail controls edit every locked leaf, every binding-table cell,
@@ -359,6 +360,12 @@ _PROSE_PINS = (
         ("population.n_runs", "262", None),)),
     ("Four of the 262 baseline runs", (
         ("population.n_runs", "262", None),)),
+    ("within a relative tolerance of 0.005 of the claimed value", (
+        ("arithmetic.tolerance_rel", "0.005", None),)),
+    ("readout band over the 262-run population must use at least two bands, and no single band may hold more than 90% of the runs", (
+        ("population.n_runs", "262", None),
+        ("gates.g97.min_bands_used", "two", None),
+        ("gates.g97.max_single_band_fraction", "90%", None))),
 )  # fmt: skip
 _WORD_NUMBERS = {"one": 1, "once": 1, "two": 2, "three": 3}
 
@@ -844,6 +851,55 @@ WORKED_EXAMPLES = {
 # Two over-full inputs (holds 0.90, fails 0.30): not valid masses, they reach the clip.
 CLIP_INPUTS = [(0.9, 0.3, -0.2), (0.9, 0.3, -0.2)]
 
+_HOLDS = frozenset({"holds"})
+_FAILS = frozenset({"fails"})
+_OMEGA = _HOLDS | _FAILS
+
+
+def cautious_by_sets(members, eps):
+    """Denoeux's cautious rule on {holds, fails}, computed through focal sets.
+
+    Each member (holds, fails, dont_know) is discounted by eps when its don't-know mass
+    is 0. Its canonical weights come from commonalities, w(A) = q(OMEGA) / q(A); the
+    panel keeps the minimum weight per singleton, builds the simple mass function
+    A^w (mass 1 - w on A, w on OMEGA) for each singleton, combines them by the
+    unnormalised conjunctive rule over set intersections, and divides the non-empty
+    sets by 1 - m(empty). Returns (holds, fails, dont_know)."""
+    weights = {_HOLDS: [], _FAILS: []}
+    for h, f, u in members:
+        if u == 0:
+            h, f, u = (1 - eps) * h, (1 - eps) * f, (1 - eps) * u + eps
+        q = {_HOLDS: h + u, _FAILS: f + u, _OMEGA: u}
+        for a, ws in weights.items():
+            ws.append(q[_OMEGA] / q[a])
+    simples = [{a: 1 - min(ws), _OMEGA: min(ws)} for a, ws in weights.items()]
+    m = {_OMEGA: 1.0}
+    for simple in simples:
+        out = {}
+        for a, ma in m.items():
+            for b, mb in simple.items():
+                out[a & b] = out.get(a & b, 0.0) + ma * mb
+        m = out
+    keep = 1.0 - m.get(frozenset(), 0.0)
+    return tuple(m.get(a, 0.0) / keep for a in (_HOLDS, _FAILS, _OMEGA))
+
+
+def _dempster_panel(members):
+    """Dempster's rule across panel members, for the anti-masking check only."""
+    h, f, u = members[0]
+    for rh, rf, ru in members[1:]:
+        k = h * rf + f * rh
+        h, f = (
+            (h * rh + h * ru + u * rh) / (1 - k),
+            (f * rf + f * ru + u * rf) / (1 - k),
+        )
+        u = 1.0 - h - f
+    return h, f, u
+
+
+def _triple(m):
+    return (m["holds"], m["fails"], m["dont_know"])
+
 
 def check_e1(p: Paths) -> list[str]:
     probs = []
@@ -871,6 +927,28 @@ def check_e1(p: Paths) -> list[str]:
     nb, _, _ = evaluate(pre, WORKED_EXAMPLES["ex1"], normalise=False)
     if round(nb, d) == w["ex1"]["belief"]:
         probs.append("ANTI-MASK: removing the normalisation still reproduces example 1")
+    eps = pre["cautious"]["dogmatic_discount"]
+    ident = w["cautious_identical"]
+    pair = w["cautious_pair"]
+    cases = (
+        ("CAUTIOUS-IDENTICAL", [_triple(ident["reviewer"])] * ident["count"], ident),
+        (
+            "CAUTIOUS-PAIR",
+            [_triple(pair["reviewer_1"]), _triple(pair["reviewer_2"])],
+            pair,
+        ),
+    )
+    for label, members, locked in cases:
+        got = tuple(round(x, d) for x in cautious_by_sets(members, eps))
+        if got != _triple(locked["result"]):
+            probs.append(
+                f"{label}: recomputes to {got}, locked {_triple(locked['result'])}"
+            )
+    # anti-masking: Dempster's rule across the identical reviewers must NOT reproduce
+    # the idempotent result, or that vector cannot tell the two rules apart.
+    dh = _dempster_panel([_triple(ident["reviewer"])] * ident["count"])[0]
+    if round(dh, d) == ident["result"]["holds"]:
+        probs.append("ANTI-MASK: Dempster reproduces the cautious identical vector")
     return probs
 
 
