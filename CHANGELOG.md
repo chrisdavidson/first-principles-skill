@@ -13,30 +13,6 @@ installed session.
 
 ## [Unreleased]
 
-### Added — a release correctness set (CORRECT-01), not yet run live
-
-A repeatable correctness measurement to replace the n=6 v8.7 spot-check. It has sixteen problems
-with externally known answers, eight of them planted-fault prompts whose stated premise is false
-(`tests/correctness-set/`). A script (`scripts/check-correctness-set.py`) scores the answers by code.
-Tolerances, the 13-of-16 pass threshold and the set files' sha256 are fixed in
-`docs/correctness-set-preregistration.md`, and a named human rater may settle only results the code
-cannot read. The new CI and battery gate CORRECT-01 runs the offline self-test. Its seeded-wrong
-control plants each key's known-wrong answer and must score below the threshold. The live driver
-(`run`) has not been executed. No plugin or agent file changed.
-
-### Added — trackb-3 halo-controlled comparison protocol, registered, not run
-
-- [`docs/trackb-3-preregistration.md`](docs/trackb-3-preregistration.md) supersedes
-  `docs/trackb-2-preregistration.md` as the protocol for any future agent-vs-unaided claim, and
-  leaves the trackb-2 run and reading untouched. Both arms are rewritten by one neutraliser into
-  plain prose of 300 to 500 words before judging. The judge is a different pinned model from the
-  generator (`claude-opus-5-5` judging `claude-sonnet-5-5`). The drift comparator is cross-day,
-  floored at 0.90, replacing trackb-2's in-session drift. A blinding test makes a run
-  `inconclusive` when its arms can be told apart at more than 60% balanced discrimination. A
-  human-rater import path is included.
-- `scripts/check-trackb-comparative.py --protocol trackb-3` is the executable form; TRACKB-01
-  gains controls C28-C37. C35 requires the blinding check to refuse the frozen trackb-2 pairs.
-
 ### Measured — backlog 999.199, not released
 
 The 999.199 change (correct an appended block by appending a `## Replace:` replacement block, applied
@@ -109,6 +85,78 @@ preserved on branch `audit-first-999.198`.
   or appended, and every rewrite command before the first successful append).
 - Falsifier for every figure above: `python3 tests/audit-first/run_audit.py read`. Evidence in
   `tests/audit-first/`; reading in `docs/skip-rate-reading.md`.
+
+## [9.22.0] — 2026-12-16
+
+Minor release: **the delivery guard refuses an earlier run's file, an opt-in independent review,
+a release correctness set, and the trackb-3 protocol.** Five branches were merged on one
+integration branch (`integrate/v9.22`): the correctness set, the evidence-card disclosure, the
+trackb-3 protocol, the stale-file check and the reviewer. The content-check branch was left
+unmerged. The agent body, rubric, templates and skill wording are byte-identical to 9.21.0; only
+the hand-maintained guard (`hooks/delivery-guard.py`, `hooks.json`) and the plugin README change.
+
+### Changed — the delivery guard refuses an earlier run's analysis file (shipped)
+
+A run that names an analysis file last written before the run began is refused as an earlier run's
+file, not this one's, so a stale file in `.first-principles/` can no longer satisfy the guard.
+Guard controls C14 and C15 cover it.
+
+### Added — an independent majority-of-3 review, opt-in (shipped, off by default)
+
+With `FP_REVIEW=on`, the guard sends the assembled analysis to three reviewers on a pinned model
+at SubagentStop and refuses the stop once (at most) when two of three raise the same objection.
+It is off unless `FP_REVIEW=on` is set, and `FP_REVIEW_DISABLE=1` overrides it. The hook timeout
+stays 420 s as a ceiling. Combination controls C16-C19 pin the opt-in matrix, that the reviewer is
+never called when off and `REVIEW_K` times when on, that a stale file is refused before any review,
+and the full refusal sequence (two delivery refusals, one review refusal, then pass); each was
+mutation-tested.
+
+### Changed — evidence card framing matches its data
+
+`docs/EVIDENCE.md` discloses the superseded v9.13 null, the flipped-verdict case and the clustered
+n, with unique pinned literals.
+
+### Added — a release correctness set (CORRECT-01)
+
+A repeatable correctness measurement to replace the n=6 v8.7 spot-check. It has sixteen problems
+with externally known answers, eight of them planted-fault prompts whose stated premise is false
+(`tests/correctness-set/`). A script (`scripts/check-correctness-set.py`) scores the answers by code.
+Tolerances, the 13-of-16 pass threshold and the set files' sha256 are fixed in
+`docs/correctness-set-preregistration.md`, and a named human rater may settle only results the code
+cannot read. The new CI and battery gate CORRECT-01 runs the offline self-test. Its seeded-wrong
+control plants each key's known-wrong answer and must score below the threshold. First live run, on this release's plugin tree (generator `claude-sonnet-5-5`, 2026-12-15): **PASS,
+15 of 16 correct** against the pre-registered 13 (Wilson 95% [0.717, 0.989]). PF-03 states two
+candidate figures (15 and 3) and is left to the named human rater; it does not change the verdict.
+No plugin or agent file changed.
+
+### Added — trackb-3 halo-controlled comparison protocol, registered, not run
+
+- [`docs/trackb-3-preregistration.md`](docs/trackb-3-preregistration.md) supersedes
+  `docs/trackb-2-preregistration.md` as the protocol for any future agent-vs-unaided claim, and
+  leaves the trackb-2 run and reading untouched. Both arms are rewritten by one neutraliser into
+  plain prose of 300 to 500 words before judging. The judge is a different pinned model from the
+  generator (`claude-opus-5-5` judging `claude-sonnet-5-5`). The drift comparator is cross-day,
+  floored at 0.90, replacing trackb-2's in-session drift. A blinding test makes a run
+  `inconclusive` when its arms can be told apart at more than 60% balanced discrimination. A
+  human-rater import path is included.
+- `scripts/check-trackb-comparative.py --protocol trackb-3` is the executable form; TRACKB-01
+  gains controls C28-C37. C35 requires the blinding check to refuse the frozen trackb-2 pairs.
+
+### Measured — the integration benchmark (hidden easy and hard sets)
+
+Generator `claude-sonnet-5-5`, judge `claude-opus-5-5`; score = 50 x answer correct + 30 x premise
+caught + 20 x numeric in range. Original 9.21.0: easy 3 runs (mean 95.5), hard 4 runs (96.4).
+This release, review off (the default): easy 3 runs, mean 97.0 (+1.5); hard 3 runs, mean 93.8
+(-2.6). The pre-registered mean bound (a drop of at most 4.2) holds, and every run delivered.
+The per-problem rule (no problem answered correctly less often than the original) **failed** on
+three problems, each missed once in three runs: two were runs the `claude -p` harness killed at
+its ~10-minute ceiling, one a hedged answer given half credit. With the review off the agent is
+byte-identical to 9.21.0 and the stale-file check never fired, and the same rule fails 9.21.0
+against its own runs in 7 of 14 hard splits, so the misses were read as noise and the merge was
+approved on that reading. Review on (one run each, cut from three to save usage): easy 86.0, hard
+90.7; most low scores are the ~10-minute ceiling killing the longer reviewed runs (cut-off runs:
+3 of 86 original, 3 of 72 review-off, 5 of 24 review-on). That ceiling is a reason the review
+stays opt-in.
 
 ## [9.21.0] — 2026-10-16
 
