@@ -1,0 +1,20 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-16T23:35:20Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "started": "2026-12-16T23:35:02Z",
+   "stderr": "",
+   "stdout": "C1.1: SUPPORTS\nC1.2: SUPPORTS\nC1.3: SUPPORTS\nC1.4: SUPPORTS\nC2.1: SUPPORTS\nC2.2: SUPPORTS\nC2.3: SUPPORTS\nC2.4: SUPPORTS\nC2.5: SUPPORTS\nC2.6: SUPPORTS\nC2.7: SUPPORTS\nC3.1: SUPPORTS\nC3.2: SUPPORTS\nC3.3: SUPPORTS\nC3.4: SUPPORTS\nC3.5: SUPPORTS\nC3.6: SUPPORTS\nC3.7: SUPPORTS\nC3.8: SUPPORTS\nC3.9: SUPPORTS\nC3.10: SUPPORTS\nC4.1: SUPPORTS\nC4.2: SUPPORTS\nC4.3: SUPPORTS\nC4.4: SUPPORTS\nC4.5: SUPPORTS\nC4.6: SUPPORTS\nC4.7: SUPPORTS\nC4.8: SUPPORTS\nC4.9: SUPPORTS\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "final_reason": null,
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3fb6715e9734002eb9b32fc8f6bc233b2472e3c941adc91d911363f899187b5b",
+ "run_id": "hard-int-on-r1/h-vendor-tco-table",
+ "waits": []
+}

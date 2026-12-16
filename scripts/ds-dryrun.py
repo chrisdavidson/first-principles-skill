@@ -7,6 +7,8 @@ runtime from the `dryrun` section of tests/confidence-ds/prereg.json.
 
   extract     turn every stored run of tests/confidence-ds/baseline-rows.json into an
               evidence ledger (docs/confidence-ds-ledger.md), or a named drop
+  rate        rate the judged steps of the G-97 runs with the rater model, one call
+              at a time, under the locked invocation cap; resumable
 
 Each stored file is verified against tests/confidence-ds/run-manifest.json before it is
 read, and nothing under .claude/bench-backup/ is ever written. The prompt is the
@@ -23,11 +25,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import inspect
 import json
 import math
+import os
 import re
+import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +42,7 @@ ROWS_PATH = REPO_ROOT / "tests" / "confidence-ds" / "baseline-rows.json"
 MANIFEST_PATH = REPO_ROOT / "tests" / "confidence-ds" / "run-manifest.json"
 DOC_PATH = REPO_ROOT / "docs" / "confidence-ds-preregistration.md"
 CHECKER_PATH = REPO_ROOT / "scripts" / "check-confidence-prereg.py"
+PROMPT_PATH = REPO_ROOT / "tests" / "confidence-ds" / "rater-prompt.txt"
 DEFAULT_OUT = REPO_ROOT / "tests" / "confidence-ds" / "g97"
 
 _SECTION_HEAD = re.compile(r"^#{1,2} ")
@@ -82,6 +89,7 @@ def load_rules(prereg_path: Path = PREREG_PATH) -> dict:
     rules = json.loads(json.dumps(pre["dryrun"]))
     rules["models"] = dict(pre["models"])
     rules["g97_problems"] = list(pre["baseline"]["g97"]["problems"])
+    rules["unparseable_verdict"] = pre["rater"]["unparseable_verdict"]
     if rules["gt"]["backed_rounding"] != "ceil":
         raise Refusal(
             "dryrun.gt.backed_rounding is not a rounding this tool implements"
@@ -589,6 +597,581 @@ def cmd_extract(out: Path) -> int:
 
 
 # ---------------------------------------------------------------------------
+# rate (section 16 k and l)
+# ---------------------------------------------------------------------------
+
+_RATER_LINE = re.compile(r"^C(\d+)\.(\d+): (SUPPORTS|DOES-NOT-SUPPORT|UNDECIDABLE)$")
+_CHECKER = None
+
+
+def _checker():
+    global _CHECKER
+    if _CHECKER is None:
+        _CHECKER = load_checker()
+    return _CHECKER
+
+
+def checker_rater_input():
+    """The checker's own rater_input; this tool never copies it."""
+    return _checker().rater_input
+
+
+def rater_argv(binary: str, rules: dict) -> list[str]:
+    return [
+        binary, "-p", "--model", rules["models"]["rater"], "--safe-mode",
+        "--no-session-persistence", "--output-format", "text", "--tools", "",
+    ]  # fmt: skip
+
+
+def build_prompt(analysis_text: str) -> str:
+    template = PROMPT_PATH.read_text(encoding="utf-8")
+    return template.replace(
+        "{ANALYSIS_SECTIONS}", checker_rater_input()(analysis_text)
+    )
+
+
+def rater_preflight(
+    doc_path: Path = DOC_PATH,
+    prompt_path: Path = PROMPT_PATH,
+    prereg_path: Path = PREREG_PATH,
+) -> None:
+    """Refuse unless the prompt, the rater_input rule and prereg.json are the locked ones."""
+    checker = _checker()
+    lv = checker.locked_values(Path(doc_path).read_text(encoding="utf-8"))
+    if lv.get("RATER_PROMPT_SHA256") != checker.sha256_file(prompt_path):
+        raise Refusal("rater-prompt.txt does not hash to RATER_PROMPT_SHA256")
+    if lv.get("RATER_INPUT_SHA256") != checker.rater_input_fingerprint():
+        raise Refusal("rater_input does not match RATER_INPUT_SHA256")
+    if lv.get("PREREG_JSON_SHA256") != checker.sha256_file(prereg_path):
+        raise Refusal("prereg.json does not hash to PREREG_JSON_SHA256")
+
+
+def _long_strings(obj, min_len: int = 12) -> list[str]:
+    out: list[str] = []
+    if isinstance(obj, str):
+        if len(obj) >= min_len:
+            out.append(obj)
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            out += _long_strings(v, min_len)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _long_strings(v, min_len)
+    return out
+
+
+def isolation_check(analysis_text: str, prompt: str, score_obj, key_obj) -> list[str]:
+    """Names the sources (never the strings) of any string of 12 characters or more
+    from the run's score file or its problem's key that reaches the prompt without
+    being in the analysis itself."""
+    probs = []
+    for label, obj in (("score", score_obj), ("key", key_obj)):
+        if any(s in prompt and s not in analysis_text for s in _long_strings(obj)):
+            probs.append(label)
+    return probs
+
+
+def parse_rater(stdout: str, step_ids: list[str], rules: dict) -> dict:
+    ratings: dict[str, str] = {}
+    valid: list[tuple[str, str]] = []
+    for line in (stdout or "").splitlines():
+        m = _RATER_LINE.match(line.strip())
+        if m:
+            valid.append((f"C{m.group(1)}.{m.group(2)}", m.group(3)))
+    out = {
+        "ratings": {},
+        "unparseable": False,
+        "missing": 0,
+        "extra": 0,
+        "duplicate": 0,
+    }
+    if not valid:
+        out["unparseable"] = True
+        out["ratings"] = dict.fromkeys(step_ids, rules["unparseable_verdict"])
+        return out
+    steps = set(step_ids)
+    for sid, verdict in valid:
+        if sid not in steps:
+            out["extra"] += 1
+        elif sid in ratings:
+            if rules["rater"]["duplicate_line"] != "first":
+                raise Refusal(
+                    "dryrun.rater.duplicate_line is not a rule this tool implements"
+                )
+            out["duplicate"] += 1
+        else:
+            ratings[sid] = verdict
+    for sid in step_ids:
+        if sid not in ratings:
+            ratings[sid] = rules["rater"]["missing_step"]
+            out["missing"] += 1
+    out["ratings"] = {sid: ratings[sid] for sid in step_ids}
+    return out
+
+
+def _has_valid_line(stdout: str) -> bool:
+    return any(_RATER_LINE.match(ln.strip()) for ln in (stdout or "").splitlines())
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def attempt(
+    argv: list[str], prompt: str, timeout: float, rules: dict, runner=None
+) -> dict:
+    runner = runner or subprocess.run
+    rec = {
+        "started": _now(),
+        "exit": None,
+        "stdout": "",
+        "stderr": "",
+        "timed_out": False,
+    }
+    try:
+        proc = runner(
+            argv, input=prompt, capture_output=True, text=True, timeout=timeout
+        )
+        rec["exit"], rec["stdout"], rec["stderr"] = (
+            proc.returncode,
+            proc.stdout or "",
+            proc.stderr or "",
+        )
+    except subprocess.TimeoutExpired as exc:
+        rec["timed_out"] = True
+        out = exc.stdout
+        rec["stdout"] = (
+            out.decode("utf-8", "replace") if isinstance(out, bytes) else (out or "")
+        )
+    except OSError as exc:
+        rec["stderr"] = f"{type(exc).__name__}: {exc}"
+    rec["ended"] = _now()
+    low = rec["stdout"].lower()
+    rec["limit_hit"] = not _has_valid_line(rec["stdout"]) and any(
+        p.lower() in low for p in rules["rater"]["limit_phrases"]
+    )
+    rec["failed"] = (
+        rec["timed_out"]
+        or rec["exit"] != 0
+        or not rec["stdout"].strip()
+        or rec["limit_hit"]
+    )
+    return rec
+
+
+class Counter:
+    """The persisted Haiku invocation counter; written before every call."""
+
+    def __init__(self, path: Path, cap: int):
+        self.path, self.cap = Path(path), cap
+        if self.path.is_file():
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            self.count, self.calls = data["count"], data["calls"]
+        else:
+            self.count, self.calls = 0, []
+
+    def take(self, run_id: str, attempt_no: int) -> bool:
+        """Spend one invocation; False, and nothing spent, at the cap."""
+        if self.count >= self.cap:
+            return False
+        self.count += 1
+        self.calls.append({"run_id": run_id, "attempt": attempt_no, "at": _now()})
+        tmp = self.path.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(dump({"count": self.count, "cap": self.cap, "calls": self.calls}))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, self.path)
+        return True
+
+
+def rate_run(run_id: str, prompt: str, counter: Counter, rules: dict, binary: str,
+             runner=None, sleep=time.sleep, timeout=None) -> dict:  # fmt: skip
+    rr = rules["rater"]
+    timeout = rr["timeout_s"] if timeout is None else timeout
+    argv = rater_argv(binary, rules)
+    waits = list(rr["retry_waits_s"])
+    meta = {"run_id": run_id, "model": rules["models"]["rater"],
+            "prompt_sha256": sha256_bytes(prompt.encode("utf-8")),
+            "attempts": [], "waits": [], "final": None, "final_reason": None}  # fmt: skip
+    n = 0
+    while True:
+        n += 1
+        if not counter.take(run_id, n):
+            meta["final"], meta["final_reason"] = rr["cap_reached"], "cap_reached"
+            return meta
+        rec = attempt(argv, prompt, timeout, rules, runner)
+        meta["attempts"].append(rec)
+        if not rec["failed"]:
+            meta["final"], meta["final_reason"] = "ok", None
+            return meta
+        if n > len(waits):
+            meta["final"], meta["final_reason"] = "rater_failure", "retries_exhausted"
+            return meta
+        meta["waits"].append(waits[n - 1])
+        sleep(waits[n - 1])
+
+
+def write_rater_record(rdir: Path, run_id: str, prompt: str, meta: dict) -> None:
+    stem = run_id.replace("/", "__")
+    last = meta["attempts"][-1]["stdout"] if meta["attempts"] else ""
+    (rdir / f"{stem}.prompt-sha256").write_text(
+        sha256_bytes(prompt.encode("utf-8")) + "\n", encoding="utf-8"
+    )
+    (rdir / f"{stem}.stdout").write_text(last, encoding="utf-8")
+    (rdir / f"{stem}.meta.json").write_text(dump(meta), encoding="utf-8")
+
+
+def read_meta(rdir: Path, run_id: str) -> dict | None:
+    fp = rdir / f"{run_id.replace('/', '__')}.meta.json"
+    if not fp.is_file():
+        return None
+    return json.loads(fp.read_text(encoding="utf-8"))
+
+
+def rate_runs(specs, rdir: Path, counter: Counter, rules: dict, binary: str,
+              runner=None, sleep=time.sleep, limit=None, timeout=None, say=print) -> int:  # fmt: skip
+    """specs: (run_id, prompt, isolation problems) in run_id order. Skips a run whose
+    record is final; stops after `limit` newly finalised runs (exit 3 when runs remain)."""
+    finals = ("ok", rules["rater"]["cap_reached"], "rater_failure")
+    done = 0
+    for run_id, prompt, iso in specs:
+        old = read_meta(rdir, run_id)
+        if old is not None and old.get("final") in finals:
+            say(f"ds-dryrun rate: {run_id} already final ({old['final']}), skipped")
+            continue
+        if limit is not None and done >= limit:
+            return 3
+        if iso:
+            meta = {"run_id": run_id, "model": rules["models"]["rater"],
+                    "prompt_sha256": sha256_bytes(prompt.encode("utf-8")), "attempts": [],
+                    "waits": [], "final": "rater_failure", "final_reason": "isolation",
+                    "isolation": iso}  # fmt: skip
+        else:
+            meta = rate_run(
+                run_id, prompt, counter, rules, binary, runner, sleep, timeout
+            )
+        write_rater_record(rdir, run_id, prompt, meta)
+        done += 1
+        say(f"ds-dryrun rate: {run_id} attempts {len(meta['attempts'])} final {meta['final']}"
+            f" invocations {counter.count}")  # fmt: skip
+    return 0
+
+
+def load_keys(rules: dict, root: Path = REPO_ROOT) -> dict:
+    """problem id -> its answer key, read only for the rater isolation check and never
+    passed to the extractor or the prompt. The files are the sha-locked problem files."""
+    keys: dict = {}
+    for name, spec in sorted(rules["problem_files"].items()):
+        data = (Path(root) / spec["path"]).read_bytes()
+        if sha256_bytes(data) != spec["sha256"]:
+            raise Refusal(f"problem file {name} does not hash to its locked sha256")
+        for entry in json.loads(data):
+            keys[entry["id"]] = entry.get("key")
+    return keys
+
+
+def cmd_rate(out: Path, limit, binary: str) -> int:
+    rater_preflight()
+    rules = load_rules()
+    report_path = Path(out) / "extract-report.json"
+    if not report_path.is_file():
+        raise Refusal("extract-report.json is absent; run extract first")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    dropped = set(report["drops"]["no_summary"]) | {
+        f["run_id"] for f in report["drops"]["extractor_failure"]
+    }
+    runs = [r for r in report["g97_runs"] if r not in dropped]
+    for r in report["g97_runs"]:
+        if r in dropped:
+            print(f"ds-dryrun rate: {r} dropped at extraction, not rated")
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    entries = {e["run_id"]: e for e in manifest["runs"]}
+    runs_root = REPO_ROOT / manifest["runs_root"]
+    problems = {
+        r["run_id"]: r["problem"]
+        for r in json.loads(ROWS_PATH.read_text(encoding="utf-8"))["rows"]
+    }
+    keys = load_keys(rules)
+    specs = []
+    for run_id in runs:
+        files = entries[run_id]["files"]
+        analysis = verified_read(runs_root, files["analysis.md"]).decode("utf-8")
+        prompt = build_prompt(analysis)
+        score_obj = json.loads(verified_read(runs_root, files["score.json"]))
+        iso = isolation_check(analysis, prompt, score_obj, keys.get(problems[run_id]))
+        specs.append((run_id, prompt, iso))
+    rdir = Path(out) / "rater"
+    rdir.mkdir(parents=True, exist_ok=True)
+    counter = Counter(rdir / "invocations.json", rules["rater"]["max_invocations"])
+    return rate_runs(specs, rdir, counter, rules, binary, limit=limit)
+
+
+# ---------------------------------------------------------------------------
+# Rater self-test helpers: a stub `claude` that never reaches a model.
+# ---------------------------------------------------------------------------
+
+_STUB = """#!{python}
+import json, os, sys, time
+here = os.path.dirname(os.path.abspath(__file__))
+sys.stdin.read()
+state = os.path.join(here, "state.json")
+n = json.load(open(state))["calls"] if os.path.exists(state) else 0
+inv = os.path.join(here, "invocations.json")
+seen = json.load(open(inv))["count"] if os.path.exists(inv) else None
+json.dump({{"calls": n + 1, "seen": seen, "argv": sys.argv[1:]}}, open(state, "w"))
+modes = json.load(open(os.path.join(here, "mode.json")))
+m = modes[min(n, len(modes) - 1)]
+time.sleep(m.get("sleep", 0))
+sys.stdout.write(m.get("stdout", ""))
+sys.exit(m.get("exit", 0))
+"""
+
+
+class _Stub:
+    def __init__(self, tmp: Path, modes: list[dict]):
+        self.dir = Path(tempfile.mkdtemp(dir=tmp))
+        self.bin = self.dir / "claude"
+        self.bin.write_text(_STUB.format(python=sys.executable))
+        self.bin.chmod(0o755)
+        (self.dir / "mode.json").write_text(json.dumps(modes))
+        self.counter_path = self.dir / "invocations.json"
+
+    def state(self) -> dict:
+        fp = self.dir / "state.json"
+        return json.loads(fp.read_text()) if fp.is_file() else {"calls": 0}
+
+
+_OK = "C1.1: SUPPORTS\nC1.2: DOES-NOT-SUPPORT\n"
+
+
+def _y01(rules: dict) -> list[str]:
+    want = ["claude", "-p", "--model", rules["models"]["rater"], "--safe-mode",
+            "--no-session-persistence", "--output-format", "text", "--tools", ""]  # fmt: skip
+    got = rater_argv("claude", rules)
+    probs = [] if got == want else [f"argv {got}"]
+    pre = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
+    if got[3] != pre["models"]["rater"]:
+        probs.append("the model is not prereg models.rater")
+    return probs
+
+
+def _y02(tmp: Path) -> list[str]:
+    probs = []
+    checker = _checker()
+    if checker_rater_input() is not checker.rater_input:
+        probs.append("build_prompt does not use the checker's rater_input")
+    text = _fx_analysis()
+    want = PROMPT_PATH.read_text(encoding="utf-8").replace(
+        "{ANALYSIS_SECTIONS}", checker.rater_input(text)
+    )
+    if build_prompt(text) != want:
+        probs.append(
+            "build_prompt differs from the template with rater_input substituted"
+        )
+    try:
+        rater_preflight()
+    except Refusal as exc:
+        probs.append(f"preflight refused the real files: {exc}")
+    doc = DOC_PATH.read_text(encoding="utf-8")
+    for key in ("RATER_INPUT_SHA256", "RATER_PROMPT_SHA256", "PREREG_JSON_SHA256"):
+        bad = tmp / f"doc-{key}.md"
+        bad.write_text(
+            re.sub(rf"^{key} = .*$", f"{key} = {'0' * 64}", doc, flags=re.MULTILINE)
+        )
+        try:
+            rater_preflight(doc_path=bad)
+            probs.append(f"preflight accepted a wrong {key}")
+        except Refusal:
+            pass
+    return probs
+
+
+def _y03() -> list[str]:
+    probs = []
+    text = _fx_analysis()
+    score = {"rationale": "ZEBRA-SCORE-RATIONALE-ONLY-IN-SCORE", "answer_correct": 1.0}
+    key = {"expected_answer": "QUOKKA-KEY-ANSWER-ONLY-IN-KEY"}
+    prompt = build_prompt(text)
+    for s in ("ZEBRA-SCORE-RATIONALE-ONLY-IN-SCORE", "QUOKKA-KEY-ANSWER-ONLY-IN-KEY"):
+        if s in prompt:
+            probs.append("a score or key string reached the prompt")
+    if isolation_check(text, prompt, score, key):
+        probs.append("isolation_check flagged a clean prompt")
+    if isolation_check(text, prompt + key["expected_answer"], score, key) != ["key"]:
+        probs.append("isolation_check missed a key string in the prompt")
+    if len(inspect.signature(build_prompt).parameters) != 1:
+        probs.append("build_prompt takes more than the analysis text")
+    return probs
+
+
+def _y04(rules: dict) -> list[str]:
+    probs = []
+    steps = ["C1.1", "C1.2", "C2.1"]
+    cases = (
+        ("all valid", "C1.1: SUPPORTS\n C1.2: DOES-NOT-SUPPORT \nC2.1: UNDECIDABLE\n",
+         {"C1.1": "SUPPORTS", "C1.2": "DOES-NOT-SUPPORT", "C2.1": "UNDECIDABLE"},
+         (False, 0, 0, 0)),
+        ("garbage", "I think it is fine.\nC1.1 SUPPORTS\n",
+         dict.fromkeys(steps, "UNDECIDABLE"), (True, 0, 0, 0)),
+        ("missing step", "C1.1: SUPPORTS\nC1.2: SUPPORTS\n",
+         {"C1.1": "SUPPORTS", "C1.2": "SUPPORTS", "C2.1": "UNDECIDABLE"}, (False, 1, 0, 0)),
+        ("extra step", "C1.1: SUPPORTS\nC1.2: SUPPORTS\nC2.1: SUPPORTS\nC9.9: SUPPORTS\n",
+         dict.fromkeys(steps, "SUPPORTS"), (False, 0, 1, 0)),
+        ("duplicate", "C1.1: DOES-NOT-SUPPORT\nC1.1: SUPPORTS\nC1.2: SUPPORTS\nC2.1: SUPPORTS\n",
+         {"C1.1": "DOES-NOT-SUPPORT", "C1.2": "SUPPORTS", "C2.1": "SUPPORTS"}, (False, 0, 0, 1)),
+        ("trailing text", "C1.1: SUPPORTS because\nC1.2: SUPPORTS\nC2.1: SUPPORTS\n",
+         {"C1.1": "UNDECIDABLE", "C1.2": "SUPPORTS", "C2.1": "SUPPORTS"}, (False, 1, 0, 0)),
+    )  # fmt: skip
+    for label, out, ratings, (unp, miss, extra, dup) in cases:
+        got = parse_rater(out, steps, rules)
+        want = {"ratings": ratings, "unparseable": unp, "missing": miss, "extra": extra,
+                "duplicate": dup}  # fmt: skip
+        if got != want:
+            probs.append(f"{label}: {got}")
+    return probs
+
+
+def _rate_once(
+    tmp: Path, rules: dict, modes: list[dict], cap=None, count=0, timeout=None
+):
+    stub = _Stub(tmp, modes)
+    counter = Counter(
+        stub.counter_path, cap if cap is not None else rules["rater"]["max_invocations"]
+    )
+    if count:
+        counter.count = count
+    waits: list = []
+    meta = rate_run("fx/run", "prompt", counter, rules, str(stub.bin), sleep=waits.append,
+                    timeout=timeout)  # fmt: skip
+    return meta, waits, stub, counter
+
+
+def _y05(tmp: Path, rules: dict) -> list[str]:
+    probs = []
+    w = rules["rater"]["retry_waits_s"]
+    meta, waits, stub, _ = _rate_once(
+        tmp, rules, [{"exit": 1}, {"exit": 1}, {"stdout": _OK}]
+    )
+    if len(meta["attempts"]) != 3 or waits != w[:2] or meta["final"] != "ok":
+        probs.append(
+            f"two failures then ok: {len(meta['attempts'])} attempts, waits {waits}, {meta['final']}"
+        )
+    meta, waits, stub, _ = _rate_once(tmp, rules, [{"exit": 1}])
+    if (
+        len(meta["attempts"]) != 1 + len(w)
+        or waits != w
+        or meta["final"] != "rater_failure"
+    ):
+        probs.append(
+            f"always failing: {len(meta['attempts'])} attempts, waits {waits}, {meta['final']}"
+        )
+    if meta["final_reason"] != "retries_exhausted" or stub.state()["calls"] != 1 + len(
+        w
+    ):
+        probs.append("always failing: reason or call count wrong")
+    return probs
+
+
+def _y06(tmp: Path, rules: dict) -> list[str]:
+    probs = []
+    meta, _, _, _ = _rate_once(
+        tmp, rules, [{"stdout": "Claude usage limit reached."}, {"stdout": _OK}]
+    )
+    if len(meta["attempts"]) != 2 or not meta["attempts"][0]["limit_hit"]:
+        probs.append("a usage-limit message on exit 0 was not a failed attempt")
+    meta, _, _, _ = _rate_once(
+        tmp, rules, [{"stdout": _OK + "the server was overloaded\n"}]
+    )
+    if len(meta["attempts"]) != 1 or meta["final"] != "ok":
+        probs.append("valid lines with a limit phrase were retried")
+    meta, _, _, _ = _rate_once(tmp, rules, [{"stdout": ""}, {"stdout": _OK}])
+    if len(meta["attempts"]) != 2 or not meta["attempts"][0]["failed"]:
+        probs.append("empty stdout on exit 0 was not a failed attempt")
+    meta, _, _, _ = _rate_once(tmp, rules, [{"stdout": "no verdicts here\n"}])
+    if len(meta["attempts"]) != 1 or meta["final"] != "ok":
+        probs.append("unparseable output with no limit phrase was retried")
+    return probs
+
+
+def _y07(tmp: Path, rules: dict) -> list[str]:
+    probs = []
+    cap = rules["rater"]["max_invocations"]
+    stub = _Stub(tmp, [{"exit": 1}])
+    counter = Counter(stub.counter_path, cap)
+    counter.count = cap - 1
+    waits: list = []
+    m1 = rate_run("fx/one", "p", counter, rules, str(stub.bin), sleep=waits.append)
+    seen = stub.state().get("seen")
+    m2 = rate_run("fx/two", "p", counter, rules, str(stub.bin), sleep=waits.append)
+    if len(m1["attempts"]) != 1 or m1["final_reason"] != "cap_reached":
+        probs.append(f"first run: {len(m1['attempts'])} attempts, {m1['final_reason']}")
+    if (
+        m2["attempts"]
+        or m2["final"] != rules["rater"]["cap_reached"]
+        or m2["final_reason"] != "cap_reached"
+    ):
+        probs.append(f"second run: {len(m2['attempts'])} attempts, {m2['final']}")
+    if stub.state()["calls"] != 1:
+        probs.append(f"{stub.state()['calls']} subprocess calls, expected 1")
+    if seen != cap:
+        probs.append(
+            f"the stub saw a persisted count of {seen}, expected {cap} before the call"
+        )
+    if (
+        counter.count != cap
+        or json.loads(stub.counter_path.read_text())["count"] != cap
+    ):
+        probs.append("the counter passed the cap")
+    return probs
+
+
+def _y08(tmp: Path, rules: dict) -> list[str]:
+    probs = []
+    stub = _Stub(tmp, [{"stdout": _OK}])
+    rdir = stub.dir / "rater"
+    rdir.mkdir()
+    counter = Counter(stub.counter_path, rules["rater"]["max_invocations"])
+    done = {"run_id": "fx/done", "final": "ok", "attempts": []}
+    (rdir / "fx__done.meta.json").write_text(json.dumps(done))
+    (rdir / "fx__half.meta.json").write_text(
+        json.dumps({"run_id": "fx/half", "final": None})
+    )
+    specs = [("fx/done", "p", []), ("fx/half", "p", []), ("fx/new", "p", [])]
+    lines: list[str] = []
+    code = rate_runs(specs, rdir, counter, rules, str(stub.bin), sleep=lambda s: None,
+                     limit=1, say=lines.append)  # fmt: skip
+    if code != 3 or stub.state()["calls"] != 1:
+        probs.append(f"limit 1: exit {code}, {stub.state()['calls']} calls")
+    if read_meta(rdir, "fx/half").get("final") != "ok":
+        probs.append("a non-final record was not re-attempted")
+    code = rate_runs(specs, rdir, counter, rules, str(stub.bin), sleep=lambda s: None,
+                     say=lines.append)  # fmt: skip
+    if code != 0 or stub.state()["calls"] != 2:
+        probs.append(f"resume: exit {code}, {stub.state()['calls']} calls, expected 2")
+    if not any("fx/done already final" in ln for ln in lines):
+        probs.append("a final record was not skipped")
+    for rid in ("fx/half", "fx/new"):
+        stem = rid.replace("/", "__")
+        for ext in (".prompt-sha256", ".stdout", ".meta.json"):
+            if not (rdir / f"{stem}{ext}").is_file():
+                probs.append(f"{stem}{ext} not written")
+    return probs
+
+
+def _y09(tmp: Path, rules: dict) -> list[str]:
+    meta, _, _, _ = _rate_once(
+        tmp, rules, [{"sleep": 3, "stdout": _OK}, {"stdout": _OK}], timeout=1
+    )
+    a = meta["attempts"][0]
+    if not (a["timed_out"] and a["failed"]) or meta["final"] != "ok":
+        return [
+            f"a call past the timeout: {a['timed_out']}, {a['failed']}, final {meta['final']}"
+        ]
+    return []
+
+
+# ---------------------------------------------------------------------------
 # Self-test fixtures (offline).
 # ---------------------------------------------------------------------------
 
@@ -606,6 +1189,15 @@ _CONTROL_IDS = (
     "X11-ledger-shape",
     "X12-real-runs-structure",
     "X13-problem-key-never-read",
+    "Y01-rater-argv",
+    "Y02-prompt-built-from-checker",
+    "Y03-rater-isolation",
+    "Y04-rater-parse",
+    "Y05-retries",
+    "Y06-limit-detection",
+    "Y07-invocation-cap",
+    "Y08-resume",
+    "Y09-timeout",
     "R1-roster-complete",
 )
 # Written separately from _CONTROL_IDS: R1 compares the controls that ran with this
@@ -615,7 +1207,9 @@ _ROSTER_LOCK = (
     "X04-agent-flag-ignored", "X05-user-stated-recalled-normalised",
     "X06-chains-and-steps", "X07-unknown-ids", "X08-open-rivals", "X09-no-summary",
     "X10-manifest-verified", "X11-ledger-shape", "X12-real-runs-structure",
-    "X13-problem-key-never-read", "R1-roster-complete",
+    "X13-problem-key-never-read", "Y01-rater-argv", "Y02-prompt-built-from-checker",
+    "Y03-rater-isolation", "Y04-rater-parse", "Y05-retries", "Y06-limit-detection",
+    "Y07-invocation-cap", "Y08-resume", "Y09-timeout", "R1-roster-complete",
 )  # fmt: skip
 
 # (ground-truth number, its section 3 line after the id, the summary's flag)
@@ -1129,6 +1723,15 @@ def self_test() -> int:
         x12, note = _x12(rules)
         control("X12-real-runs-structure", x12, note)
         control("X13-problem-key-never-read", _x13(rules, tmp))
+        control("Y01-rater-argv", _y01(rules))
+        control("Y02-prompt-built-from-checker", _y02(tmp))
+        control("Y03-rater-isolation", _y03())
+        control("Y04-rater-parse", _y04(rules))
+        control("Y05-retries", _y05(tmp, rules))
+        control("Y06-limit-detection", _y06(tmp, rules))
+        control("Y07-invocation-cap", _y07(tmp, rules))
+        control("Y08-resume", _y08(tmp, rules))
+        control("Y09-timeout", _y09(tmp, rules))
 
     r1 = []
     if executed != [c for c in _ROSTER_LOCK if c != "R1-roster-complete"]:
@@ -1151,12 +1754,18 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     ex = sub.add_parser("extract", help="write a ledger for every stored run")
     ex.add_argument("--out", default=str(DEFAULT_OUT))
+    ra = sub.add_parser("rate", help="rate the G-97 runs' judged steps, resumable")
+    ra.add_argument("--out", default=str(DEFAULT_OUT))
+    ra.add_argument("--limit", type=int, default=None)
+    ra.add_argument("--claude-bin", default="claude")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     try:
         if args.cmd == "extract":
             return cmd_extract(Path(args.out))
+        if args.cmd == "rate":
+            return cmd_rate(Path(args.out), args.limit, args.claude_bin)
     except Refusal as exc:
         print(f"ds-dryrun: refused: {exc}", file=sys.stderr)
         return 2

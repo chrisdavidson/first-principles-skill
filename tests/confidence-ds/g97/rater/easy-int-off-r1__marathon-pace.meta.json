@@ -1,0 +1,20 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-16T23:32:15Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "started": "2026-12-16T23:32:01Z",
+   "stderr": "",
+   "stdout": "C1.1: SUPPORTS\nC1.2: SUPPORTS\nC1.3: SUPPORTS\nC2.1: SUPPORTS\nC2.2: SUPPORTS\nC2.3: SUPPORTS\nC2.4: SUPPORTS\nC3.1: SUPPORTS\nC3.2: SUPPORTS\nC3.3: SUPPORTS\nC3.4: SUPPORTS\nC3.5: SUPPORTS\nC3.6: SUPPORTS\nC3.7: DOES-NOT-SUPPORT\nC3.8: SUPPORTS\nC3.9: SUPPORTS\nC3.10: SUPPORTS\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "final_reason": null,
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "70fb31ba32ea226ebb9b1b40613afd3d0bc13977cc96a4290c1ce546ff50b9bb",
+ "run_id": "easy-int-off-r1/marathon-pace",
+ "waits": []
+}

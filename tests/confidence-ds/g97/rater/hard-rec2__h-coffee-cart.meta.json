@@ -1,0 +1,20 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-16T23:36:07Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "started": "2026-12-16T23:35:54Z",
+   "stderr": "",
+   "stdout": "C1.1: SUPPORTS\nC1.2: SUPPORTS\nC1.3: SUPPORTS\nC1.4: SUPPORTS\nC1.5: SUPPORTS\nC2.1: SUPPORTS\nC2.2: SUPPORTS\nC2.3: SUPPORTS\nC2.4: SUPPORTS\nC2.5: SUPPORTS\nC3.1: SUPPORTS\nC3.2: SUPPORTS\nC3.3: SUPPORTS\nC3.4: SUPPORTS\nC3.5: DOES-NOT-SUPPORT\nC4.1: SUPPORTS\nC4.2: UNDECIDABLE\nC4.3: UNDECIDABLE\nC4.4: SUPPORTS\nC4.5: SUPPORTS\nC4.6: SUPPORTS\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "final_reason": null,
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d9123204acf0f512504765ff8ddb152a38cf612a1f8c2939684892907b654d4a",
+ "run_id": "hard-rec2/h-coffee-cart",
+ "waits": []
+}

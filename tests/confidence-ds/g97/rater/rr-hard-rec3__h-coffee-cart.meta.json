@@ -1,0 +1,20 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-16T23:37:36Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "started": "2026-12-16T23:37:23Z",
+   "stderr": "",
+   "stdout": "C1.1: SUPPORTS\nC1.2: SUPPORTS\nC1.3: SUPPORTS\nC1.4: SUPPORTS\nC2.1: SUPPORTS\nC2.2: SUPPORTS\nC2.3: SUPPORTS\nC2.4: SUPPORTS\nC2.5: SUPPORTS\nC2.6: SUPPORTS\nC2.7: SUPPORTS\nC2.8: SUPPORTS\nC2.9: SUPPORTS\nC2.10: SUPPORTS\nC3.1: SUPPORTS\nC3.2: SUPPORTS\nC3.3: SUPPORTS\nC3.4: SUPPORTS\nC3.5: SUPPORTS\nC3.6: SUPPORTS\nC3.7: SUPPORTS\nC3.8: SUPPORTS\nC4.1: SUPPORTS\nC4.2: SUPPORTS\nC4.3: SUPPORTS\nC4.4: SUPPORTS\nC4.5: SUPPORTS\nC4.6: SUPPORTS\nC4.7: SUPPORTS\nC4.8: SUPPORTS\nC4.9: SUPPORTS\nC5.1: SUPPORTS\nC5.2: SUPPORTS\nC5.3: SUPPORTS\nC5.4: SUPPORTS\nC5.5: SUPPORTS\nC5.6: SUPPORTS\nC5.7: SUPPORTS\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "final_reason": null,
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5dab95f0ac7854bc8e0570c26a0c9050746e158e49fd50f2e611c7dff3dc01bd",
+ "run_id": "rr-hard-rec3/h-coffee-cart",
+ "waits": []
+}
