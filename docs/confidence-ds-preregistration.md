@@ -4,7 +4,9 @@
 **Binding:** every number below is fixed before any new data exists. The block in §13 pins the
 sha256 of `tests/confidence-ds/prereg.json`, the rater prompt, the baseline rows and the run
 manifest; `python3 scripts/check-confidence-prereg.py --self-test` (gate CONF-PREREG) fails on any
-drift between this document, those files and the values recomputed from them. A change is a dated
+drift between this document's binding tables, its pinned prose numbers and its locked block, those
+files and the values recomputed from them. The pinned prose numbers are every go/no-go number and
+population count written in running text; §15 says which prose numbers are not pinned. A change is a dated
 amendment in §14 that edits the §13 block in the same commit, and it never loosens a go/no-go number
 after data exists. Its form follows [the correctness-set pre-registration](correctness-set-preregistration.md).
 
@@ -29,7 +31,7 @@ of each run, and every number that decides it is fixed here, before any run exis
 ## 1. What this test cannot show
 
 - **G-97 can only stop the work.** The dry run of §11 reads three problems, 36 runs of which 10 are
-  wrong. Ten wrong answers cannot establish that the interval works; a GO there means only that the
+  wrong. So few wrong answers cannot establish that the interval works; a GO there means only that the
   idea has not yet failed, and a STOP means it has.
 - **A GO at G-99 shows ranking on this problem set.** It does not show calibration on other
   problems, other authors or other kinds of question.
@@ -37,8 +39,9 @@ of each run, and every number that decides it is fixed here, before any run exis
   understates what a continuous self-rating would score.
 - **The rater is unvalidated.** Whether Haiku's per-step verdicts are right is not measured against
   anything in this milestone; agreement with the judge is reported in phase 97 as information only.
-- **A NO-GO does not show the interval is no better.** At 80 main-block runs the paired test
-  detects, at 80% power, only an AUROC gain of about 0.16 to 0.26 (§9). A smaller real gain would
+- **A NO-GO does not show the interval is no better.** With a main block of 80 runs, or 68 after a
+  retried pilot, the paired test detects at 80% power only an AUROC gain of about 0.16 to 0.26 (§9,
+  from r = 0.5 to r = 0). A smaller real gain would
   most likely end in NO-GO, so a NO-GO shows only that this test could not show a gain, not that
   there is none.
 - **The Brier leg is a weak sanity check.** The old band maps to correct rates of 0.75 or more
@@ -435,6 +438,14 @@ NO-GO. That share is the only new go/no-go number, and it can only stop the work
 detects only large AUROC gains, so a NO-GO would read as evidence that the interval does not help.
 §1 now gives the detectable range from §9. No number was changed.
 
+**A-6 (2026-12-16, before any data): prose numbers.** The Binding paragraph said the gate fails on
+any drift between this document and the locked files, but only the binding tables were compared:
+editing a go/no-go threshold in running text left the gate green. The checker now holds a list of
+pinned phrases, each with the `prereg.json` leaf every number in it restates, and control
+`B2-prose-pins` requires each phrase to appear exactly once and each number to equal its leaf. The
+Binding paragraph and §15 now say what is pinned and what is not. In the same pass §1 stopped
+spelling a count as a word it would not pin. No number was changed.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -442,6 +453,11 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
 - `prereg.json` is the file this document locks: control `A1-prereg-json-sha`;
 - every number in a binding table equals the same leaf of `prereg.json`, and no leaf is missing from
   the tables: control `B1-tables-equal-json`;
+- every pinned prose phrase appears exactly once and each number in it equals its `prereg.json`
+  leaf: control `B2-prose-pins`. Pinned are the go/no-go numbers and population counts in running
+  text (§1, §7, §9, §11 and the amendments that restate a population count). Not pinned are the hand
+  arithmetic of the worked examples, which control `E1-worked-examples` recomputes,
+  and explanatory figures that restate no leaf;
 - the rater prompt is the one locked, byte for byte: control `C1-rater-prompt-sha`;
 - the rater input carries no band token, on a fixture and, where the local backup exists, on every
   frozen run: control `M1-rater-input-masked`;
@@ -453,7 +469,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
 - the power table recomputes from the stated formula: control `E2-power-recompute`;
 - editing any locked constant in a temporary copy turns the gate red: control
   `F1-locked-constant-mutation`;
-- the control roster is complete, so removing a control turns the gate red: control
+- every control ran, in order, against a separately written roster lock, so removing any control
+  from both the call sequence and the control list turns the gate red: control
   `R1-roster-complete`.
 
 It does not call a model, perform any live run, or verify in CI that the manifest's files exist (the

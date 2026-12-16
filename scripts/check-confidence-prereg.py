@@ -17,8 +17,10 @@ It also recomputes the two worked examples with a small Dempster-Shafer
 implementation of its own (it imports no calculator) and the power table from the
 Hanley-McNeil formula. `--self-test` is offline; it makes no model call and runs no
 live agent. Its must-fail controls edit every locked leaf, every binding-table cell,
-the rater prompt and a baseline row in temporary copies and require a failure each
-time, and a stubbed AUROC that always returns 0.5 must be caught.
+every pinned prose number, the rater prompt and baseline rows in temporary copies and
+require a failure each time, and a stubbed AUROC that always returns 0.5 must be
+caught. It also holds the reference rater-input masking rule (`rater_input`) and
+requires that no band token survives it.
 
 What it cannot see: whether the evidence interval works (only a live G-99 GO speaks
 to that); and whether the manifest's files still exist, since the run backup is local
@@ -48,6 +50,7 @@ BACKUP_RUNS = REPO_ROOT / ".claude" / "bench-backup" / "runs"
 _CONTROL_IDS = (
     "A1-prereg-json-sha",
     "B1-tables-equal-json",
+    "B2-prose-pins",
     "C1-rater-prompt-sha",
     "D1-baseline-recompute",
     "D2-manifest-integrity",
@@ -58,13 +61,14 @@ _CONTROL_IDS = (
     "M1-rater-input-masked",
     "R1-roster-complete",
 )
-# Controls whose removal must turn the self-test red even if the roster above is
-# edited to match.
-_REQUIRED_CONTROLS = (
-    "D1-baseline-recompute",
-    "F1-locked-constant-mutation",
-    "G1-auroc-stub-detected",
-)
+# Written separately from _CONTROL_IDS: R1 compares the controls that ran with this
+# lock, so removing a control from both the call sequence and _CONTROL_IDS still fails.
+_ROSTER_LOCK = (
+    "A1-prereg-json-sha", "B1-tables-equal-json", "B2-prose-pins",
+    "C1-rater-prompt-sha", "D1-baseline-recompute", "D2-manifest-integrity",
+    "E1-worked-examples", "E2-power-recompute", "F1-locked-constant-mutation",
+    "G1-auroc-stub-detected", "M1-rater-input-masked", "R1-roster-complete",
+)  # fmt: skip
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _BANDS = ("HIGH", "MEDIUM", "LOW")
@@ -285,6 +289,132 @@ def check_b1(p: Paths) -> list[str]:
                 f"COVERAGE: leaf {k} appears in {n} table cells, expected exactly 1"
             )
     return probs
+
+
+# ---------------------------------------------------------------------------
+# Prose pins: every go/no-go number and population count written in running text.
+# ---------------------------------------------------------------------------
+
+# Each entry: an exact phrase of the document (whitespace-normalised), and for each
+# number in it, the prereg.json leaf it restates, the number as written, and the
+# decimals the leaf is rounded to before comparison (None: compared as is). A list
+# leaf compares by its length.
+_PROSE_PINS = (
+    ("reads three problems, 36 runs of which 10 are wrong", (
+        ("baseline.g97.problems", "three", None),
+        ("baseline.g97.n_runs", "36", None),
+        ("baseline.g97.n_wrong", "10", None))),
+    ("With a main block of 80 runs, or 68 after a retried pilot, the paired test detects at 80% power only an AUROC gain of about 0.16 to 0.26", (
+        ("budget.main_max", "80", None),
+        ("budget.main_max_if_pilot_retried", "68", None),
+        ("power.power", "80%", None),
+        ("power.scenarios.1.mdd_r05", "0.16", 2),
+        ("power.scenarios.2.mdd_r0", "0.26", 2))),
+    ("maps to correct rates of 0.75 or more", (
+        ("baseline.band_correct_rate_low", "0.75", None),)),
+    ("one call per run, one at a time, after generation", (
+        ("rater.calls_per_run", "one", None),
+        ("rater.concurrency", "one", None))),
+    ("the main block (80) and the main block after a retried pilot (68), each at 33% wrong (the pilot threshold) and at 50% wrong", (
+        ("budget.main_max", "80", None),
+        ("budget.main_max_if_pilot_retried", "68", None),
+        ("power.scenarios.0.wrong_fraction", "33%", None),
+        ("power.scenarios.1.wrong_fraction", "50%", None))),
+    ("Computed on the runs of the three problems above", (
+        ("baseline.g97.problems", "three", None),)),
+    ("All three smoke runs emit a ledger that passes the phase-98 checks, after at most one fix round", (
+        ("gates.g98.smoke_runs", "three", None),
+        ("gates.g98.required_pass", "three", None),
+        ("gates.g98.max_fix_rounds", "one", None))),
+    ("At least 4 of the 12 pilot runs must be wrong", (
+        ("gates.g99_pilot.min_wrong", "4", None),
+        ("gates.g99_pilot.runs", "12", None))),
+    ("re-piloted once; a second failure is STOP", (
+        ("gates.g99_pilot.max_retries", "once", None),)),
+    ("After 40 main-block runs: STOP if AUROC_new is less than or equal to AUROC_old", (
+        ("gates.g99_interim.after_runs", "40", None),)),
+    ("STOP if fewer than 8 of the 40 are wrong", (
+        ("gates.g99_interim.min_wrong", "8", None),
+        ("gates.g99_interim.after_runs", "40", None))),
+    ("the lower bound of the DeLong two-sided 95% interval of (AUROC_new − AUROC_old) above 0; AUROC_new at least 0.70", (
+        ("gates.g99_final.ci_sides", "two", None),
+        ("gates.g99_final.ci_level", "95%", None),
+        ("gates.g99_final.lower_bound_above", "0", None),
+        ("gates.g99_final.min_auroc_new", "0.70", None))),
+    ("If more than 10% of a block's runs are dropped", (
+        ("gates.max_dropped_fraction", "10%", None),)),
+    ("The main block is at most 80 runs, or 68 if the pilot was retried", (
+        ("budget.main_max", "80", None),
+        ("budget.main_max_if_pilot_retried", "68", None))),
+    ("is 95 agent runs (3 smoke, the pilot, the main block) and 171 Haiku calls", (
+        ("budget.agent_run_ceiling", "95", None),
+        ("gates.g98.smoke_runs", "3", None),
+        ("budget.haiku_call_ceiling", "171", None))),
+    ("Agent runs use the existing runner, one at a time", (
+        ("budget.concurrency", "one", None),)),
+    ("token in 56 of the 262 runs' rater", (
+        ("population.n_runs", "262", None),)),
+    ("Four of the 262 baseline runs", (
+        ("population.n_runs", "262", None),)),
+)  # fmt: skip
+_WORD_NUMBERS = {"one": 1, "once": 1, "two": 2, "three": 3}
+
+
+def _normalise(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _get_path(obj, path: str):
+    for part in path.split("."):
+        obj = obj[int(part)] if isinstance(obj, list) else obj[part]
+    return obj
+
+
+def _written_value(written: str) -> float:
+    if written in _WORD_NUMBERS:
+        return float(_WORD_NUMBERS[written])
+    if written.endswith("%"):
+        return float(written[:-1]) / 100
+    return float(written)
+
+
+def _token_re(written: str):
+    return re.compile(rf"(?<![\w.]){re.escape(written)}(?![\w]|\.\d)")
+
+
+def check_b2(p: Paths) -> list[str]:
+    probs = []
+    doc = _normalise(Path(p.doc).read_text())
+    pre = json.loads(Path(p.prereg).read_text())
+    for phrase, numbers in _PROSE_PINS:
+        n = len(_token_re(phrase).findall(doc))
+        if n != 1:
+            probs.append(f"PROSE-PHRASE: {phrase!r} appears {n} times, expected 1")
+        for path, written, decimals in numbers:
+            if not _token_re(written).search(phrase):
+                probs.append(f"PROSE-PIN: {written!r} is not a number in {phrase!r}")
+                continue
+            try:
+                leaf = _get_path(pre, path)
+            except (KeyError, IndexError, ValueError):
+                probs.append(f"PROSE-PATH: {path} is not in prereg.json")
+                continue
+            got = float(len(leaf) if isinstance(leaf, list) else leaf)
+            if decimals is not None:
+                got = round(got, decimals)
+            if abs(got - _written_value(written)) > 1e-9:
+                probs.append(
+                    f"PROSE-VALUE: {phrase!r} writes {written}, {path} is {leaf!r}"
+                )
+    return probs
+
+
+def _mutate_written(written: str) -> str:
+    if written in _WORD_NUMBERS:
+        return "seven"
+    if written.endswith("%"):
+        return f"{int(written[:-1]) + 1}%"
+    return written + "1"
 
 
 def check_c1(p: Paths) -> list[str]:
@@ -797,6 +927,21 @@ def check_f1() -> list[str]:
             p.doc.write_text("\n".join(lines) + "\n")
             if not check_b1(p):
                 survived.append(f"table cell {c['path']} ({c['kind']})")
+        # 2b. every number of every pinned prose phrase, in the raw document text.
+        for phrase, numbers in _PROSE_PINS:
+            loose = r"\s+".join(re.escape(w) for w in phrase.split())
+            m = re.search(loose, base_text)
+            if not m:
+                survived.append(f"prose pin not found {phrase!r}")
+                continue
+            for _path, written, _dp in numbers:
+                seg = _token_re(written).sub(
+                    _mutate_written(written), m.group(0), count=1
+                )
+                p.doc.write_text(base_text[: m.start()] + seg + base_text[m.end() :])
+                if not check_b2(p):
+                    survived.append(f"prose number {written!r} in {phrase!r}")
+        p.doc.write_text(base_text)
         # 3. each locked sha line.
         for key, fn in (
             ("PREREG_JSON_SHA256", check_a1),
@@ -842,6 +987,7 @@ def self_test() -> int:
     real = Paths()
     control("A1-prereg-json-sha", check_a1(real))
     control("B1-tables-equal-json", check_b1(real))
+    control("B2-prose-pins", check_b2(real))
     control("C1-rater-prompt-sha", check_c1(real))
     control("D1-baseline-recompute", check_d1(real))
     control("D2-manifest-integrity", check_d2(real))
@@ -865,11 +1011,12 @@ def self_test() -> int:
     )
 
     r1 = []
-    if executed != [c for c in _CONTROL_IDS if c != "R1-roster-complete"]:
-        r1.append(f"ROSTER: executed {executed}")
-    for cid in _REQUIRED_CONTROLS:
-        if cid not in executed or cid not in _CONTROL_IDS:
-            r1.append(f"ROSTER-REQUIRED: {cid} did not run")
+    if executed != [c for c in _ROSTER_LOCK if c != "R1-roster-complete"]:
+        r1.append(
+            f"ROSTER: executed {executed}, the roster lock is {list(_ROSTER_LOCK)}"
+        )
+    if tuple(_CONTROL_IDS) != _ROSTER_LOCK:
+        r1.append("ROSTER-IDS: _CONTROL_IDS differs from the roster lock")
     control("R1-roster-complete", r1)
 
     if failures:
