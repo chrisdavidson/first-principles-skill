@@ -29,7 +29,7 @@ They are published because they came out badly.
 
 *Sample: 6 documents · Measured: 2026-07-22 · Source: [`docs/v8.7-correctness-spot-check.md`](v8.7-correctness-spot-check.md)*
 
-What this does not say: One six-document sample. It is why this page publishes no composite quality score — but it does not prove the rubric is worthless, only that it is a formatting instrument being asked a question it cannot answer.
+What this does not say: One six-document sample. It is why this page publishes no composite quality score — but it does not prove the rubric is worthless, only that it is a formatting instrument being asked a question it cannot answer. Of the two divergent cases, the first (the most accurate document, condA-P2, failing) rests on a verdict that flipped from FAIL to PASS when its identical, unchanged text was re-judged on another day, so it may not be a stable divergence at all. The second (the least accurate document, condA-P3, passing) held on the same re-judge (PASS to PASS, all six bands reproduced exactly) and carries the finding on its own.
 
 ### The same pattern appeared again on real work, independently
 
@@ -79,9 +79,9 @@ What this does not say: Six documents is a directional finding, not a statistica
 
 **Zero material errors in 65 examined load-bearing claims**
 
-*Sample: 65 claims across 6 analyses · Measured: 2026-07-22 · Source: [`docs/v8.7-correctness-spot-check.md`](v8.7-correctness-spot-check.md)*
+*Sample: 65 claims, effectively 6 documents (3 problems x 2 arms) · Measured: 2026-07-22 · Source: [`docs/v8.7-correctness-spot-check.md`](v8.7-correctness-spot-check.md)*
 
-What this does not say: 'Material' was defined before the results were known: an error whose correction would change the recommendation or its direction. Six of the 65 claims were still simply wrong.
+What this does not say: 'Material' was defined before the results were known: an error whose correction would change the recommendation or its direction. Six of the 65 claims were still simply wrong. The 65 claims are not 65 independent observations: they are clustered inside six documents (three problems, each answered twice), so the effective sample is six, arguably three. Zero material errors in six documents still allows, at 95% confidence (exact binomial, 1 - 0.05^(1/6)), up to about 39% of documents carrying one; treating the three problems as the independent units, about 63%. It is a floor on how bad things were, not a rate.
 
 ### On live runs, most output is structurally clean — but not all
 
@@ -109,6 +109,8 @@ better than the same model answering the same problem without this plugin?
 **Length:** the agent's documents averaged 8,786 words against 656 for the unaided answers (about 13×). Length is a registered covariate, not controlled for, so credit for thoroughness cannot be separated from credit for substance.
 
 *Partial context, not part of the threshold: scored on the short message the main session hands back instead of the delivered file, the agent arm averaged 14.10 / 15 — 0.60 below the delivered file and +2.80 against the unaided answer.*
+
+**An earlier run of this comparison, v9.13 (`trackb-run-v9.13`), came out `null`:** agent arm scored +0.35 points higher on a 15-point rubric across 10 paired problems (p=0.5645 not < 0.05; effect 0.350 does not exceed 2.0x in-run drift (1.800); only 2 of 4 domains in direction (need 3)). It has been superseded, not deleted: an erratum found that its agent-arm captures were the main session's summary of the agent's analysis rather than the analysis itself, so it answered a narrower question than the one pre-registered. The result above is the re-registered run, scored on the agent's own delivered document. Two runs were made and the first was null; read the cleared one with that in mind. See [the erratum](trackb-transport-erratum.md).
 
 The effect threshold and the full analysis plan were fixed in writing
 before any run took place — see [the pre-registration](trackb-2-preregistration.md).

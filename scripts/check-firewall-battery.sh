@@ -802,6 +802,15 @@ gate "DELIVERY-GUARD" \
     "check-delivery-guard.py --self-test" \
     "python3 scripts/check-delivery-guard.py --self-test"
 
+# CORRECT-01 — the release correctness set's offline controls: answer keys
+#              re-derived, scorer constants equal to
+#              docs/correctness-set-preregistration.md, and the seeded-wrong
+#              control scoring below the pre-registered threshold. The live
+#              run is manual. Stdlib Python only — a plain gate.
+gate "CORRECT-01" \
+    "check-correctness-set.py --self-test" \
+    "python3 scripts/check-correctness-set.py --self-test"
+
 # ---------------------------------------------------------------------------
 # Invariant re-confirm (D-07) — byte-frozen constants in _battery_core.py.
 #

@@ -973,8 +973,16 @@ ENTRIES: tuple[GateEntry, ...] = (
             "that drift. C08/C09/C10 are the threshold's own falsifiability set: a "
             "noise-sized effect must NOT clear, a run with no drift-control arm must "
             "NOT clear, and a real effect MUST clear, so the bar is reachable in "
-            "both directions. Offline and deterministic; it never invokes `claude` "
-            "and the live run is manual and separate."
+            "both directions. The trackb-3 controls (C28-C37) hold the "
+            "halo-controlled redesign in `docs/trackb-3-preregistration.md` to its "
+            "text: a judge argv naming the generator's own model is refused, an "
+            "un-neutralised pair with the agent's format tells fails the blinding "
+            "check, a neutral rewrite over the word cap fails, judges guessing the "
+            "arm above the pre-registered blinding cap void the run, and a noise-sized "
+            "effect does not clear twice the floored cross-day drift while a real "
+            "one does. C35 applies the blinding check to the frozen trackb-2 pairs "
+            "and requires it to refuse them. Offline and deterministic; it never "
+            "invokes `claude` and the live run is manual and separate."
         ),
         consumes=(
             "registered_surfaces",
@@ -1152,13 +1160,65 @@ ENTRIES: tuple[GateEntry, ...] = (
             "recorded skip blocked, every delivered run passed — above a "
             "capture floor. Must-fail controls rename the matcher, drop the "
             "guard file, duplicate the entry, and stub the guard to always "
-            "allow and to always block; each turns the gate red. Whether a "
-            "blocked agent then delivers is a live reading, never gated here."
+            "allow and to always block; each turns the gate red. When the "
+            "user opts in with FP_REVIEW=on (off by default since v9.22; run "
+            "with it unset, the hook never calls a reviewer), once a run "
+            "has delivered, the same guard has the analysis's sections 1, 3, "
+            "4, 5 and 6 reviewed by three fresh `claude -p` processes on a "
+            "pinned model other than the author's, blocks the stop once on a "
+            "majority objection and then caps the delivered confidence band at "
+            "the reviewers' majority band, and lets the stop through with a "
+            "disclosure when the reviewers fail. Offline, with a stub reviewer, "
+            "the gate requires every reviewer argv to carry the pinned "
+            "`--model`, k of at least three calls with one dissenter never "
+            "blocking, a planted unsupported claim to block, and a reviewer "
+            "failure to allow; must-fail controls drop `--model`, replace the "
+            "vote with a single call, turn a failure into a block and make the "
+            "stub approve everything. Whether a blocked agent then delivers, "
+            "and whether the live reviewers agree or are right, are live "
+            "readings, never gated here."
         ),
         consumes=(
             "control_ids",
             "control_count",
             "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
+    GateEntry(
+        key="CORRECT-01",
+        gate_id="CORRECT-01",
+        extra_ids=(),
+        mechanism=_ci("check-correctness-set"),
+        ci_job="check-correctness-set",
+        script="scripts/check-correctness-set.py",
+        run_command="python3 scripts/check-correctness-set.py --self-test",
+        summary=(
+            "The offline controls of the release correctness set: sixteen "
+            "problems with externally known answers, half of them planted-fault "
+            "prompts whose stated premise is false, answer keys in "
+            "`tests/correctness-set/keys.json`, scored by code against "
+            "tolerances and a pass threshold fixed in "
+            "`docs/correctness-set-preregistration.md`. Every key is re-derived "
+            "from its recorded inputs, and the scorer's constants and both set "
+            "files' sha256 must equal the pre-registration's locked block. The "
+            "central must-fail control plants each key's known-wrong answer and "
+            "requires the set to score below the threshold; a roster control "
+            "turns the self-test red if that control is removed, and stubbing "
+            "the threshold check turns it red too. Other controls cover "
+            "tolerance edges, the 12-of-16 / 13-of-16 boundary, conflicting "
+            "markers, markers outside the read regions, the named-rater "
+            "adjudication rules, real earlier analyses credited with nothing, "
+            "and the live driver end to end against a stub `claude`. The live "
+            "run itself is manual and never gated: whether a release clears "
+            "the threshold is a recorded reading, and a right number reached "
+            "by unsound reasoning still scores correct."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "population_floors",
             "disclosed_bounds_anchors",
         ),
     ),

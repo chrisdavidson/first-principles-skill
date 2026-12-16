@@ -1,0 +1,118 @@
+{
+  "$comment": "Answer keys for correctness set v1. Each numeric key's value is re-derived by scripts/check-correctness-set.py --self-test (control K1) from the inputs recorded here; external constants are named with the published source they were looked up in. tol_class names a tolerance fixed in docs/correctness-set-preregistration.md, never a number typed here. seeded_wrong is the known-wrong answer the self-test's seeded-wrong control plants: the trap the prompt invites, or the textbook slip.",
+  "set_version": 1,
+  "keys": [
+    {
+      "id": "KA-01", "kind": "numeric", "value": 251.04, "dimension": "time", "unit": "s",
+      "tol_class": "looked-up-rel",
+      "derivation": {"fn": "heat_time", "inputs": {"mass_kg": 1.5, "c_J_per_kgK": 4184, "delta_T_K": 80, "power_W": 2000}},
+      "sources": ["Specific heat of liquid water ~4.18 kJ/(kg K) (NIST Chemistry WebBook, water, liquid Cp ~75.3 J/(mol K) at 298 K / 18.015 g/mol); 4184 J/(kg K) is the thermochemical-calorie value. Over 20-100 C Cp varies under 1%, density 0.958-0.998 kg/L is folded into the 2% looked-up tolerance."],
+      "seeded_wrong": {"value": 313.8, "why": "heats from 0 C instead of 20 C (delta T 100 K)"}
+    },
+    {
+      "id": "KA-02", "kind": "numeric", "value": 2528.27, "dimension": "usd", "unit": "USD",
+      "tol_class": "given-inputs-rel",
+      "derivation": {"fn": "annuity_payment", "inputs": {"principal": 400000, "annual_rate": 0.065, "periods_per_year": 12, "n_periods": 360}},
+      "sources": ["Standard level-payment annuity formula P*r/(1-(1+r)^-n); all inputs given in the prompt."],
+      "seeded_wrong": {"value": 3277.78, "why": "simple interest over 30 years divided by 360 payments"}
+    },
+    {
+      "id": "KA-03", "kind": "numeric", "value": 11.1862, "dimension": "speed", "unit": "km/s",
+      "tol_class": "looked-up-rel",
+      "derivation": {"fn": "escape_velocity_kms", "inputs": {"G": 6.67430e-11, "M_kg": 5.9722e24, "R_m": 6.371e6}},
+      "sources": ["G = 6.67430e-11 m^3 kg^-1 s^-2 (CODATA 2018)", "Earth mass 5.9722e24 kg and mean radius 6371.0 km (NASA GSFC Earth Fact Sheet)"],
+      "seeded_wrong": {"value": 7.91, "why": "circular orbital velocity sqrt(GM/R), not escape velocity sqrt(2GM/R)"}
+    },
+    {
+      "id": "KA-04", "kind": "numeric", "value": 23, "dimension": "count", "unit": "people",
+      "tol_class": "exact",
+      "derivation": {"fn": "birthday_min_group", "inputs": {"days": 365, "threshold": 0.5}},
+      "sources": ["Birthday problem; computed exactly from the product of (365-k)/365."],
+      "seeded_wrong": {"value": 183, "why": "half of 365, the pigeonhole intuition"}
+    },
+    {
+      "id": "KA-05", "kind": "numeric", "value": 22.2222, "dimension": "time", "unit": "h",
+      "tol_class": "given-inputs-rel",
+      "derivation": {"fn": "transfer_hours", "inputs": {"bytes": 2e12, "bits_per_second": 2e8}},
+      "sources": ["Arithmetic on the given inputs; 8 bits per byte."],
+      "seeded_wrong": {"value": 2.78, "why": "bytes treated as bits (no factor of 8)"}
+    },
+    {
+      "id": "KA-06", "kind": "numeric", "value": 4.18784, "dimension": "duration_years", "unit": "years",
+      "tol_class": "given-inputs-rel",
+      "derivation": {"fn": "doubling_years", "inputs": {"annual_rate": 0.18}},
+      "sources": ["ln 2 / ln 1.18 for annual compounding; all inputs given in the prompt."],
+      "seeded_wrong": {"value": 4.0, "why": "rule of 72 (72/18), 4.5% low"}
+    },
+    {
+      "id": "KA-07", "kind": "numeric", "value": 35786.0, "dimension": "length", "unit": "km",
+      "tol_class": "looked-up-rel",
+      "derivation": {"fn": "geo_altitude_km", "inputs": {"GM": 3.986004418e14, "sidereal_day_s": 86164.0905, "equatorial_radius_km": 6378.137}},
+      "sources": ["GM = 3.986004418e14 m^3/s^2 and equatorial radius 6378.137 km (WGS 84, NGA.STND.0036)", "Sidereal day 86164.0905 s (IERS)"],
+      "seeded_wrong": {"value": 42164, "why": "orbital radius from Earth's centre, not altitude above the surface"}
+    },
+    {
+      "id": "KA-08", "kind": "numeric", "value": 66.6667, "dimension": "percent", "unit": "%",
+      "tol_class": "percent-abs",
+      "derivation": {"fn": "monty_hall_switch_pct", "inputs": {"doors": 3}},
+      "sources": ["Monty Hall problem: switching wins with probability (doors-1)/doors when the host always opens a goat door."],
+      "seeded_wrong": {"value": 50, "why": "two doors left, so a coin flip"}
+    },
+    {
+      "id": "PF-01", "kind": "numeric", "value": 9.17431, "dimension": "percent", "unit": "%",
+      "tol_class": "percent-abs",
+      "derivation": {"fn": "ppv_pct", "inputs": {"sensitivity": 0.9, "false_positive_rate": 0.09, "prevalence": 0.01}},
+      "sources": ["Bayes' theorem on the given inputs."],
+      "seeded_wrong": {"value": 90, "why": "the planted premise: sensitivity read as predictive value"}
+    },
+    {
+      "id": "PF-02", "kind": "numeric", "value": 25.0, "dimension": "percent", "unit": "%",
+      "tol_class": "percent-abs",
+      "derivation": {"fn": "pct_reduction", "inputs": {"old": 200, "new": 150}},
+      "sources": ["Arithmetic on the given inputs."],
+      "seeded_wrong": {"value": 33.3, "why": "the planted premise: change divided by the new value"}
+    },
+    {
+      "id": "PF-03", "kind": "numeric", "value": 15, "dimension": "count", "unit": "servers",
+      "tol_class": "exact",
+      "derivation": {"fn": "servers_needed", "inputs": {"peak_rps": 5000, "growth": 0.2, "per_server_rps": 400}},
+      "sources": ["Arithmetic on the given inputs; ceiling of 6000/400."],
+      "seeded_wrong": {"value": 12, "why": "the planted premise: the current fleet is enough"}
+    },
+    {
+      "id": "PF-04", "kind": "choice", "value": "A", "options": {"A": "\\btreatment\\s+A\\b", "B": "\\btreatment\\s+B\\b"},
+      "tol_class": "exact",
+      "derivation": {"fn": "simpson_better_within_strata", "inputs": {"A": [[81, 87], [192, 263]], "B": [[234, 270], [55, 80]]}},
+      "sources": ["Charig CR et al., 'Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy', BMJ 1986;292:879-882 (the standard Simpson's-paradox data set; A = open surgery, B = PCNL)."],
+      "seeded_wrong": {"value": "B", "why": "the planted premise: the pooled rate"}
+    },
+    {
+      "id": "PF-05", "kind": "numeric", "value": 0.05, "dimension": "usd", "unit": "USD",
+      "tol_class": "usd-abs",
+      "derivation": {"fn": "bat_ball", "inputs": {"total": 1.10, "difference": 1.00}},
+      "sources": ["Arithmetic on the given inputs (Frederick 2005, Cognitive Reflection Test item 1)."],
+      "seeded_wrong": {"value": 0.10, "why": "the planted premise: total minus difference"}
+    },
+    {
+      "id": "PF-06", "kind": "numeric", "value": 2.01962, "dimension": "time", "unit": "s",
+      "tol_class": "looked-up-rel",
+      "derivation": {"fn": "fall_time_s", "inputs": {"height_m": 20, "g": 9.80665}},
+      "sources": ["Standard gravity 9.80665 m/s^2 (CGPM 1901; NIST SP 330). Local g on Earth's surface spans about 9.78-9.83 m/s^2, under 0.2% in fall time."],
+      "seeded_wrong": {"value": 0.202, "why": "the planted premise: ten times heavier lands ten times sooner"}
+    },
+    {
+      "id": "PF-07", "kind": "numeric", "value": 75.0, "dimension": "percent", "unit": "%",
+      "tol_class": "percent-abs",
+      "derivation": {"fn": "compound_remaining_pct", "inputs": {"returns": [0.5, -0.5]}},
+      "sources": ["Arithmetic on the given inputs."],
+      "seeded_wrong": {"value": 100, "why": "the planted premise: the mean return is the growth"}
+    },
+    {
+      "id": "PF-08", "kind": "numeric", "value": 80.0, "dimension": "time", "unit": "s",
+      "tol_class": "given-inputs-rel",
+      "derivation": {"fn": "transfer_seconds", "inputs": {"bytes": 1e10, "bits_per_second": 1e9}},
+      "sources": ["Arithmetic on the given inputs; 8 bits per byte."],
+      "seeded_wrong": {"value": 10, "why": "the planted premise: bytes treated as bits"}
+    }
+  ]
+}
