@@ -1052,6 +1052,19 @@ REGISTRY: tuple[RetractedClaim, ...] = (
             "Falsifier: python3 scripts/check-registration.py --self-test."
         ),
     ),
+    # Phase 95 (INDEP-03): the reviewer ran on a fixed Opus pin, so under an Opus
+    # session it was the author's own model. Zero occurrences when added.
+    RetractedClaim(
+        literal="pinned model other than the author's",
+        retracted_by="Phase 95 (INDEP-01..03)",
+        corrected=(
+            "The reviewer's model is chosen against the author's model, read from "
+            "the run's transcript: Opus by default, Sonnet when the author ran on "
+            "Opus, and Opus with a disclosure that independence is unconfirmed when "
+            "the author's model cannot be read. Falsifier: python3 "
+            "scripts/check-delivery-guard.py --self-test (control P7)."
+        ),
+    ),
 )
 
 
