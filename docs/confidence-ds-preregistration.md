@@ -57,7 +57,8 @@ The baseline population is the set of stored runs under `.claude/bench-backup/ru
 reading rule of `.claude/bench-backup/calib.py`, as reproduced by `scripts/build-confidence-baseline.py`.
 A run is excluded when it has no judge verdict, was cut off (a `"status":"killed"` or "Background
 tasks still running" ending), hit a network error, or has no band. A run whose author model differs
-from the author below is excluded and counted. Only `analysis.md`, `score.json` and `stream.jsonl` per run
+from the author below is excluded and counted; a run whose author model cannot be read is included
+and listed under `author_model_unread` in the rows file. Only `analysis.md`, `score.json` and `stream.jsonl` per run
 directory count. The cut-off originals are excluded and the `rr-*` re-runs are included. The measured
 population:
 
@@ -80,8 +81,9 @@ otherwise, so a half-credit answer counts as wrong.
 |---|---|---|
 | `label.correct_when_answer_correct_equals` | judge score that counts as correct | 1.0 |
 
-Three models do three jobs. A run whose author or judge model differs from these is excluded from the
-tests and counted. The judge model is a runner constant, not read per run.
+Three models do three jobs. The author model is read from each run, as above. The judge model is
+not read per run: the runner sets it as a constant for every stored run, so no run is excluded or
+counted for it.
 
 | Key | Role | Value |
 |---|---|---|
@@ -316,7 +318,9 @@ and 0 for a wrong one.
 Informational: nothing here changes a go/no-go number. Hanley and McNeil (1982), Radiology
 143:29-36. With A the AUROC, Q1 = A / (2 − A), Q2 = 2A² / (1 + A), and nA correct and nN wrong runs,
 SE = sqrt((A(1 − A) + (nA − 1)(Q1 − A²) + (nN − 1)(Q2 − A²)) / (nA × nN)). The smallest difference
-detectable at the stated alpha and power is (z_alpha + z_beta) × sqrt(2 × SE² × (1 − r)), with both
+detectable at the stated alpha and power is (z_alpha + z_beta) × sqrt(2 × SE² × (1 − r)), where
+z_alpha is the standard normal quantile at 1 − alpha / 2 and z_beta the quantile at the power, both
+computed from the two leaves below by the inverse normal, with both
 curves at the same SE and r the correlation between the two AUROC estimates, taken at 0 and at 0.5.
 The number of wrong runs is the stated rounding of N times the wrong fraction. The two block sizes
 are the main block (80) and the main block after a retried pilot (68), each at 33% wrong (the pilot
@@ -327,8 +331,6 @@ threshold) and at 50% wrong.
 | `power.auroc` | assumed AUROC | 0.7 |
 | `power.alpha` | two-sided alpha | 0.05 |
 | `power.power` | power | 0.8 |
-| `power.z_alpha` | z for alpha | 1.959964 |
-| `power.z_beta` | z for power | 0.841621 |
 | `power.wrong_rounding` | rule for the wrong-run count | `round(N*f)` |
 
 | Key | Scenario | n | wrong_fraction | n_wrong | n_correct | se_hm | mdd_r0 | mdd_r05 |
@@ -455,7 +457,7 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = c450565a963c41a624f8ff4c6085f5d2afb998430d3fb2b9de5f3a7d911a1827
+PREREG_JSON_SHA256 = 47b61c680376aceb64b04636d4ca24f6e95ea4b43377e634b541bdc6c5a6a511
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
@@ -533,6 +535,13 @@ phase 99 would move it undetected. §8 now locks a twelve-run reference vector, 
 by hand, the checker implements DeLong's paired variance and must reproduce the vector, and phase 99
 must reproduce it too. No go/no-go number was changed.
 
+**A-9 (2026-12-16, before any data): small corrections.** §2 promised a count of runs excluded for
+a judge-model mismatch, but the judge model is never read per run; it now says the runner fixes it.
+It also now says where a run with an unreadable author model goes. The power table carried z_alpha
+and z_beta as their own leaves, so an amendment could change alpha or the power and leave the z
+values behind; they are now computed from `power.alpha` and `power.power`, and the two leaves are
+removed. No number was changed.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -551,8 +560,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
   frozen run: control `M1-rater-input-masked`;
 - the baseline values recompute from the committed rows, and a stubbed AUROC that always returns 0.5
   fails that recomputation: controls `D1-baseline-recompute` and `G1-auroc-stub-detected`;
-- the run manifest is intact against its locked hash and against the rows: control
-  `D2-manifest-integrity`;
+- the run manifest is intact against its locked hash and against the rows, and every file path in
+  it names its own run: control `D2-manifest-integrity`;
 - the worked examples recompute with an independent implementation: control `E1-worked-examples`;
 - the power table recomputes from the stated formula: control `E2-power-recompute`;
 - the checker's DeLong implementation reproduces the locked reference vector, and dropping the

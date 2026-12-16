@@ -260,9 +260,7 @@
     "wrong_fraction": 0.5
    }
   ],
-  "wrong_rounding": "round(N*f)",
-  "z_alpha": 1.959964,
-  "z_beta": 0.841621
+  "wrong_rounding": "round(N*f)"
  },
  "rater": {
   "calls_per_run": 1,

@@ -566,6 +566,10 @@ def check_d2(p: Paths, check_disk: bool = True) -> list[str]:
         for name, f in files.items():
             if not _HEX64.match(f.get("sha256", "")):
                 probs.append(f"MANIFEST-SHA-FORM: {e['run_id']}/{name}")
+            if f.get("path") != f"{e['run_id']}/{name}":
+                probs.append(
+                    f"MANIFEST-PATH: {e['run_id']}/{name} points at {f.get('path')!r}"
+                )
     if check_disk and not probs:
         if BACKUP_RUNS.is_dir():
             bad = 0
@@ -969,7 +973,7 @@ def hanley_mcneil(pre, n, frac):
         (a * (1 - a) + (n_correct - 1) * (q1 - a * a) + (n_wrong - 1) * (q2 - a * a))
         / (n_correct * n_wrong)
     )
-    z = pw["z_alpha"] + pw["z_beta"]
+    z = inv_norm(1 - pw["alpha"] / 2) + inv_norm(pw["power"])
     return (
         n_wrong,
         n_correct,
@@ -1116,13 +1120,36 @@ def check_f1() -> list[str]:
         if not check_c1(p):
             survived.append("rater prompt byte")
         p.prompt.write_bytes(PROMPT_PATH.read_bytes())
-        # 5. one row's label flipped, sha rewritten so only the recomputation can object.
+        # 5. one row's label flipped, sha rewritten so the lock cannot object; the
+        # label-consistency check (ROW-LABEL) catches it before any recomputation.
         data = json.loads(ROWS_PATH.read_text())
         data["rows"][0]["correct"] = 1 - data["rows"][0]["correct"]
         p.rows.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
         _rewrite_lock(p.doc, "BASELINE_ROWS_SHA256", sha256_file(p.rows))
         if not check_d1(p):
             survived.append("baseline row label")
+        # 5b. one row's band changed, consistent with its label and the sha rewritten,
+        # so only the recomputed baseline values can object.
+        data = json.loads(ROWS_PATH.read_text())
+        row = data["rows"][0]
+        row["band"] = next(b for b in _BANDS if b != row["band"])
+        p.rows.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        p.doc.write_text(base_text)
+        _rewrite_lock(p.doc, "BASELINE_ROWS_SHA256", sha256_file(p.rows))
+        if not any(q.startswith("BASELINE:") for q in check_d1(p)):
+            survived.append("baseline row band (no BASELINE finding)")
+        p.rows.write_bytes(ROWS_PATH.read_bytes())
+        p.doc.write_text(base_text)
+        # 6. one manifest path pointed at another run's file, sha rewritten.
+        data = json.loads(MANIFEST_PATH.read_text())
+        other = data["runs"][1]["files"]["analysis.md"]["path"]
+        data["runs"][0]["files"]["analysis.md"]["path"] = other
+        p.manifest.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        _rewrite_lock(p.doc, "RUN_MANIFEST_SHA256", sha256_file(p.manifest))
+        if not any(
+            q.startswith("MANIFEST-PATH:") for q in check_d2(p, check_disk=False)
+        ):
+            survived.append("manifest path of another run")
     return [f"MUTATION-SURVIVED: {s}" for s in survived]
 
 

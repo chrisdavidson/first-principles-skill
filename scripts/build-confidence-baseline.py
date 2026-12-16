@@ -274,7 +274,35 @@ def build_outputs(runs_root: str = RUNS_ROOT):
     return rows_doc, manifest, rows, excluded, unread
 
 
+def drift(pairs):
+    """The paths, of (path, object) pairs, whose file is absent or differs from dumps(object)."""
+    return [path for path, obj in pairs if not os.path.exists(path) or read_text(path) != dumps(obj)]
+
+
 # --- self-test ---
+
+
+def _synthetic_runs(root: str) -> None:
+    """A runs tree with one run for each exclusion reason, a kept run, a kept run whose
+    author model is unreadable, and a kept rr-* re-run."""
+    good = json.dumps({"model": AUTHOR_MODEL}) + "\n"
+    runs = {
+        "arm/no-verdict": ({"answer_correct": None}, good, "**Band (from §6):** HIGH\n"),
+        "arm/killed": ({"answer_correct": 1.0}, '{"status":"killed"}\n', "**Band (from §6):** HIGH\n"),
+        "arm/bg": ({"answer_correct": 1.0}, "Background tasks still running\n", "**Band (from §6):** HIGH\n"),
+        "arm/net": ({"answer_correct": 1.0}, "ENOTFOUND\n", "**Band (from §6):** HIGH\n"),
+        "arm/no-band": ({"answer_correct": 1.0}, good, "no band here\n"),
+        "arm/other-model": ({"answer_correct": 1.0}, '{"model": "other"}\n', "**Band (from §6):** LOW\n"),
+        "arm/kept": ({"answer_correct": 0.5}, good, "## 6. Conclusion\n**Confidence:** MEDIUM\n"),
+        "arm/unread": ({"answer_correct": 1.0}, "not json\n", "**Band (from §6):** HIGH\n"),
+        "rr-arm/kept": ({"answer_correct": 1.0}, good, "**Band (from §6):** LOW\n"),
+    }
+    for run_id, (score, stream, analysis) in runs.items():
+        d = os.path.join(root, run_id)
+        os.makedirs(d)
+        for name, text in (("score.json", json.dumps(score)), ("stream.jsonl", stream), ("analysis.md", analysis)):
+            with open(os.path.join(d, name), "w") as fh:
+                fh.write(text)
 
 
 def _row(problem, band_, correct):
@@ -314,15 +342,36 @@ def self_test() -> int:
     v = values(flipped, {r: [] for r in REASONS})
     expect("values-counts", v["n_runs"] == 4 and v["n_wrong"] == 1 and v["flip_problems"] == 1)
 
-    # --check: byte comparison logic on a temp pair
     import tempfile
 
+    # collect(): every exclusion reason, the unread-model bucket and an rr-* re-run.
     with tempfile.TemporaryDirectory() as td:
-        a = os.path.join(td, "a.json")
-        with open(a, "w") as fh:
-            fh.write(dumps({"k": 1}))
-        expect("check-equal", read_text(a) == dumps({"k": 1}))
-        expect("check-differs", read_text(a) != dumps({"k": 2}))
+        _synthetic_runs(td)
+        rows, excluded, unread = collect(td)
+        expect("collect-kept", [r["run_id"] for r in rows] == ["arm/kept", "arm/unread", "rr-arm/kept"])
+        expect("collect-no-verdict", excluded[R_NO_VERDICT] == ["arm/no-verdict"])
+        expect("collect-cut-off", excluded[R_CUT_OFF] == ["arm/bg", "arm/killed"])
+        expect("collect-network", excluded[R_NETWORK] == ["arm/net"])
+        expect("collect-no-band", excluded[R_NO_BAND] == ["arm/no-band"])
+        expect("collect-model", excluded[R_MODEL] == ["arm/other-model"])
+        expect("collect-unread", unread == ["arm/unread"])
+        expect("collect-half-wrong", rows[0]["correct"] == 0 and rows[0]["band"] == "MEDIUM")
+
+    # --check: drift() on temp copies equal to the build, then mutated and removed.
+    with tempfile.TemporaryDirectory() as td:
+        objs = {"rows": {"rows": [1]}, "manifest": {"runs": [2]}}
+        pairs = []
+        for name, obj in objs.items():
+            path = os.path.join(td, name + ".json")
+            with open(path, "w") as fh:
+                fh.write(dumps(obj))
+            pairs.append((path, obj))
+        expect("check-equal", drift(pairs) == [])
+        with open(pairs[0][0], "a") as fh:
+            fh.write(" ")
+        expect("check-byte-differs", drift(pairs) == [pairs[0][0]])
+        os.remove(pairs[1][0])
+        expect("check-file-absent", drift(pairs) == [pairs[0][0], pairs[1][0]])
 
     for f in fails:
         print(f"FAIL {f}", file=sys.stderr)
@@ -358,12 +407,9 @@ def main(argv=None) -> int:
             print(f"wrote {os.path.relpath(path, REPO_ROOT)}")
         return 0
     if args.check:
-        bad = []
-        for path, obj in ((ROWS_FILE, rows_doc), (MANIFEST_FILE, manifest)):
-            if not os.path.exists(path) or read_text(path) != dumps(obj):
-                bad.append(os.path.relpath(path, REPO_ROOT))
+        bad = drift(((ROWS_FILE, rows_doc), (MANIFEST_FILE, manifest)))
         for p in bad:
-            print(f"DRIFT {p}", file=sys.stderr)
+            print(f"DRIFT {os.path.relpath(p, REPO_ROOT)}", file=sys.stderr)
         return 1 if bad else 0
 
     print("exclusions by reason:")
