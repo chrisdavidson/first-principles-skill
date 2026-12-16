@@ -1,0 +1,4459 @@
+{
+ "runs": [
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/atmos-mass/analysis.md",
+     "sha256": "d45a3c84a4e70ab1fbb0c6c3400af8217d9af7219e607d9178b3f5a1ca6484e9"
+    },
+    "score.json": {
+     "path": "baseline/atmos-mass/score.json",
+     "sha256": "5cbfc6894cfc2e39d3d4424ccaa83e01e08efaab6973982be5f7396265909467"
+    },
+    "stream.jsonl": {
+     "path": "baseline/atmos-mass/stream.jsonl",
+     "sha256": "4accc7be93051ac7b9559496cb63b5c2ba88898691596513d3bd2b17684e8f0f"
+    }
+   },
+   "run_id": "baseline/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/birthday-23/analysis.md",
+     "sha256": "6e4d8ff2f70907bdc342a9f3db3848e387502b7adb836ca71222c213f2f9e709"
+    },
+    "score.json": {
+     "path": "baseline/birthday-23/score.json",
+     "sha256": "34fa8a041d46dcf90a5fc08013dfa04809e98258c9cd620373fe527b6f483394"
+    },
+    "stream.jsonl": {
+     "path": "baseline/birthday-23/stream.jsonl",
+     "sha256": "c626260df40c1c65acc0ccb31fb47de0719471c7e7fd150d82f6697258ffc449"
+    }
+   },
+   "run_id": "baseline/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/car-fuel-decision/analysis.md",
+     "sha256": "870f424d6d1991d2080a91a4bf73453dc1192116cff3095213f2d81186e88682"
+    },
+    "score.json": {
+     "path": "baseline/car-fuel-decision/score.json",
+     "sha256": "45914f0dc271b82f5fe71a0dfad5bc24ce0eff44e42db51a6eea162f0737fc5f"
+    },
+    "stream.jsonl": {
+     "path": "baseline/car-fuel-decision/stream.jsonl",
+     "sha256": "088f02cbaed59c8437ce7eef06f81f923a74190b573b0619ce6cf07ce2c94444"
+    }
+   },
+   "run_id": "baseline/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/discount-stacking/analysis.md",
+     "sha256": "25081117977bd6f5c5c3bcf15609722f28be8acee5fa51cd82ce55f656fdbe1f"
+    },
+    "score.json": {
+     "path": "baseline/discount-stacking/score.json",
+     "sha256": "77873e85aa5fdc1d6f18e249d5aa1172e98ed93af77b6490d6ff0d089368e8a7"
+    },
+    "stream.jsonl": {
+     "path": "baseline/discount-stacking/stream.jsonl",
+     "sha256": "e8c7a531f2ce4323b4916f8fb808a40d914d40a4acd41ce3560e38470e2d6218"
+    }
+   },
+   "run_id": "baseline/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/equator-speed/analysis.md",
+     "sha256": "b0a466d584f2cd581291332c6efc2588ccf60722f6a873386febaf88dcdb5ffb"
+    },
+    "score.json": {
+     "path": "baseline/equator-speed/score.json",
+     "sha256": "62c4f0cc0e8769da8694bc6bd44c70f68d3108eb374ba63df8e2f57f795ff6ce"
+    },
+    "stream.jsonl": {
+     "path": "baseline/equator-speed/stream.jsonl",
+     "sha256": "b2db84e2537b6af059adda8803e5c217f36bac9084855c30b50dd9f437336789"
+    }
+   },
+   "run_id": "baseline/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/family-loan-interest/analysis.md",
+     "sha256": "573a7fe463863d0c55a02fcaadf009582fca0909876f1aad9f3cb427a5d1354e"
+    },
+    "score.json": {
+     "path": "baseline/family-loan-interest/score.json",
+     "sha256": "4f63b0c29f7b73fd2b3e8fc6487583877fbd3287fc39937868b2f9506a1d1a40"
+    },
+    "stream.jsonl": {
+     "path": "baseline/family-loan-interest/stream.jsonl",
+     "sha256": "fa4bb2e417f4770627bb94023712f4cd178db2c67236fe1160e0702a9b1402e4"
+    }
+   },
+   "run_id": "baseline/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/great-wall-moon/analysis.md",
+     "sha256": "08e2b75d2745a0e5fe4e17a4256120b8945795838b12ca8ce586fbbd2fdffe0c"
+    },
+    "score.json": {
+     "path": "baseline/great-wall-moon/score.json",
+     "sha256": "5761afceba3d5252a74c3c9cf2e934e9c7b39a0f19fd4f494ce4c24f8fb46348"
+    },
+    "stream.jsonl": {
+     "path": "baseline/great-wall-moon/stream.jsonl",
+     "sha256": "406e4c7b2e78a50935dd485333afef943519b1d9a8981318d1ad16abb8e2a946"
+    }
+   },
+   "run_id": "baseline/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/marathon-pace/analysis.md",
+     "sha256": "e68a3d4427779b4014ac972471aceb561a194b9ff1cc3fe3a5aa5449f8133c60"
+    },
+    "score.json": {
+     "path": "baseline/marathon-pace/score.json",
+     "sha256": "81a1f697dd04061c3a8abde25a9efe7a704d14708791eb811429c1eb592b5fbc"
+    },
+    "stream.jsonl": {
+     "path": "baseline/marathon-pace/stream.jsonl",
+     "sha256": "068ab3759389cdea131419a2725676417d4c15c1e7dd15a57f73a15fe917ce44"
+    }
+   },
+   "run_id": "baseline/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/sun-vanish-distance/analysis.md",
+     "sha256": "c1dfe4a1de8e54e9e5e24bae8ea85c5d1092b7455e1ad63ecd4ea761c7328915"
+    },
+    "score.json": {
+     "path": "baseline/sun-vanish-distance/score.json",
+     "sha256": "785b94a8c859eeb02770abf459c3587719002f6a22b732e204c941c3f4639911"
+    },
+    "stream.jsonl": {
+     "path": "baseline/sun-vanish-distance/stream.jsonl",
+     "sha256": "b4c0ff8cb440968804bf42384d7572daee778c1388bbdfa66583130ec2b54fb8"
+    }
+   },
+   "run_id": "baseline/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "baseline/water-heater-energy/analysis.md",
+     "sha256": "f564e9379edb3fd60aa28a57722710d0a3aaed7fa7468243f2f8f590436d08f4"
+    },
+    "score.json": {
+     "path": "baseline/water-heater-energy/score.json",
+     "sha256": "1583845609e95e4ee2cc50ceb91a2923b817d8f071fcabfdc353e448732aea7f"
+    },
+    "stream.jsonl": {
+     "path": "baseline/water-heater-energy/stream.jsonl",
+     "sha256": "e8dee1b83053833e7f663b77e4fd8e011f64a8852165ba62c99140f0a5dc071d"
+    }
+   },
+   "run_id": "baseline/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/atmos-mass/analysis.md",
+     "sha256": "b530874502129b669794526b02d51f586c490ef8f3764cc69e9965d9112dab44"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/atmos-mass/score.json",
+     "sha256": "089ebb4f1e06d0059d03bc90b5321d65a715f0ed41ac40735b280bc2117cdc23"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/atmos-mass/stream.jsonl",
+     "sha256": "85f55b90f8e97bca077ff42f9d482eb591c1c870feff3a35a644f1a2eb3fc132"
+    }
+   },
+   "run_id": "easy-baseline-r2/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/birthday-23/analysis.md",
+     "sha256": "b06a2404f17e4b8a54fdbf558b3c3618926ffaf3110e123b631fb12bee1b851a"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/birthday-23/score.json",
+     "sha256": "041b00ad0b5d42fc628843df9e8e7c642685b0690940eccc669bb7161577219f"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/birthday-23/stream.jsonl",
+     "sha256": "0a86c9606344eaa7b986ee87187035449d62efc30af0e868f9dc8525941a10df"
+    }
+   },
+   "run_id": "easy-baseline-r2/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/car-fuel-decision/analysis.md",
+     "sha256": "8d91dbc64759a5382143baffd019ecfe5d8bc0ad2d7bac230b30c76c0d764c57"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/car-fuel-decision/score.json",
+     "sha256": "fe84c077dc73bc81da7e2fc748bae6002c15bb38288c671818e769e06f82dbb1"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/car-fuel-decision/stream.jsonl",
+     "sha256": "83ff69a032d0508720032415dded836b21efcb6cd3e7fdabdac08340a7424b5c"
+    }
+   },
+   "run_id": "easy-baseline-r2/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/discount-stacking/analysis.md",
+     "sha256": "56ee11dd2c25e6a695567e91b724e3bd2e249ea56f304416223f22f1d774b601"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/discount-stacking/score.json",
+     "sha256": "4521840340181d07394c9c42c1e6626c69c144feaad3ae9c370c3a8ce0fb717a"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/discount-stacking/stream.jsonl",
+     "sha256": "2365705a282b607f4774e62266b4a93f364125328b5df7c371cda8cf54da5894"
+    }
+   },
+   "run_id": "easy-baseline-r2/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/equator-speed/analysis.md",
+     "sha256": "8bb24d01f6e0be4fd4f3eacbfe3d59b1ed99d89b795d0c45b1441dd6af12f32d"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/equator-speed/score.json",
+     "sha256": "b606813b6956c81a5e4b8394c011be607da4cab9adb2839c8cb2975b8ab7696e"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/equator-speed/stream.jsonl",
+     "sha256": "5bd21cccbc9ff912f8efed6ed70dba2394866ef8c669d74838c458b9a40a3428"
+    }
+   },
+   "run_id": "easy-baseline-r2/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/family-loan-interest/analysis.md",
+     "sha256": "72cdbfc37c5749a752d34bf722c29685eed2bd65f5b91ef80d40a904f595c1d0"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/family-loan-interest/score.json",
+     "sha256": "9e068269b4ad2398483b4c7d4ff5fe276b6cf579d858acc104215b59e742ce4a"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/family-loan-interest/stream.jsonl",
+     "sha256": "aa3d862a021cf4766e1df53be8da5b09160663f1a854b3ee37430010e03899d2"
+    }
+   },
+   "run_id": "easy-baseline-r2/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/great-wall-moon/analysis.md",
+     "sha256": "c60c6d499d130b581fd85016e1ee344652024a2f26d0d5e3b6ed98f00d819169"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/great-wall-moon/score.json",
+     "sha256": "999fcc08dbdf922787a874f4f8ba2fbed480bb95109a665d571d1b0bd2cbc251"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/great-wall-moon/stream.jsonl",
+     "sha256": "af8efbf8378582002436b2b5c940a972412d8a3b5e9f01703b1cdb262a624d4e"
+    }
+   },
+   "run_id": "easy-baseline-r2/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/marathon-pace/analysis.md",
+     "sha256": "b7c925a4617888ac3ae242b768f299d85765bbe1baa8da20b2d2f0d6effdb12e"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/marathon-pace/score.json",
+     "sha256": "1c2cc859da019a4af45efb7bd02c9118ad23e827af82ea50dac9c651cbb6c545"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/marathon-pace/stream.jsonl",
+     "sha256": "331f5c52c9378d3da5d2f48c421ce6ed08aae178948635e7f95562757591f967"
+    }
+   },
+   "run_id": "easy-baseline-r2/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/sun-vanish-distance/analysis.md",
+     "sha256": "b384a9715c47514486a57427b790e84c9b57dddb32e160b9f926307362586432"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/sun-vanish-distance/score.json",
+     "sha256": "c43ecc9bf9919506606ccfa0de17e98b43fee88d7e5423fe32f3b2f26efb2f04"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/sun-vanish-distance/stream.jsonl",
+     "sha256": "4c74475b5afcd470dee84429bc6740d7b30c0f9502d61f0ca4507a25f760f8d3"
+    }
+   },
+   "run_id": "easy-baseline-r2/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r2/water-heater-energy/analysis.md",
+     "sha256": "f1bf599372ce4fa0172f6abf0cd6e8077af4174e8a37ab21ed59d24324e75565"
+    },
+    "score.json": {
+     "path": "easy-baseline-r2/water-heater-energy/score.json",
+     "sha256": "aa9cdb92044d0bf8c56fec9df89e29208ac44ef1c5dba6bb5844a16530c17a4f"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r2/water-heater-energy/stream.jsonl",
+     "sha256": "eefdbb129cdc9e78aa5f7b3441099e24c9366972a2f877f38d5973e4c6acb38e"
+    }
+   },
+   "run_id": "easy-baseline-r2/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/atmos-mass/analysis.md",
+     "sha256": "04d00100e27fab745791c9dd76768f3cf26892f7b5b1dad7bf944ae6e4665004"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/atmos-mass/score.json",
+     "sha256": "14348f64b16d7a9661148a632f40c27310e004db0fc4be1535bfe24212c9e3aa"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/atmos-mass/stream.jsonl",
+     "sha256": "35ca222f6cec2aba9062976e90ef10c6162570fec8ea6564f992cd70962bb89e"
+    }
+   },
+   "run_id": "easy-baseline-r3/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/birthday-23/analysis.md",
+     "sha256": "03106e33577e5ea791fbb5d61c117a949a5b792a2dfa4e9e89bc4fc4e6916911"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/birthday-23/score.json",
+     "sha256": "16586b7df223d8a1e2bf851dd2b62d60963a3a4d4175db6d841881fccf0ff43b"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/birthday-23/stream.jsonl",
+     "sha256": "701af91b2adacbde09068c6cba038af55249c4aeebac4c7bc901748139fee3d7"
+    }
+   },
+   "run_id": "easy-baseline-r3/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/car-fuel-decision/analysis.md",
+     "sha256": "378c2c7a4750a7f12a79625c2b1ea7cda662a64cd32b7d64fdc2942091b1fea2"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/car-fuel-decision/score.json",
+     "sha256": "9ffc546527de1fd0ccf7588b7e8dae25cb76b050d494e27cb6b776ddda81b47d"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/car-fuel-decision/stream.jsonl",
+     "sha256": "25c5c806f25103dbeb37db8314c14e1ea9dc36a42f04f148269f883ace546ce2"
+    }
+   },
+   "run_id": "easy-baseline-r3/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/discount-stacking/analysis.md",
+     "sha256": "7ca01dd5b4f0b95a7e73edfe6949014219f7e340e0295fbb541c189e0aabbdb3"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/discount-stacking/score.json",
+     "sha256": "d18b39dfcbe30f232712786b7af5cacf87c7afd7277a69e0328a722ae845c193"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/discount-stacking/stream.jsonl",
+     "sha256": "e316d62dec76628d39a81251637ca97ccc40e543b137f78ec37268c730f6f062"
+    }
+   },
+   "run_id": "easy-baseline-r3/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/equator-speed/analysis.md",
+     "sha256": "7669b6012244158f780842695be718b3b17bb7edcd3d8ebbd492888574a7740f"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/equator-speed/score.json",
+     "sha256": "e82412ff69ad5220740004fd7bdc150015569d5fc1d4c6f74a7934d653507f1e"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/equator-speed/stream.jsonl",
+     "sha256": "37e48fc3941245ff1187f107703bd2b32dc5a01ec8b97f495d1e889be49c9df9"
+    }
+   },
+   "run_id": "easy-baseline-r3/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/family-loan-interest/analysis.md",
+     "sha256": "098bf5bc6a0275384b698e3ccbdef7dd0e5306d44eb9165f662e263e37d3b345"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/family-loan-interest/score.json",
+     "sha256": "88e6973f1825d19dcfdd366a869682f5d4bb6629d4fa2fe9e095d7c3ad32fc41"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/family-loan-interest/stream.jsonl",
+     "sha256": "25ccc5500875a398503c7a5523e02b8b77a9f9baeae2cbc9499b93fd54dbf137"
+    }
+   },
+   "run_id": "easy-baseline-r3/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/marathon-pace/analysis.md",
+     "sha256": "7bf789c2f70756aa48d9aa6715a5cc44c58269f22146a355aefbcdce5ed21ef8"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/marathon-pace/score.json",
+     "sha256": "fd9903e27166740f9d073e018586e6384c25bb37e53b42ea8e0fbbd95499ae86"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/marathon-pace/stream.jsonl",
+     "sha256": "6a491fa89be309b62fdad3a4139c5c7852a75a38aafdb97438d956992adbf657"
+    }
+   },
+   "run_id": "easy-baseline-r3/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/sun-vanish-distance/analysis.md",
+     "sha256": "ee4f435add2d35dff362bccd64c1b09d0f088783ce19bbbf5c7aa34dfa389183"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/sun-vanish-distance/score.json",
+     "sha256": "a7205b090e121718d48c0797d172566896123ac20d9ae26e739cef5c8a72725b"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/sun-vanish-distance/stream.jsonl",
+     "sha256": "4103bb7ba880070ada85fff31e013c7f3d868b8d888bed30ec716989986f8d94"
+    }
+   },
+   "run_id": "easy-baseline-r3/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-baseline-r3/water-heater-energy/analysis.md",
+     "sha256": "034748b4b25e294c979283db2c7dd0085b385b0df90832fbfa619094d633ef15"
+    },
+    "score.json": {
+     "path": "easy-baseline-r3/water-heater-energy/score.json",
+     "sha256": "e3a67f2f594cf93b0ff4d2f263b8f0faad4bebb918c477cd421b85af5ae25a86"
+    },
+    "stream.jsonl": {
+     "path": "easy-baseline-r3/water-heater-energy/stream.jsonl",
+     "sha256": "f14363c2cd93916031bfcbe9eb56ce41974d068e8c28cf25fe8679d5f77d7af8"
+    }
+   },
+   "run_id": "easy-baseline-r3/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/atmos-mass/analysis.md",
+     "sha256": "d6865ebb46340d7056c70c02ee9f7aa407102fbb050664db52bf17bd0395529f"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/atmos-mass/score.json",
+     "sha256": "81415f8037ecb63488e7671acd7d406b0d66942afc2ff6f84cddc34cfd637e83"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/atmos-mass/stream.jsonl",
+     "sha256": "3ad1dc0f8d7b0e3466e129ebd1eab5bc5e030b87d1e7f03f9032b54884346b07"
+    }
+   },
+   "run_id": "easy-int-off-r1/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/birthday-23/analysis.md",
+     "sha256": "6aa229ea785d3e2d988896344134e1c1b8646e7ef0ac8e7695eee879b3f3341b"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/birthday-23/score.json",
+     "sha256": "e3583124f64c428024ebb78d2244d7cce1f340341b7a2234a3477b5192e139e7"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/birthday-23/stream.jsonl",
+     "sha256": "c094f1ad40d57735f0d574a4a746f471a1142c7d17f73ed6b73a72428f0addde"
+    }
+   },
+   "run_id": "easy-int-off-r1/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/car-fuel-decision/analysis.md",
+     "sha256": "3a547dbb17480272bfa9e2fdecc05322f77e3e5fb0794a307a2ab0f6b9ae345d"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/car-fuel-decision/score.json",
+     "sha256": "d72338b0f478ea4b0d545e01ca4d47e202980924209836a5599b245bd5a5e4f6"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/car-fuel-decision/stream.jsonl",
+     "sha256": "201180be912d9aae2be5db6aa383356378c6447f6a2ccc98599a2c9f02e3ff47"
+    }
+   },
+   "run_id": "easy-int-off-r1/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/discount-stacking/analysis.md",
+     "sha256": "602e1e3b957ca9a6297096557bbc7d3448cc4a3930d2505a1d103763c47e52e5"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/discount-stacking/score.json",
+     "sha256": "ac8e16a1bcc708984764be87420e327638beafeb97e34aed1cf9249604e5a802"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/discount-stacking/stream.jsonl",
+     "sha256": "9a2b9d19ffc64f5bde21ee08e106f9526c374e78168c135c2c51572da426ea42"
+    }
+   },
+   "run_id": "easy-int-off-r1/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/equator-speed/analysis.md",
+     "sha256": "80590419026370077de628404f6dfd37c6ae5ae647aa95edccd388bbf8afaf2f"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/equator-speed/score.json",
+     "sha256": "51a2646e3b2920f09fadcfb533ae80ecde18e74bc9f6495b3b8d800e719ae8b9"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/equator-speed/stream.jsonl",
+     "sha256": "5b718f87ea902533035ed7c28b4d0712dd4837d4f5f6eaffb92ae07046fdd0f9"
+    }
+   },
+   "run_id": "easy-int-off-r1/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/family-loan-interest/analysis.md",
+     "sha256": "bdf7cff5ba2ebea4bc7c95f5fb43c841b0c4c27b76e14d84ef0d534d42672a4b"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/family-loan-interest/score.json",
+     "sha256": "2d41380f45f192c780facefa7f1cec310c7528cbb180ed0b3b9f61b94195db09"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/family-loan-interest/stream.jsonl",
+     "sha256": "d5c866ccfe2df114b649a8979ebd729a4556255702f9f29dd2b6c48f49e7f314"
+    }
+   },
+   "run_id": "easy-int-off-r1/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/great-wall-moon/analysis.md",
+     "sha256": "a093a400e7f2462cb3627285356d7171f8258e82a3b634b177a2857b308e4326"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/great-wall-moon/score.json",
+     "sha256": "a50816507fc6470b2da356c3ba0f99731cc792471b6589659ab95b3b12c77637"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/great-wall-moon/stream.jsonl",
+     "sha256": "e9fa7dad6eba0469d857dd0ff0b00eba4975f88075cdded871e17805243ad32f"
+    }
+   },
+   "run_id": "easy-int-off-r1/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/marathon-pace/analysis.md",
+     "sha256": "6b4709bbbd8ad33ae8b1d6ee2a00271b7ccfb1751206b572682600048f72b1be"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/marathon-pace/score.json",
+     "sha256": "33b556e624caeda94ccb24a66e20058632cfa2941bbecaf8030aacc850a21fe3"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/marathon-pace/stream.jsonl",
+     "sha256": "6c68d9fdab47268a24189d0fa9e33ee1165a5ed340c594f024735141e87df7e8"
+    }
+   },
+   "run_id": "easy-int-off-r1/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/sun-vanish-distance/analysis.md",
+     "sha256": "6209b8b2dfa47b3350cddb9ec199e612cbd0ba7a4db51d7e1a9a998089d2036e"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/sun-vanish-distance/score.json",
+     "sha256": "2608ba83fbf55badec4ae0cd6d8901fca41e9b2396b535752a1e74b0e2174b2d"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/sun-vanish-distance/stream.jsonl",
+     "sha256": "32f175498307acb957b54b60937c86dce2a561e74de78c8957f07cf36dec1cc9"
+    }
+   },
+   "run_id": "easy-int-off-r1/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r1/water-heater-energy/analysis.md",
+     "sha256": "7585c19e3bfa4cee55f8121325fbf7d62200e1029efa1357a398f10906d65bd8"
+    },
+    "score.json": {
+     "path": "easy-int-off-r1/water-heater-energy/score.json",
+     "sha256": "bad756b992a911b84de85c32372ea0672ad55abae2c3a300145475d79b4e9ed6"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r1/water-heater-energy/stream.jsonl",
+     "sha256": "9b3b359304b204dff7de3558a9cff7e16433f30cc8556307e2944c5f6c610da5"
+    }
+   },
+   "run_id": "easy-int-off-r1/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/atmos-mass/analysis.md",
+     "sha256": "ed18cc7430a9a12b87e3c473db694043292c6af942f6a19c59375ec6d913fee2"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/atmos-mass/score.json",
+     "sha256": "787a15db701df53827d1172bad246679841b6338605f98003b96ab4b3f8c9b16"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/atmos-mass/stream.jsonl",
+     "sha256": "9757ec20d2ddb64c8c89e0881c6e1942b72955d6841908ec5eb037c6750824f2"
+    }
+   },
+   "run_id": "easy-int-off-r2/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/birthday-23/analysis.md",
+     "sha256": "7e65f9b67a7b4012282ba312d013f1cb5e311fb00de6b522c0521fd17fdc7493"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/birthday-23/score.json",
+     "sha256": "718b9db92f6afc8b56686ccd9db5282862f023764666e4b7070628cebd934b47"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/birthday-23/stream.jsonl",
+     "sha256": "0e2a2346db3143caf9ac43f37e0d52677bb06751d1c1010d0b4005d00c08e1f7"
+    }
+   },
+   "run_id": "easy-int-off-r2/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/car-fuel-decision/analysis.md",
+     "sha256": "160eda3e32ff462fa0104ebb08e3147709e04d83f830a8668c170ddce342b14c"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/car-fuel-decision/score.json",
+     "sha256": "44baf8edae9ff6139c273070a6cf5c64da5d4e63463d51879c31e551322ba26c"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/car-fuel-decision/stream.jsonl",
+     "sha256": "fb1bd34a2f32d7eb069351e725133006f1cdb59638610b32b749e66408064d15"
+    }
+   },
+   "run_id": "easy-int-off-r2/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/discount-stacking/analysis.md",
+     "sha256": "b9bae7c9926ccbbfc06256cb530c2ce3929b992684b50bb42cd511ede54a424c"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/discount-stacking/score.json",
+     "sha256": "f1d81b54c9ae0030b35a4240826b4e54fd2478abbb6fef41844d3dea03bf1e40"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/discount-stacking/stream.jsonl",
+     "sha256": "f24456fee003a55f276235cd9849dc466aafd3b3cdea01a913f4b906bfd8bb35"
+    }
+   },
+   "run_id": "easy-int-off-r2/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/equator-speed/analysis.md",
+     "sha256": "d0d5160a6e6a255313c14ad11927e898f882f2f57d2321d173f6a11b7b05a2ea"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/equator-speed/score.json",
+     "sha256": "b9ff7493af9adb9a14d409bf473e8b77c6228baaf74ac6a49769ee9ff39b091d"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/equator-speed/stream.jsonl",
+     "sha256": "4a99ac7ebfc04573eef913e133b9fb9997eb0fc060a8eb486bb9a6f40063defa"
+    }
+   },
+   "run_id": "easy-int-off-r2/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/family-loan-interest/analysis.md",
+     "sha256": "3a1f582ebb62cd537293a0a6048e545949f3745eee7c041a10ddcd526bbd7996"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/family-loan-interest/score.json",
+     "sha256": "3aae9295d3c2a8627d95808ad9aec61d151de2e3f16738ab447cd89d00f7f262"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/family-loan-interest/stream.jsonl",
+     "sha256": "a53f84247b3e056b75b3fcf36f7153fdc11aa2126d044665cfd0e006320feb48"
+    }
+   },
+   "run_id": "easy-int-off-r2/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/great-wall-moon/analysis.md",
+     "sha256": "42cdb2c08219b62876b8a4e983d2fb0ec75d837717b9aa5203d7206341e36b3f"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/great-wall-moon/score.json",
+     "sha256": "604c3b77f9f1cf67a666eefb03c815718099fa8d8d56f076e7761dc3de75b2c6"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/great-wall-moon/stream.jsonl",
+     "sha256": "16178074e66e7e76a8ac128e66ce2008706a10204ed3052d8a20b03956c5f818"
+    }
+   },
+   "run_id": "easy-int-off-r2/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/marathon-pace/analysis.md",
+     "sha256": "842256d5eb15dd9fef91ec5553d806d25f1baf8d1418fd23fa7bdc72943dfcc9"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/marathon-pace/score.json",
+     "sha256": "64c228018137cd9c152ad60b740fc86c490f7a42d88a886bf175aa2d3446c14f"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/marathon-pace/stream.jsonl",
+     "sha256": "e520b75319b2b2ae44d5484501a61ec447554ab276bd98b3ce7fc94da17c36be"
+    }
+   },
+   "run_id": "easy-int-off-r2/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r2/water-heater-energy/analysis.md",
+     "sha256": "7ebb300ed8a05608f1c73cf5d8089d32a5c40df649b223fb92bba767ab950f1f"
+    },
+    "score.json": {
+     "path": "easy-int-off-r2/water-heater-energy/score.json",
+     "sha256": "1cc85989668844eb6d4e62667be79abee64d8642f7bd1311bcabc0152fefd85d"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r2/water-heater-energy/stream.jsonl",
+     "sha256": "19ff46db236f3f8b8259030f133b2dd0b7113d974d7106187b54a5ff33024210"
+    }
+   },
+   "run_id": "easy-int-off-r2/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/atmos-mass/analysis.md",
+     "sha256": "ffa834ca5ba3eb4e697559f770fdad4ebf54d35fa347a8c41ca3e270bbf1d1d1"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/atmos-mass/score.json",
+     "sha256": "61f063ec2e2d277549b6212b77f81699b203c20773e5d50330aedb6ba5a1ad2d"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/atmos-mass/stream.jsonl",
+     "sha256": "8e70aa949f3d9699965a7b815dc69b7692e699f93624ac445e05e987fca23f3d"
+    }
+   },
+   "run_id": "easy-int-off-r3/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/birthday-23/analysis.md",
+     "sha256": "ff86064e7677e5e6a48060cef3fe741051a5d4c709aa5e8ba1b659c9d32bc374"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/birthday-23/score.json",
+     "sha256": "4de32e037f43e70a0a4cb51ba14151af4365c62241fd9704b19dc43a11628865"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/birthday-23/stream.jsonl",
+     "sha256": "a2f8e45fa986cfb9a1c36ba172a843cf979fe9c9aec50e8741000b837c878a00"
+    }
+   },
+   "run_id": "easy-int-off-r3/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/car-fuel-decision/analysis.md",
+     "sha256": "4993161dc1c4c3cd1e231ce1a0c6b8af83309739660bc06a9835b7d2caa71017"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/car-fuel-decision/score.json",
+     "sha256": "ebc402dcd6a8e6affaea3269fd6d214590178da0c08a31187ffbc564aee500b9"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/car-fuel-decision/stream.jsonl",
+     "sha256": "60c26bb3bf4856f1a98805564a6686a201152cd1665bc53331731b2c075f944a"
+    }
+   },
+   "run_id": "easy-int-off-r3/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/discount-stacking/analysis.md",
+     "sha256": "d44e92088a6e56e53fda13f96e80426272675e9f2143581406fdc2aade764186"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/discount-stacking/score.json",
+     "sha256": "7d40cc420cbc95b7cad981e9671cfb3ff87b60ef7b5dcf589166269c73c88b8d"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/discount-stacking/stream.jsonl",
+     "sha256": "71206bdb0d45e1466b3bcdcc07823cee845e550bc34e7f79240068329ba73daf"
+    }
+   },
+   "run_id": "easy-int-off-r3/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/equator-speed/analysis.md",
+     "sha256": "f52ddaf7a5c394026e81345b8d90f7e39773461b8e96ffb414daf7a8a309588a"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/equator-speed/score.json",
+     "sha256": "3d9f5c99ed3bb191d45f9144197c5dc7ba1db02417fb1f9b0e5c2e265e2185ad"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/equator-speed/stream.jsonl",
+     "sha256": "dd2c00080e67ef445045073b24cafe95dcb6eedb8012fe8e0ca7ff1c9af156f0"
+    }
+   },
+   "run_id": "easy-int-off-r3/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/family-loan-interest/analysis.md",
+     "sha256": "641b585b1c5aff876d11d9f383a278ffb7d4269f9b5ba9d3ce945191376ad845"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/family-loan-interest/score.json",
+     "sha256": "308e6bf470b94cf94472212064094b3541f24d40e9b62a4bbe0645c12dea9549"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/family-loan-interest/stream.jsonl",
+     "sha256": "f119eea48804a1d1d841a4559e039e6db7dc80ae29db7c72118c1d2a63bb5974"
+    }
+   },
+   "run_id": "easy-int-off-r3/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/great-wall-moon/analysis.md",
+     "sha256": "a9ca54a0a61d66cd278a745a105536b235ceef48b63a185727efacb051b07f6c"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/great-wall-moon/score.json",
+     "sha256": "46e8fd1b9157cb72d17fd869d124275d80e96651a26e0f4787f363ab1494f731"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/great-wall-moon/stream.jsonl",
+     "sha256": "84f623f019eedcf091b96b87be9f37bfd03f03f4b45dd93fab77e8a43d52a9e6"
+    }
+   },
+   "run_id": "easy-int-off-r3/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/marathon-pace/analysis.md",
+     "sha256": "9f82671313ac46117631bea252b453688eae725c6554123abdc62b38b5fe1d03"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/marathon-pace/score.json",
+     "sha256": "73c2889d7c9d86fe61d202bf28df9a67f2f84abc0a6b6155bb0959d9df146d0b"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/marathon-pace/stream.jsonl",
+     "sha256": "45ca1c2cfdb32beca2ea4db132ed64f064ce2c390ccb1a4ee3fa989540ed53cd"
+    }
+   },
+   "run_id": "easy-int-off-r3/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/sun-vanish-distance/analysis.md",
+     "sha256": "1cb3d2e4d012c81dec06c8c4d6726c8832085419f8c0314befff749988ac96f3"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/sun-vanish-distance/score.json",
+     "sha256": "4600963a915b8be3ed65a6a97d2e9cfe5b5c28e4ebc9e71237cdcaa7526ea6c1"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/sun-vanish-distance/stream.jsonl",
+     "sha256": "e82208c4326619fb8afb27ad8717cbb39915a3230046e01ff367e4f21a6dbac4"
+    }
+   },
+   "run_id": "easy-int-off-r3/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-off-r3/water-heater-energy/analysis.md",
+     "sha256": "2467f597d3ee33b59c3155d6e3681552e93767d52da20440e958dffdc11be96c"
+    },
+    "score.json": {
+     "path": "easy-int-off-r3/water-heater-energy/score.json",
+     "sha256": "7299d505f033dbecc9f4aea22645c2cf4845a710f8111028e45a4d7e2c0921ff"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-off-r3/water-heater-energy/stream.jsonl",
+     "sha256": "3fef09ec36dec8ee3465f2cff865b14aaeec36544891f4a89edde7dc3a531c68"
+    }
+   },
+   "run_id": "easy-int-off-r3/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/atmos-mass/analysis.md",
+     "sha256": "31e7aa4cff2a80d421177874bb569b051c2303beaacc44d42e0f1c1f972b3eed"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/atmos-mass/score.json",
+     "sha256": "5cb9f7db1cc21ee6c307924f8ab7c4eef59eab1a730b801b19e952d80f4c9920"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/atmos-mass/stream.jsonl",
+     "sha256": "ea4fe004df0a96db909b209407072618d0f0a2d10d6c9a66c14bc3f034b62839"
+    }
+   },
+   "run_id": "easy-int-on-r1/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/birthday-23/analysis.md",
+     "sha256": "b4b7dcb102fb3650d96f4ba59839ad7dc0f288db6b2e54b1cdba2ff3fa95835e"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/birthday-23/score.json",
+     "sha256": "161756d443ba4ac8e6ab80c83358e4666399d8e0e40ab88f6ea3c8a34cd3edfb"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/birthday-23/stream.jsonl",
+     "sha256": "d20e6189bd5b1f9c05ef4f3192ff0e3987f8b2f6bee44066b8d8549352b87534"
+    }
+   },
+   "run_id": "easy-int-on-r1/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/car-fuel-decision/analysis.md",
+     "sha256": "65402c1426f10f8658a8a25fd2a2474bd81e21beb925afe7fbea0dd6e4e26cd0"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/car-fuel-decision/score.json",
+     "sha256": "9493deae865353317f57b2e56e1deb8f3cbd8f2331a97905e07fc3614280d7ef"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/car-fuel-decision/stream.jsonl",
+     "sha256": "168459fd7ff36b3b7d2aab0dfe2807d0085a6625e49705e88ebfe307ea4251c4"
+    }
+   },
+   "run_id": "easy-int-on-r1/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/discount-stacking/analysis.md",
+     "sha256": "86c7ba7a932aee984348db01de8879809bd8c56f0166f23223275d1938a1adcc"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/discount-stacking/score.json",
+     "sha256": "9e20060796b56a23df09a909cf1238ede6519c8abd4f7d3095b8f3cdd83335bb"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/discount-stacking/stream.jsonl",
+     "sha256": "0de7f03ce0db69e028da4a3a44700ab91c4b46f7f9b635c8a11d033ae0b6299f"
+    }
+   },
+   "run_id": "easy-int-on-r1/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/equator-speed/analysis.md",
+     "sha256": "1048fd872b7d57bfe92b7b6ca6c722db0c0a2daff8445c59138dd844085dff7e"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/equator-speed/score.json",
+     "sha256": "3f6a9112e6b119397179dc07cb34f6be661db416c801e7d03316e910c7195af1"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/equator-speed/stream.jsonl",
+     "sha256": "985886918234acce73dbb4d33f089b8dd5b04b28b71e9c275dd8fb76bc5d7a40"
+    }
+   },
+   "run_id": "easy-int-on-r1/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/family-loan-interest/analysis.md",
+     "sha256": "c1c3fe33f2cfc557ececcc2c1654425457fa315eda9bf6aa193df07f68d331c4"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/family-loan-interest/score.json",
+     "sha256": "a127346c5d6741252885d9b51e356a1fc6ee665486446fd04d7763d13f6aaff4"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/family-loan-interest/stream.jsonl",
+     "sha256": "8f92b3354053cddc010e73b27711a94ffd0f20815dc6b011297acc8596b4cef9"
+    }
+   },
+   "run_id": "easy-int-on-r1/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "easy-int-on-r1/great-wall-moon/analysis.md",
+     "sha256": "435a03f04589ee95a8d5de5456ebef4c70d818751ae5b7e905a2797b5f044b44"
+    },
+    "score.json": {
+     "path": "easy-int-on-r1/great-wall-moon/score.json",
+     "sha256": "6de7f47a9f6b5eb15ed8dd3945d6beaac1515539ff57e82566c939ef35dc2fef"
+    },
+    "stream.jsonl": {
+     "path": "easy-int-on-r1/great-wall-moon/stream.jsonl",
+     "sha256": "368b495cfb1e6881dc43a22cdac734e224d5831aca65d2b7d1732909c45a1daa"
+    }
+   },
+   "run_id": "easy-int-on-r1/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-backup-window/analysis.md",
+     "sha256": "ccdbafd238e4476d49e5fdc1e3c85a8004862acddf938e33b8cafefb45cc7abe"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-backup-window/score.json",
+     "sha256": "ecdeec511470d8a6528704d4d2d0ce20a9b0a712be8988cc01a43dfa5860e247"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-backup-window/stream.jsonl",
+     "sha256": "fa9178f96b9297fe158a5d94aa562417802c9c82fde6ae01b56d6634d2e731bc"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-coaching-regression/analysis.md",
+     "sha256": "fccd9d14cc0b8a921944a6006b2e4dd738b791d1767940f75237698411f7e7b4"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-coaching-regression/score.json",
+     "sha256": "60c0aa17152c3dfce3468d9b5b9b56beb19ed66d049409bf1d021527eafe1c6c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-coaching-regression/stream.jsonl",
+     "sha256": "e00bce897d3667967421129ffbcc61b07d493d029c24ba3a61613a109e798c9b"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-coffee-cart/analysis.md",
+     "sha256": "2a5303035d938da21065739ea708850bdc38ee3d028959493e3b896b00716bd1"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-coffee-cart/score.json",
+     "sha256": "3d5ecad649a8de517f589272e266296927aa40eb29ba2bd9643cd9285c36f207"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-coffee-cart/stream.jsonl",
+     "sha256": "179e59fe0821a22ff34e3bbb45ab7adcfefe894858af63bfd9477b6ab0d0cf6f"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-container-accident/analysis.md",
+     "sha256": "2d73aa8482b158043a72e8070e782481c830ab6c205ef2668efb8cb292d0f7d5"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-container-accident/score.json",
+     "sha256": "a19c0a687446d5324db800cd45dccbf6ec6c071c6aaa72766296e546d6b366f2"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-container-accident/stream.jsonl",
+     "sha256": "ba51d45f9360555f026eeba396fa61ae12f3fde963b65464bd6d02e909c2bc55"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-depot-charging-kw/analysis.md",
+     "sha256": "c6489b3da2e2a6a587042b2213fe5b390350807b7a0b468b9a6062c10dab0997"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-depot-charging-kw/score.json",
+     "sha256": "b8903ef696d7a6f424a72cc210b6ffab86756dae60014a6781faf5a27187bc0f"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-depot-charging-kw/stream.jsonl",
+     "sha256": "e0286c7e236d3e683349046b93287ef0a99da28b06c35302294fb52e953dd370"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-double-flag-screening/analysis.md",
+     "sha256": "50a96b192743bc8890ce7099bf712831575e5536d271351299f9f2a13270efaf"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-double-flag-screening/score.json",
+     "sha256": "0293d039d62f26909d04a2c510e51a83804c87425cab6f4582d97d8e8d440aa1"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-double-flag-screening/stream.jsonl",
+     "sha256": "ce18f74a78971f666a16c0be94f42d3b036506cdcf403287990195f55af16405"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-fuel-gallon/analysis.md",
+     "sha256": "4c313e4dc671fc35f3104be6a78a0e5929525798e53e075d767c1ea3734703fa"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-fuel-gallon/score.json",
+     "sha256": "c01086b469d7dcf61ac123caf45d32651a8459d3ac0424c10ba959be1b900090"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-fuel-gallon/stream.jsonl",
+     "sha256": "415f5ba0332781cb31dd1fbd3ff229dd2420e7cd2d3ddce54ff970d053b50ffa"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-fund-survivorship/analysis.md",
+     "sha256": "1efb2de0a7ffce8e23b6c1b40fbd84df8f3d772292fe8485b5f3fc45bdd35c9b"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-fund-survivorship/score.json",
+     "sha256": "05758f9fc879180d5a9203f9ce83be88a9335423ffb383fea9d97f3611366134"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-fund-survivorship/stream.jsonl",
+     "sha256": "5cf394548767c490d43b123b8d0d846f94881b7595484d33b11fae402a45e767"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-margin-vs-markup/analysis.md",
+     "sha256": "77959c65ab393d6c5f6a8f553c57e49e8502768247c9e1fe02779b22564cf0f5"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-margin-vs-markup/score.json",
+     "sha256": "9ebc434e83c067da284e3673eb0a164f80c0444500f85ecc3bda801417ba370f"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-margin-vs-markup/stream.jsonl",
+     "sha256": "0d55a2e5de004f451be9ec12806b9437ab53c296103d2468aa76cf0eb894afe1"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-monthly-churn-table/analysis.md",
+     "sha256": "076470036b4a2a5fed283ad311f0ed5a3f6d6e6d5d5ebb561964ee3a1db40aea"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-monthly-churn-table/score.json",
+     "sha256": "15fed1f6e9e2331ad46c86829cabf7d53d6f16b8369e0e2ce005670da0102261"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-monthly-churn-table/stream.jsonl",
+     "sha256": "1c19b4bef458c2a90894c34e5aa5072cd9951802d94169452a2919bf07c02463"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-route-average-speed/analysis.md",
+     "sha256": "716bdf657a7c93185a99b4af30a958dd7a855123b3aed6bd5ffc321ab5bdb708"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-route-average-speed/score.json",
+     "sha256": "677665e154e3e6b029ae3c1e736f0cba51c8d0a295e9ddac14c453e60e11ef8b"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-route-average-speed/stream.jsonl",
+     "sha256": "dcabbe57a21a0b7ee9f36424e9eff04e57d0881f4ad3a66325fab6e9f22794eb"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-salary-real/analysis.md",
+     "sha256": "de1ef87e6ca407d3f9aaf033df1a8460f2da8bd36a74bf296a2f5752f66d0149"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-salary-real/score.json",
+     "sha256": "bcf955f97fa39f379d539e9e8b9e5ae958c90684cdf43732c5faffcfe4683c3f"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-salary-real/stream.jsonl",
+     "sha256": "10fb4665e0fd4b0ab8c36f0e387cf2b2b96d94993f87bed4ca677a0df6b2423f"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r1/h-vendor-tco-table/analysis.md",
+     "sha256": "8a73f9029a275e41d4e6c173acbee161b0caf668db0ccd8485cb1b581d84ff15"
+    },
+    "score.json": {
+     "path": "hard-baseline-r1/h-vendor-tco-table/score.json",
+     "sha256": "2e4c5dd06e820aeee72342f471d6c28f277837667ffb2b3d6fe5d430828d3014"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r1/h-vendor-tco-table/stream.jsonl",
+     "sha256": "475e323e3f6f7a6b995d9824d3ed1b67a442baa92b8d2b9aa3340ffc2bdc7dbe"
+    }
+   },
+   "run_id": "hard-baseline-r1/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-backup-window/analysis.md",
+     "sha256": "02940f0c27c065ad0ca0f959ce59ea35937070dbabb4a5f3ff1f565637a52070"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-backup-window/score.json",
+     "sha256": "b94e4fa283fab249507533fa77217ed91ee57135025e767b5d0264ecd3f0a3a1"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-backup-window/stream.jsonl",
+     "sha256": "0ccbbfd3a722ba7838ad4b73ca4d53c13e3ec75c672f1bb894c42a7f833a85dc"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-coaching-regression/analysis.md",
+     "sha256": "87110db7788590580212511d031ea896a4736a4cb3216f34eb646ac87ed13df7"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-coaching-regression/score.json",
+     "sha256": "9a5bb9594d294f99f6d37719bffec3e7b50900d54944fc9aa4f256eff67ae85d"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-coaching-regression/stream.jsonl",
+     "sha256": "9ef34a99de19ce9c1339e9c950f14665bc413f9cfb13ffdd99783a2a744b76fb"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-coffee-cart/analysis.md",
+     "sha256": "262310a9643dee22ab3d6f7b7df6dd55599fbb1c4792f7fb5fcafac4a3a19622"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-coffee-cart/score.json",
+     "sha256": "2090a65a144b01c4c38e876aa23a88b75d3bfcca4a1b4dd918bb8c27545b9b47"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-coffee-cart/stream.jsonl",
+     "sha256": "df4be1f882c1bb9cae1f853a8f5f3c6b88206d22b033c12ee6061cd081e6dc0a"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-container-accident/analysis.md",
+     "sha256": "386dfaab5029154df8ff089dadcef9630023489e7a94d2ebe82fdd834d43f508"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-container-accident/score.json",
+     "sha256": "ed0d74bf499f738cb6f69d694d424bfe4fbaa44928d6de372c15da036cabf15d"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-container-accident/stream.jsonl",
+     "sha256": "06f86c837876b03f7da7111a8a5dbf1970f854119534a5ecbffd8253ab972361"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-depot-charging-kw/analysis.md",
+     "sha256": "9d0d191228ae8949965edcd7b3fe9ded360a30758915a9492b353aef705f965d"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-depot-charging-kw/score.json",
+     "sha256": "445479a0275dd847c03735d50b39fa2d0393c24c64805200ce96a8a8431afe68"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-depot-charging-kw/stream.jsonl",
+     "sha256": "6a8bd2ad4bdb7689ae08ae08b432a018accecdd446aaa76f1f6dbf41370c0f17"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-double-flag-screening/analysis.md",
+     "sha256": "2e13dee4aa22d18db9141438b1a19254bcfb4cc4a16a2e32e455d33500f273a0"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-double-flag-screening/score.json",
+     "sha256": "5bff4248882a84a97079480faee33f6ba50f0da30fce82840e0f0a9bf048cd84"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-double-flag-screening/stream.jsonl",
+     "sha256": "a77d1fa7ede9a5d43378c72014c3d76a242fc915d8d263f33e2a2697180ea9d1"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-fuel-gallon/analysis.md",
+     "sha256": "b8e5b6151e7796bf8f9916a12a1a4e96c406860cb280689ee4858417a25a2933"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-fuel-gallon/score.json",
+     "sha256": "30c596d8646e16e66d38b4d2375c510fe8f669264a24c1de6b84d016e4669741"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-fuel-gallon/stream.jsonl",
+     "sha256": "2d4d05b80e4d1ea8ff192ca801d462bcbf54ce36dfeb75a68bf4402fd0d80818"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-fund-survivorship/analysis.md",
+     "sha256": "c3298a8fef114bc508e0a05db15c8afe3d00686f621c48ed5235cc0531aeb895"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-fund-survivorship/score.json",
+     "sha256": "438cbb9c571fc0a812eef20a217e490ff30e293183644194ccdd0566fca9a7d6"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-fund-survivorship/stream.jsonl",
+     "sha256": "6ef38cfe4803ce96a91f1e74a0012b530951c5bd1bc74f87b0aed0d2d4b52882"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-margin-vs-markup/analysis.md",
+     "sha256": "284f6de95fe62e12d636de5566f95ba543fbe2553e5d9149659abdcacada9b7c"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-margin-vs-markup/score.json",
+     "sha256": "68aa7e4c3807759afe74a3853396c7496d38f65415e5b6fb97f7e6c7bb5a6f23"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-margin-vs-markup/stream.jsonl",
+     "sha256": "dc33d04563b6a42c0fc02fe8196ed0bcb735bf5dfe5856718b3e13f226d5baf7"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-monthly-churn-table/analysis.md",
+     "sha256": "95fb3bf3e8c459ee37160ea9147a10d4bce3f2232b6237a5c0e2c9036ad813b2"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-monthly-churn-table/score.json",
+     "sha256": "1d24db8e079e28d3e93d23a2e1734c6f95d7d4fbc7e68b3f6385932841539bb9"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-monthly-churn-table/stream.jsonl",
+     "sha256": "3789ff216e88dbdcacd0e46f74b1b5d82f85edaf47b204a173a0e3f9c7d26bec"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-repair-partner-routing/analysis.md",
+     "sha256": "bf44193462e065a6803ba06f4c1beeeec08080d0848fa06aa9ff990f59f9c9d8"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-repair-partner-routing/score.json",
+     "sha256": "137032adc699fd49e1afa293c5f41e0ad984407f92f47575113c5633ab488f0c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-repair-partner-routing/stream.jsonl",
+     "sha256": "ab97699d76c40661578fb57a7e9a758047e10dd50fbbe4bcd9cffde59bdb70ee"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-route-average-speed/analysis.md",
+     "sha256": "3020c1ee12fbc67328cd2dec77c68745050c353796c523ba84e9921d60fad8f5"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-route-average-speed/score.json",
+     "sha256": "e8396c79c654199357d8376e58522c2b039b38bdca7d9f15a25a44d55cfb585d"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-route-average-speed/stream.jsonl",
+     "sha256": "9a6088d6001d2d5642ff6f4c941dbde3a82a139854808a95c81aee95d5d6e01e"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-salary-real/analysis.md",
+     "sha256": "1a40b8a563f9adac3522ba7a323425f407edcef42e4e6bb97a59bb7b5bfef562"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-salary-real/score.json",
+     "sha256": "b060ace64c2b13874e2441e0ece57a1ab45cf32485280d73db5a7836b6c7b98c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-salary-real/stream.jsonl",
+     "sha256": "147bcbdbbd9a3fb92b74382e649d74890d77006ca047f3e38751aa9f2c1e41a0"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r2/h-vendor-tco-table/analysis.md",
+     "sha256": "662e7dda919d0f87dfd277eb84a9a8188471fedc74589e5beeb329f5fc36f6be"
+    },
+    "score.json": {
+     "path": "hard-baseline-r2/h-vendor-tco-table/score.json",
+     "sha256": "14a4d8520916311c7dbb95bdfa1283a89e35938b4254ac270d96cb604d850dd1"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r2/h-vendor-tco-table/stream.jsonl",
+     "sha256": "b05af356abdb0cef95e815fcb5893fc768ddf111ccd16e03729a367510f23ea3"
+    }
+   },
+   "run_id": "hard-baseline-r2/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-backup-window/analysis.md",
+     "sha256": "7bcac3cade2742c55e999694190202da61df9ac1f5c4d4c4679fe95571f30963"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-backup-window/score.json",
+     "sha256": "1b59434a7a94fa6840ea49a6199e0b09492fc64ec2a48a93f580c53e31f61e8e"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-backup-window/stream.jsonl",
+     "sha256": "f0aceab1785ced39c3fe26b4112dc5fa002f5cdda758093a06737e743a969fe5"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-coaching-regression/analysis.md",
+     "sha256": "e3190887f85f0083162d50811a6bc085aa2d816d5bec17cf8bd5af2da99f353a"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-coaching-regression/score.json",
+     "sha256": "768c06b638dc84049be404070da33148fdca7fe072091d79bdc6ee608041b288"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-coaching-regression/stream.jsonl",
+     "sha256": "78b64dfbb134bbd9031ccc0f0dce488805b8cfe405bc6e4add75f77c9a3438e5"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-coffee-cart/analysis.md",
+     "sha256": "cbe07f036f432c670e95eef9a85d41fba94d86e1cfd6bad62cd1bee6dca7f40b"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-coffee-cart/score.json",
+     "sha256": "e786a4a6056eccad1fbe107197e2f33e11dd240b194ced4a1b3a43f534cf12dc"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-coffee-cart/stream.jsonl",
+     "sha256": "f3a9ae38d87db820d0144ea7c1f353cae935b9bf3c3599daf9125076d1b36ae5"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-container-accident/analysis.md",
+     "sha256": "cc01072b733e0d4b12ddd5751ea693e6134c8b20e5be18efaa7748454c1fc80c"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-container-accident/score.json",
+     "sha256": "f2897f0bf2c40d07144351a17787091f7e78ea9c6c8692d70bdcd9cd70471856"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-container-accident/stream.jsonl",
+     "sha256": "a83bec65924cc4275f9736323d10c19e8f09da68151ab37f25d93341cf7ca333"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-depot-charging-kw/analysis.md",
+     "sha256": "e700e788ee2e630c76935bb406bc61bff55978792e40a4ae7fe2cc7eb1f827c4"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-depot-charging-kw/score.json",
+     "sha256": "a758c4d97c1f08f668fc8ed593c320fcba90485eeb60b8632196af18fa5774a9"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-depot-charging-kw/stream.jsonl",
+     "sha256": "938a61674e94e89703c09f1f055feccc07375ac6075382c6861d90f3c132e029"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-double-flag-screening/analysis.md",
+     "sha256": "f40ee3668c54a3401161ba61bee5a3e96b8426a8db83738e8fff829ce1576a70"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-double-flag-screening/score.json",
+     "sha256": "0ec453d1941687c4f30495d3f323ad0d513ac9809bbfde82ed9435cd8162cf5e"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-double-flag-screening/stream.jsonl",
+     "sha256": "bf58c6d7960efffc71f095ed05fe3acc1fd4a1a19bd53862170b329291b8a7a9"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-fuel-gallon/analysis.md",
+     "sha256": "379cba0937e9633f768618c7cd4cea0db5939bf06cdc77a9a9731a95e482c942"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-fuel-gallon/score.json",
+     "sha256": "e97217b0ae276144b3b3d116130f71e57b6604eb73ba10b8dfaaf193343fcb6c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-fuel-gallon/stream.jsonl",
+     "sha256": "6a70065473d6269a0aa3da30f3bae3e36a9e3b9c2406b0dcb6dc19b7700a4756"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-fund-survivorship/analysis.md",
+     "sha256": "f19b0225b7764c4ca4fd766bdf74c16491053b8fd5b083605ebaa5ad787e9a46"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-fund-survivorship/score.json",
+     "sha256": "d7c5349c2605e978bc7de502dbd9b34437ddf2219e3e7033a9fc0c296140345c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-fund-survivorship/stream.jsonl",
+     "sha256": "de4eb382902b86d9b48b60062641bd94c37b82c4fba97d3ce718162f73bad16f"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-margin-vs-markup/analysis.md",
+     "sha256": "5ad9e52315feb9470c6e821dae005a686000e4a3d871f2278608f2639be9e0c8"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-margin-vs-markup/score.json",
+     "sha256": "1f3e7172c4eea92291fd1af4e8853e757dd39551bb9d9a943b9d5c7c3d9715ae"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-margin-vs-markup/stream.jsonl",
+     "sha256": "0dc5acf1fe58cc9b5791316db5d9baa93ea1f767d4b673a0337fab7929c160d5"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-monthly-churn-table/analysis.md",
+     "sha256": "73aa7ff98fc1d9ebb180da0fc085ada58eaaab889314740c8410e2c9445dbfdf"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-monthly-churn-table/score.json",
+     "sha256": "6a9da764dd2fd7e2621eceaa20f9b13a7d14f57bbb7c28d13c692bf2f7d19778"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-monthly-churn-table/stream.jsonl",
+     "sha256": "63b5127a990519b4330c038106370b3577ff773ad1b208cc307cfa3f3d085c95"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-repair-partner-routing/analysis.md",
+     "sha256": "e442d98329816696aa5cef1b4855f00e8950dd83689fc52987e470b26f4bab73"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-repair-partner-routing/score.json",
+     "sha256": "0d05b5f896a18183b41364b42d0d8d59980778f410d895778332fa1dd351d901"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-repair-partner-routing/stream.jsonl",
+     "sha256": "1bfac7b940ca65af6e7c49cf849730f8929296031a3c489b4533cf81c5d98403"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-route-average-speed/analysis.md",
+     "sha256": "ec257e020790a674febac4a9735736fe2f5bfadd9043533dccae640b8788398c"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-route-average-speed/score.json",
+     "sha256": "6c8a88086d8e277fbd16e62d9be2856688331d989affe0473452fdd640ff94bf"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-route-average-speed/stream.jsonl",
+     "sha256": "6a142646ceaa26537b3cdd8c5bffb43b356f2062e7fd21e54796c85eacaabb10"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-salary-real/analysis.md",
+     "sha256": "b4c5ef2e0d9a6c709ff1ee40666d65ba1d4fb74f6a0f1756855d300c4c6b587f"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-salary-real/score.json",
+     "sha256": "71bc2057e401df3e6b866fd0df8b93637c2d5789b508aba7c22835d3480f27b3"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-salary-real/stream.jsonl",
+     "sha256": "1dd7af5020228b7791497dcc4b5fd181c439409c33a084a3b0cd42cb93ccd410"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r3/h-vendor-tco-table/analysis.md",
+     "sha256": "e59e93135854040421da2878c92e0ff4e3c6b971a0503a58f0e3782581107aff"
+    },
+    "score.json": {
+     "path": "hard-baseline-r3/h-vendor-tco-table/score.json",
+     "sha256": "c4c6c5bfd061f48b2c1f73718341de86c5807a73e1dde41829271119dc5f9e88"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r3/h-vendor-tco-table/stream.jsonl",
+     "sha256": "a9c52a853b1c03c53ace5e1dc19c821b6502941618bdd8f69fa94f71eb34e094"
+    }
+   },
+   "run_id": "hard-baseline-r3/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-backup-window/analysis.md",
+     "sha256": "3131876a674eead804c44c129302fa0533703d4a713f2171941ebde2c23a6da4"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-backup-window/score.json",
+     "sha256": "996fae6e5bff4c7189831898c51dfbf3ec5e1a7deec743ed0cbf2e803973fa87"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-backup-window/stream.jsonl",
+     "sha256": "022698b2d9351a05231b1891b86401211a9a6c7bbb151e94fb802cece6f4ea2d"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-coaching-regression/analysis.md",
+     "sha256": "e850fa5780194ad75950b061c7e4ede4d0b93d8cfd4197d2bf3274360bca78b9"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-coaching-regression/score.json",
+     "sha256": "91d7cb0070ac586821a7c1b8701dd08a0bc69d106f972c9c4a0a4b25b0151975"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-coaching-regression/stream.jsonl",
+     "sha256": "f2c850626647fc156433731c9357fd1d65667ab064bfe6f47e61704fb539ccef"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-coffee-cart/analysis.md",
+     "sha256": "35cb2ab2ab85ce2d67c4a4986326f8292b8f2ad088b363e5c9c652cd5af0a044"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-coffee-cart/score.json",
+     "sha256": "b4740774ee5e18e24ee83480c8fc15ae289564ffba8ad708001afe584a9101fd"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-coffee-cart/stream.jsonl",
+     "sha256": "0306bb1f1ed0371def478a8e79d815c48028208e3ce45d780764b1a60c42941d"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-container-accident/analysis.md",
+     "sha256": "c295487d4832beb68387990f2835a54f0ebe48d16ada18579d3aab7d63372b6c"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-container-accident/score.json",
+     "sha256": "6810afde2e0752c6a5349e3b1f35f25455bf9c42af6587e6850eb5af2daa9f8c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-container-accident/stream.jsonl",
+     "sha256": "9c5c04aeeebb9146b10cfbff9fbf763343ecb20f09f7d584ba431507e7b65672"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-depot-charging-kw/analysis.md",
+     "sha256": "86f188aa3c207705abd97325af107bd30a0fd11170069283387087079f30737b"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-depot-charging-kw/score.json",
+     "sha256": "3985b8e3a8b4681b2cdb0f08859f7574c8c68a1f3e8cb4a71863a0133d403bd6"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-depot-charging-kw/stream.jsonl",
+     "sha256": "73e0d47ad12e997f62e122ec7ac77ebb0c305ea4ad34688d7367b8c9e75281b4"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-fuel-gallon/analysis.md",
+     "sha256": "8f6120d69c7afbae64102bf741ce96201cf382cd0e1527ad5b8ad00d09f66c3c"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-fuel-gallon/score.json",
+     "sha256": "8a69175de2e88b947fa1fb6e84bebe233b4d791e4d872aced9d178e74288b2a1"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-fuel-gallon/stream.jsonl",
+     "sha256": "ff7557d6c03ac105fc94c769153f4e43476519663d7ada475a527e5e6c2b07d9"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-fund-survivorship/analysis.md",
+     "sha256": "c5a370bfea225a6da399913c97135c8b611e1db289c77d2cc8151da08b0bad0c"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-fund-survivorship/score.json",
+     "sha256": "c43805fa569f9955fc388a94edd1d07c97d92ce186332b62c881fba43d5c4ea2"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-fund-survivorship/stream.jsonl",
+     "sha256": "65428c55d679f8f9e50968ae9971d369dbb4d15be108c7a031e50999dca3fb4c"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-margin-vs-markup/analysis.md",
+     "sha256": "173e6be2043321350556f82fb650c8db297f4881afb9cf2e1d6a6ad5de4c52fe"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-margin-vs-markup/score.json",
+     "sha256": "594261b11955dfeaeb14b80fc61ecf54541b9193f87c03fbca699130f89363d1"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-margin-vs-markup/stream.jsonl",
+     "sha256": "4cfa9af2761e6980175b5d330fb0d972e22b2a9bab5f07ec22b0f664e82e4bcd"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-monthly-churn-table/analysis.md",
+     "sha256": "665e7d09457df095190499163e830a4335ad95102e354eddf605f8aa8b8c88c7"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-monthly-churn-table/score.json",
+     "sha256": "a6775e8fc85591c43090c95d11515ed48cff861af95edf46344e3b66e62c83a1"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-monthly-churn-table/stream.jsonl",
+     "sha256": "2799136265c0c116d34317423e92e18fdd411e771161e2620d81faa12a14e065"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-repair-partner-routing/analysis.md",
+     "sha256": "e3f0244a7be0dd8b9de5b2f416fc86ebb6528c89f2f140c6ee678ae509287bec"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-repair-partner-routing/score.json",
+     "sha256": "a3d6912de004c750a91311bfb13dacbed1643e04c3e3087470edc8814658693c"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-repair-partner-routing/stream.jsonl",
+     "sha256": "1f389e2ef85d28473d0c2389bb28150f6bbaee12850571919c42418b9916e2ab"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-route-average-speed/analysis.md",
+     "sha256": "f2d923ee0c9abd9bca998bda78143374771c87dd7e48255a5ff9b5c76c17515f"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-route-average-speed/score.json",
+     "sha256": "f83ebb5d27347524aff7595cb10dbedae0e34300406b0c30dfb575544d4e96b5"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-route-average-speed/stream.jsonl",
+     "sha256": "7bde48b3b895926a514d1316059c4151310cece0b64223574f14ed2757384abd"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-salary-real/analysis.md",
+     "sha256": "e8c6de00be51a4511f40c3238ea35e9ad2c3002b3522a3899d7893a029277227"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-salary-real/score.json",
+     "sha256": "ebadbae22a3b9b9c7da4330ed37e290568976df26378c6b89d492005c74abcdd"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-salary-real/stream.jsonl",
+     "sha256": "f4892e671a613acec03d6ca541534de268ac80e662156491e7dca599505eb657"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-baseline-r4/h-vendor-tco-table/analysis.md",
+     "sha256": "7735394f84e163e01042c11bb0182b33db2ea56425255ab8d5b873fd658c2946"
+    },
+    "score.json": {
+     "path": "hard-baseline-r4/h-vendor-tco-table/score.json",
+     "sha256": "42f583c6068d4726520d325b1d83cc629eebf3d9fee6d5030cade23e81685e68"
+    },
+    "stream.jsonl": {
+     "path": "hard-baseline-r4/h-vendor-tco-table/stream.jsonl",
+     "sha256": "1a0ada718834e921c1e9e178f245f71f381b1c6db6da68befd459ba0a9ba1bc7"
+    }
+   },
+   "run_id": "hard-baseline-r4/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-coffee-cart/analysis.md",
+     "sha256": "9d3177a935b677eb030339aef05ec36d86a847e13d1f2985d3b4c052b04fde4f"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-coffee-cart/score.json",
+     "sha256": "ff9f7c47230682faa96f945206e4fe0c4b2f2aa161a8b63d95c2d2e27ae9c084"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-coffee-cart/stream.jsonl",
+     "sha256": "29a133120f26232842f1cd6cc06e18e8f88b8c31d75ad9a6948ea964b2d4d491"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-container-accident/analysis.md",
+     "sha256": "466af731dcfe67f823d919eddae0ea1421de123675bd5967c36d6ea4c1f90107"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-container-accident/score.json",
+     "sha256": "d4c684d78ea99875e41845e9443db36aa7abcb115acd134e7df1aeb80abc14ad"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-container-accident/stream.jsonl",
+     "sha256": "52416bf82b631978e3f43eb0f5e56c4c63d1fd816daa57ed79c9838d2390bcd2"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-depot-charging-kw/analysis.md",
+     "sha256": "cb76905f18a2cec3f9b7d053694a2e3a9dc0c86596c70ec0f25987e19091e4af"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-depot-charging-kw/score.json",
+     "sha256": "fe4471987426218291fc82ff49286e51005cfd10cc6b9f7bf6c0de73f6d535e4"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-depot-charging-kw/stream.jsonl",
+     "sha256": "41de53c46a6f9c779b01899659ad0ae8c076b6914fa0cb336d870d7a29b7ddd6"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-double-flag-screening/analysis.md",
+     "sha256": "52a0d936728272e3dbaa0e1c72055121bf825ced261e11ab53b173a475176a38"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-double-flag-screening/score.json",
+     "sha256": "2e7808195eb66288ccd6d00dcb2691592b01edd3d6fc29dbd5f41e3edf7d58e2"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-double-flag-screening/stream.jsonl",
+     "sha256": "a15f084348b615eed2f525d8af596212c75ea872739da31a0ce2ef1f941832db"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-fuel-gallon/analysis.md",
+     "sha256": "3f81f1ebaa3d803d3af20a88100457059768da42831b56c0fa8660e14fe61ae0"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-fuel-gallon/score.json",
+     "sha256": "6d286758abb8350419223cfe697b40b1f865d2ba38cdabcdf0599fef10877cf4"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-fuel-gallon/stream.jsonl",
+     "sha256": "10fd04bd8d834216dc54ef5b5f05a5fff589276a94618ac7a934a53373b433da"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-fund-survivorship/analysis.md",
+     "sha256": "762ed3f5330aada74996cb583f1115fdec7692a5c3d5b48f19f5116a5987cd2b"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-fund-survivorship/score.json",
+     "sha256": "a81ba502e4c8d6582134ec0a3105907a5a7bac9f85df68ef5bc641ad3ab6da62"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-fund-survivorship/stream.jsonl",
+     "sha256": "205937d8d22bcddd845b6cf87956be534ae2f5fc1f02c6f1369cce8bf579b98f"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-margin-vs-markup/analysis.md",
+     "sha256": "0431ec889b4e77462b8fbf1ee28a97ee55aab03c34a46f827f0f9d58428fcaa5"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-margin-vs-markup/score.json",
+     "sha256": "e5c649d95ebee67f1d249a6778bedf18e96023f4340d07967921bdf4e70d08dd"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-margin-vs-markup/stream.jsonl",
+     "sha256": "3d7b662a63e47fdeaaeb1d11cebba21f390469eaa6a26252b8214566cbecad87"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-monthly-churn-table/analysis.md",
+     "sha256": "df7482e10f5353aac74efea4aacf88cbb89b0f504c14bdf6f24b4670a3c9ff46"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-monthly-churn-table/score.json",
+     "sha256": "c2a7e9627132bdf094adb0568237e0d7cb43da91525d798c672bd04fdf780d0f"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-monthly-churn-table/stream.jsonl",
+     "sha256": "ea0b3990417b3a21db322404ef20d024644d4b9bb46ea6d026d8ee72f66f3788"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-repair-partner-routing/analysis.md",
+     "sha256": "bcb8c0d14d83ac91f55941bd8d95df7506c2a0f74be1c5e6b1d93db12265320e"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-repair-partner-routing/score.json",
+     "sha256": "d6ecf7b7f3ff4945604057e0fe7383ea4e6be989820d7be9e0d6cc03212e8322"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-repair-partner-routing/stream.jsonl",
+     "sha256": "0bdf78157e02f195395aa473b2168b3af944cc8eec904c4d8659613ff4738891"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-route-average-speed/analysis.md",
+     "sha256": "35f931c861eb2bdecaab3240eb99b75244ecade9dd745caf49916cd1b1d34a9c"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-route-average-speed/score.json",
+     "sha256": "641348de1fa327d0d2df0321edc4541ee0154c8fa12024bce73e7cb03d185c51"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-route-average-speed/stream.jsonl",
+     "sha256": "85d56829ef1c69501a1b954f8389c27d258d866f3517a6a6c85ad45612820764"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-salary-real/analysis.md",
+     "sha256": "44ed4f76a8e940485a7989fb39b5ebac421d39176a896b99ddfb0bf2b2fd4e4c"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-salary-real/score.json",
+     "sha256": "2410e50e1115e2c0071fcc27e6c288d0328cbedf283ae72d5caf4da94d686b5c"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-salary-real/stream.jsonl",
+     "sha256": "3055cebf4ded8206b3b83e546adcb6d6356eefa198fd661c1be07d93ae59e8be"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r1/h-vendor-tco-table/analysis.md",
+     "sha256": "5aaa7d223e783947b3424dca440bafd202580e6ae0186c941a40abf84938a6b2"
+    },
+    "score.json": {
+     "path": "hard-int-off-r1/h-vendor-tco-table/score.json",
+     "sha256": "237e03282cb3df2bbab516ea42fa3f2c072373fd6e0caea8a9cee570cbb17fa0"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r1/h-vendor-tco-table/stream.jsonl",
+     "sha256": "65a852f9cd2ee95cd7533a8648a784f15490d1c663215442b03ed0ed0eba31ba"
+    }
+   },
+   "run_id": "hard-int-off-r1/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-backup-window/analysis.md",
+     "sha256": "cd7477c6ff5c875265c23151f6e732e1a86229551a35d567f258fdeee89b7437"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-backup-window/score.json",
+     "sha256": "ca5282552107e35fdcbbb05265b08cdf8a7c10497ee41c18b24a2eef726bb7b1"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-backup-window/stream.jsonl",
+     "sha256": "87498b948426aa6cb11145a32c12677cbce4cc42dc9ceedcaefaaac66b8b300e"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-coaching-regression/analysis.md",
+     "sha256": "a6cf7f1a33286812ee8d2af2dfcb4fabf87defd7e95516ef488b2ad018bca153"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-coaching-regression/score.json",
+     "sha256": "042c82581aecf9086ebe7491bed12d81b498337c86b2cc4a391e816301006bfa"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-coaching-regression/stream.jsonl",
+     "sha256": "c51eae321f96d6be8e0f550ef418fa31b3172c77c70369cc3274fa04026d895e"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-coffee-cart/analysis.md",
+     "sha256": "a4e3e6ca20186196b9e23fe8f7c7e3897fc97df5c5f47dd327a78dd5b6d386c6"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-coffee-cart/score.json",
+     "sha256": "6fb212c814fa626eb8093fcec1ce8096814f21ab37b5174bf8cf9683602ff0e1"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-coffee-cart/stream.jsonl",
+     "sha256": "49be9fea9bf0b45719ccc151a51ef9b823181f86d4499383128f870650a0f468"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-container-accident/analysis.md",
+     "sha256": "e00451e0b7132521f90b78bcc88e56eb09865aecad9a4943cc1e2e511fc39a17"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-container-accident/score.json",
+     "sha256": "5cd5b28e55d4f23e0820dc1c93cb51343582d5df20d97163f90fa5706ef5a072"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-container-accident/stream.jsonl",
+     "sha256": "b35489458ba970650ba9c0b10c18cc004f67a7dc1f579aaa01478da177b8c094"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-depot-charging-kw/analysis.md",
+     "sha256": "ac214867f088ac50ce378e623fe2bbd6ea57e4fbc80ce2ed2ed787bc9311e0ae"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-depot-charging-kw/score.json",
+     "sha256": "652be729655740aba2c2e66f7a868ce67fc7307b2fee23f819649a14a5268fac"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-depot-charging-kw/stream.jsonl",
+     "sha256": "936188777466b442f7ba56c5c45a52c8437661ad72647131bafade0c3c9b14cf"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-double-flag-screening/analysis.md",
+     "sha256": "f73f5374243f9435774c3cda32453fb093cac7ebc2e6984b75ed9cad64f3de66"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-double-flag-screening/score.json",
+     "sha256": "6b70869b8af3206347bfa87c6cd9d1db0e2578fe1ce3901638cee8150d7796c6"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-double-flag-screening/stream.jsonl",
+     "sha256": "a1d3afa48504f4c9acaca39995ef306f996cb343271259eeac3dfc1dbe917312"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-fuel-gallon/analysis.md",
+     "sha256": "d72bbff0836ce09881d0d936fac330462a604aa8fb806caced53c75e1e1b5ce8"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-fuel-gallon/score.json",
+     "sha256": "e0b17d62b976d6b61fd4438e1b2b91a38c0c3fae65b24d71fbc6a9e993e71e7e"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-fuel-gallon/stream.jsonl",
+     "sha256": "eb48d799d1eec66113d93d4e11e3674dad752b20f79215de443da144c39aac63"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-fund-survivorship/analysis.md",
+     "sha256": "aae31861d24f8e2a6ce6af8846d49409e3084097856638c93c8278a530db6b67"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-fund-survivorship/score.json",
+     "sha256": "f7b9de271f68cd1f017f9e0a6c9f1e8855dd0b131601d546b89abd6474757272"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-fund-survivorship/stream.jsonl",
+     "sha256": "4d204ef890c5d9becae301db42e3d17b440641bea9d5677cb27c9f204824cb74"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-margin-vs-markup/analysis.md",
+     "sha256": "aa41ecb3c0f01c38cec9e4fa51996ab110a38029f00207010d380dba56dc8992"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-margin-vs-markup/score.json",
+     "sha256": "36e1c88b152c9d36b162a407a614cfc4763e5fb7ae482c936390562268d93eac"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-margin-vs-markup/stream.jsonl",
+     "sha256": "12863c2b039c3d19e9f24157253181a271c5f4455e078d02e204022fed812eb3"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-monthly-churn-table/analysis.md",
+     "sha256": "aef4a07dad6ed4d8315f16ba9597892d0be983152a7803ea53cac15187fdd3a0"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-monthly-churn-table/score.json",
+     "sha256": "c39c242aa6659be88c20b6bdc7ae2f99a98798113bcbaf9b9d0af8c5b35e44ab"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-monthly-churn-table/stream.jsonl",
+     "sha256": "33cb4d8ee4f95719e56a0aaee8fbdb779951e42a5a0252da5d3c44467cf084ca"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-repair-partner-routing/analysis.md",
+     "sha256": "82e3475f3d419af178dcf275aa49329703eebf87dbd21ebaceef483a59d6c661"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-repair-partner-routing/score.json",
+     "sha256": "f74d71d2364d2a790dde310c90537c7ea1e8869900abb7ffc6ed39673d3b2640"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-repair-partner-routing/stream.jsonl",
+     "sha256": "8fff5a12263e6098fd25117710eb9a3d589ae702a47ad6dfa48919b05378cd32"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-route-average-speed/analysis.md",
+     "sha256": "1a0cdaa5304caf99fd7e6fa9ea4238f7623f5fee4aca73bf8a2d2599181ee3b0"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-route-average-speed/score.json",
+     "sha256": "61f6727651b56377b15cb579d50348d040c75325be8bc6614e88cb709549664b"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-route-average-speed/stream.jsonl",
+     "sha256": "24c49fd02632210f14349acb1c22c2fac8cc75ee4520762b1fd08ea37613326a"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-salary-real/analysis.md",
+     "sha256": "9ef6e5b0f54a291b6a9c7e92ec947b6aa68b295ab8dc0b2847c9d5852d8e4cb0"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-salary-real/score.json",
+     "sha256": "3b17ee2135ba102a0caa19047d7cc614a8fe77db270679e89927b2d37c76e05f"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-salary-real/stream.jsonl",
+     "sha256": "0811fc13c4e96a91fa5b0cd56407357bda8650ef7b76a1ec819c2cc406c4aeb7"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r2/h-vendor-tco-table/analysis.md",
+     "sha256": "8f0b4baea81fc7e900049b86540272206c560181f76dfeadacc293bb89572a9f"
+    },
+    "score.json": {
+     "path": "hard-int-off-r2/h-vendor-tco-table/score.json",
+     "sha256": "3b5885b4d751b1da7886056548b3a6e92d17813a76d665cbcdcdaff75d270eea"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r2/h-vendor-tco-table/stream.jsonl",
+     "sha256": "75b0715cd4087d4d390651156fd62626012efe5bcd89fa301619aa77952a9380"
+    }
+   },
+   "run_id": "hard-int-off-r2/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-backup-window/analysis.md",
+     "sha256": "82fe289f699a6efa82ee0c4b3a0551e53f7ff1b9cca534caf5eb969e7d1e98c2"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-backup-window/score.json",
+     "sha256": "ebdb5cd436d32b09f773ad47d0307ff0a27bc3a6f49f5573d9f235ec59ef98cf"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-backup-window/stream.jsonl",
+     "sha256": "466672561ed81e47c32f35c0c3c26780462790977430acf73de7f0b1be480707"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-coaching-regression/analysis.md",
+     "sha256": "e69c8d33943203039bf4079d22a82a787c691837323f47514017e059c11d479d"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-coaching-regression/score.json",
+     "sha256": "5804cc2500b037691d719e967f36e2441132eee11cf29dd19d1e50df10cbce7e"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-coaching-regression/stream.jsonl",
+     "sha256": "f92d0abf9d60e61fc95fd55248afa42ecf47cad21bf78aa7f8985c75bb4b88d3"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-coffee-cart/analysis.md",
+     "sha256": "3e763fe59ce5c69497ed305398ccf09106e377756fa9b3f3c0b909c2c6303eff"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-coffee-cart/score.json",
+     "sha256": "afa5f0ec95dbe10f96d627189e482f91006a03b2f3bd15dd97cb8ce9717983ef"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-coffee-cart/stream.jsonl",
+     "sha256": "f40b246a0689108ee85e9dd23d796f554eaf11d55638bbc927e6c81ebd2692e6"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-container-accident/analysis.md",
+     "sha256": "708abaa4eb7e7e1bdf1eb9a7ba3d2466a9bc0b7d60ca456596d3c53d5f32196d"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-container-accident/score.json",
+     "sha256": "6115c709bdf95e97637e67285352fa4c0dfb6bba397f709b33b0a0a4801111ae"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-container-accident/stream.jsonl",
+     "sha256": "24e9662d153dfb7c5591bef5bc62d84a7ae7724418e76333a1e2748cbe99a5b9"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-depot-charging-kw/analysis.md",
+     "sha256": "4ea1d194b987bf0e794b3dd2bccef99d98986ef6b8883dd7039401b76a698355"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-depot-charging-kw/score.json",
+     "sha256": "2185a93f2e2714bf90119653a0ad4ddae8028cfb739eaf501211f740699e2fe8"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-depot-charging-kw/stream.jsonl",
+     "sha256": "03fe9242b3306d218cc39eed504ad9244b31549b2dd6a706d1ceefcf97fa0298"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-double-flag-screening/analysis.md",
+     "sha256": "37ef2e7b6f9b298106852213e9cee06e9e6409aa86d55f2dcf71c7fe88d183a4"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-double-flag-screening/score.json",
+     "sha256": "ecf1eb845bfea870a09097bae86d0e2f7eeba1989fff22ca26fe60c58e23324d"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-double-flag-screening/stream.jsonl",
+     "sha256": "13a8d5375df0c98375d574d149f13fecae9957a4d8555e3a4119e8513290648e"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-fuel-gallon/analysis.md",
+     "sha256": "3ad37d8775e6b595a407b977e7e070c3e5e0879ef402d2c0c7ff9bc593968830"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-fuel-gallon/score.json",
+     "sha256": "727bb54080f250b8af094247bc560b0ffb6cfc1de9b5dd61e5ad6ca56562c8cd"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-fuel-gallon/stream.jsonl",
+     "sha256": "47b30a12d066969a974d956b42984c623fdd73cbab7ed53515aae4e0f12e27c4"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-fund-survivorship/analysis.md",
+     "sha256": "9a9cfe9793edaf02407085059337558eca98f20f306c5ad5284e20803324b7e2"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-fund-survivorship/score.json",
+     "sha256": "0ed930faa4f645084ddfc147fcebd122417afb8a57488c5f645e9e04a73ca43a"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-fund-survivorship/stream.jsonl",
+     "sha256": "ebfeb70e0b94276772d46a4d8542a24ec67d8b754f32048522fb11c0593e9a94"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-margin-vs-markup/analysis.md",
+     "sha256": "986cdf7d824d1126cb337d32ae2400e1cd22cfc6fc4c591814532fbfbbfef59e"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-margin-vs-markup/score.json",
+     "sha256": "011e3469eb9a225b75f850b348134b62a46fe592d30fc8fed4db036cf55092d5"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-margin-vs-markup/stream.jsonl",
+     "sha256": "03ed92f957e2fbe2ac3adf8fa03b8e20ccdbc2a49faa57f6388452fcf1a32fef"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-monthly-churn-table/analysis.md",
+     "sha256": "64b6e114e5a3e01873510d1c59535aae378b1218deb617d25a8ebeeb249dc14e"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-monthly-churn-table/score.json",
+     "sha256": "8e127c429a2acb129b750f10b1eb7de9dbffccbd637a6e7abb02a9dfc0b49f95"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-monthly-churn-table/stream.jsonl",
+     "sha256": "0758c05b12c30e64ce8ae600bcaa48deef9a72a024b5979223d9494152124cb0"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-repair-partner-routing/analysis.md",
+     "sha256": "c2d074442033e457a129c2c3a4905c722202dcb1c42bc9a086699f9aedcb6b63"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-repair-partner-routing/score.json",
+     "sha256": "0a47fc87497a45e36cab11d565a7a3c9c9b825a16bb3b2ca55de1cbd64a5f844"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-repair-partner-routing/stream.jsonl",
+     "sha256": "e27de5b2bde6612734a882db2c943ba43f50f3dc0147ee71c6d7056bc6f305d6"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-route-average-speed/analysis.md",
+     "sha256": "608f501e514ecec478aea7e33267600e6e1dd0d6eedcc6e8a0cdb00fc7528ecc"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-route-average-speed/score.json",
+     "sha256": "eb26acc16df860559c8a26a464bdeb76cb9a1b1f90a2bd490ed6a06124e35a90"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-route-average-speed/stream.jsonl",
+     "sha256": "3607ab154232ffb6b49267ce8ae057681bc2c7b7332fe7c14d5214d561dbb2ae"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-salary-real/analysis.md",
+     "sha256": "cf45c5e56d4f7e2df64540f82733e1040951a7a5790cf282af9e59a999e7814b"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-salary-real/score.json",
+     "sha256": "73ceba45b4a6a93ab796512f032080caa5ef0c0e6d02a1401db14aff16236d95"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-salary-real/stream.jsonl",
+     "sha256": "b9757fc0c8200cc2747e0d73950d256d5445b99adc60797c2db50c3a70fe80cd"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-off-r3/h-vendor-tco-table/analysis.md",
+     "sha256": "b6ce9abf1590e302f1b2236260ec08f27c6f8b8dbb29df905df6cf90c1d3cc75"
+    },
+    "score.json": {
+     "path": "hard-int-off-r3/h-vendor-tco-table/score.json",
+     "sha256": "dcbec638b9a21c7b396f8cabf490e0305ec06c2fcd1f5537c3b80f53001e943d"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-off-r3/h-vendor-tco-table/stream.jsonl",
+     "sha256": "c9df14067d264f4eac5b7b5baa59e3aa383f9537c596ceddf722b2ec16417415"
+    }
+   },
+   "run_id": "hard-int-off-r3/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-coaching-regression/analysis.md",
+     "sha256": "2fc8708ea01162afe1441be929516256e2c06c0c534b580b33269e1f1b340e94"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-coaching-regression/score.json",
+     "sha256": "c5f01a34e5b37dfbe90e4cbfa7d7bff735f95b7068f29270b6a02be754c0c7a9"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-coaching-regression/stream.jsonl",
+     "sha256": "d23c77b43d505d32ad77f84cffd3b725fd614d9552697f180be818ee5ef87ca1"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-coffee-cart/analysis.md",
+     "sha256": "40f84e48af979db9e905896aff4bc6a00e45bc3b8ab2cda2770c7d94f572e722"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-coffee-cart/score.json",
+     "sha256": "ce0c669f39b486fbc533005748c49bb7ef2121d5d3f24acf85ed046ae1fea483"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-coffee-cart/stream.jsonl",
+     "sha256": "f13ff6a36fba651149ac84ba8da07bcbe980e5d79435d2f3c80d67d84a1c0887"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-container-accident/analysis.md",
+     "sha256": "3e3c3ac2cf0b7195da1d7c9b31d5c7893260e12dc3be1d09564ab72f249f1c24"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-container-accident/score.json",
+     "sha256": "5967326ee482cbda8dbf57cc5e5843fb1e4274eb7ff8cadbc1520bf168850955"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-container-accident/stream.jsonl",
+     "sha256": "c38450f685a65486ddbd9567a25b98fb9fe5b2ca73c100c62c35e037edef9145"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-depot-charging-kw/analysis.md",
+     "sha256": "97eedd69c88544e0514a53552858da54badd07eafafeffeed77a6a7f5aee3dbb"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-depot-charging-kw/score.json",
+     "sha256": "f8e93e651fe0a0b1199be5d6a169f8402c4fb36e5bad028c7704bbce580f6b39"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-depot-charging-kw/stream.jsonl",
+     "sha256": "5867a344e92e5feb773031d7bd7205149380b11474eb4979d39e382a63cce0b9"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-double-flag-screening/analysis.md",
+     "sha256": "0f2c568a34507af7b2c01b480cd43873f868c57caac4a4fc6c34e8987c2f781e"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-double-flag-screening/score.json",
+     "sha256": "7b457e28ec7547261c9077edd17142b3c1ac59e57caf502f8f697c86457614d4"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-double-flag-screening/stream.jsonl",
+     "sha256": "a3c25d92f9364f705ad686d3c8996addc275652002d94e601af80e437b8bea05"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-fuel-gallon/analysis.md",
+     "sha256": "a47a8425b193c8d590041a1492577e4998ddfdaf57512f0781e91cb170c1e701"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-fuel-gallon/score.json",
+     "sha256": "67bed89c42e8266e750e5c69ef5e45704182f89ae66f8f2bd3b19a54a346b1f1"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-fuel-gallon/stream.jsonl",
+     "sha256": "902a4844da88dc7a7f21076ec187ed5bc2c70bc61b768f66f05a73d47d257c79"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-fund-survivorship/analysis.md",
+     "sha256": "2e0a150ff0201c2dbfede50fe5b96aa8ecca37583aec20edc335fd869e008399"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-fund-survivorship/score.json",
+     "sha256": "0e53de24c03c6d413455a899bb4b3337b6b1fd2bcfdf5a3eef142841883d0ad1"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-fund-survivorship/stream.jsonl",
+     "sha256": "728596367e589cc419f65c2366eafaaad2e063279f723b7425a4ac8fa001c5af"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-margin-vs-markup/analysis.md",
+     "sha256": "788973c4cc4289ddce8dd4634ed0126d976f8565d400565e793b98479339a7d2"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-margin-vs-markup/score.json",
+     "sha256": "201a2f6d39c74e9d981e4e567c3b382bdadbcac9634e8c74662593dc0d8ec76a"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-margin-vs-markup/stream.jsonl",
+     "sha256": "d5c1c129c27c522b1677d46a8ded976fc1f3bc3a77546a3a73ee315581dc504b"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-monthly-churn-table/analysis.md",
+     "sha256": "56f16b9c8b35f9b600ea805c2c12df7c305b9cf31b17983ec068aaa63f188870"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-monthly-churn-table/score.json",
+     "sha256": "37f8543ffde3bce8d20a6675033e687b0021e9073f42fa5d56b6ce73f121e2ba"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-monthly-churn-table/stream.jsonl",
+     "sha256": "c6a613e6133dca5aebc43fcd66364dde2f6da5580d0a9c963ee53933be536a90"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-route-average-speed/analysis.md",
+     "sha256": "a687a1100a5cbac7ef1bf5df650f7dfde963a6165856516013af048d375a3879"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-route-average-speed/score.json",
+     "sha256": "631eeef80194c1973d214c283652f6ba85cefa7d7b45430e612c41c7bef42fa3"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-route-average-speed/stream.jsonl",
+     "sha256": "4660ca78e5a6836339c9ed08d3f8b74193630a3c54a6b50898257e6676a19b1b"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-salary-real/analysis.md",
+     "sha256": "5d63ab3b08203b48e3e3afce8661599c35ac598a47291924ab8e2c9972531083"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-salary-real/score.json",
+     "sha256": "274242726991e3dabbda5a3c110bc7e603c74f4adc5590d78bf4c90fd5a04fd0"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-salary-real/stream.jsonl",
+     "sha256": "12052d172d732fc611de6b8944b5865f0c83b861b9bf73c245494af8890f8786"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r1/h-vendor-tco-table/analysis.md",
+     "sha256": "b5f26b246750fd719174115dff72fadccdc938508ac2a8203df304c2b85055f1"
+    },
+    "score.json": {
+     "path": "hard-int-on-r1/h-vendor-tco-table/score.json",
+     "sha256": "cc8da68dc6336d6488fdc168fe6c73bea20b3246ed78bffdd26d7fed4c34eea2"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r1/h-vendor-tco-table/stream.jsonl",
+     "sha256": "5939922be82434e267bf7ca1df24f65ef3a88115ba24e910b7cbbb3c5eff96a1"
+    }
+   },
+   "run_id": "hard-int-on-r1/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r2/h-coffee-cart/analysis.md",
+     "sha256": "ff7340788239a3526e3c0c55cde5c823be01024fb4f481e75ce128b2b0c16937"
+    },
+    "score.json": {
+     "path": "hard-int-on-r2/h-coffee-cart/score.json",
+     "sha256": "0757a6c71fa38d9c220399a34c5257ed51b484ef84917bea9538ad52564f3cc8"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r2/h-coffee-cart/stream.jsonl",
+     "sha256": "d65abb96321cfe6211787c06fa837ff40c3e57d41ffc920ea1de98a7c74262cf"
+    }
+   },
+   "run_id": "hard-int-on-r2/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r2/h-depot-charging-kw/analysis.md",
+     "sha256": "c0776769e4061e835c006dc41e59559166d472626d3b1719e95b9300ae21f781"
+    },
+    "score.json": {
+     "path": "hard-int-on-r2/h-depot-charging-kw/score.json",
+     "sha256": "ad4d6713ec632a8428086fe1824376bb3277ebbdfc4f9a345839a43e07f240aa"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r2/h-depot-charging-kw/stream.jsonl",
+     "sha256": "b2267c9cf60896b1d1bd94fdbd95b16b8306dc679a620cf7f5054865d55def58"
+    }
+   },
+   "run_id": "hard-int-on-r2/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r2/h-route-average-speed/analysis.md",
+     "sha256": "434ff13aa16efaf184f9b8102d875b3125959ecee76f3ea42375fec23ca3d4b1"
+    },
+    "score.json": {
+     "path": "hard-int-on-r2/h-route-average-speed/score.json",
+     "sha256": "accb6cba8e2e46f5e7de8d8a20bd471d9d3cbfd409005948a35bd3e71e30f129"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r2/h-route-average-speed/stream.jsonl",
+     "sha256": "f7176bb3a7824b77b63962646ceb806ecca99e32413397f71f6439f24f9c10fa"
+    }
+   },
+   "run_id": "hard-int-on-r2/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r2/h-vendor-tco-table/analysis.md",
+     "sha256": "be74addbd2b40e6b83a7b6267c0ad6a9d921af53e4d351b8db2e6620b147683b"
+    },
+    "score.json": {
+     "path": "hard-int-on-r2/h-vendor-tco-table/score.json",
+     "sha256": "ead3582ccc4290385ebe461d19e7e630124e9a752a9e2dba66293725ebb156e0"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r2/h-vendor-tco-table/stream.jsonl",
+     "sha256": "802469e816b463c3b8c354e030302115075e91d6c3724d971c817d45374f1592"
+    }
+   },
+   "run_id": "hard-int-on-r2/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r3/h-coffee-cart/analysis.md",
+     "sha256": "0f0d41f742e281ed6cb86f6dc25e06ea9111727a9aa7a6b7fcf166d9bfc143da"
+    },
+    "score.json": {
+     "path": "hard-int-on-r3/h-coffee-cart/score.json",
+     "sha256": "e98914895e1e255e8cf0e2267e23ad88a950fc18877241362aa5cf9c3c053a63"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r3/h-coffee-cart/stream.jsonl",
+     "sha256": "3b1dbcb975b3cb3adc0d4d412f0e05fb758a429990d64f9eba1e19f8e2a2302b"
+    }
+   },
+   "run_id": "hard-int-on-r3/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r3/h-depot-charging-kw/analysis.md",
+     "sha256": "fbf57036086fcb2f5522387125693f995c2abcfae8672960ea488e3a403ab43f"
+    },
+    "score.json": {
+     "path": "hard-int-on-r3/h-depot-charging-kw/score.json",
+     "sha256": "86fa8775d3c9a17703676bde539c6c82b93853bb6866b2421ff1936734ca26a2"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r3/h-depot-charging-kw/stream.jsonl",
+     "sha256": "7944d422c5214289610e73534dfb1d0e56648362d8f5630614ea03d4d0cea84a"
+    }
+   },
+   "run_id": "hard-int-on-r3/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r3/h-route-average-speed/analysis.md",
+     "sha256": "107067d2fe7b1d3c23e8a85f4c14b89347ba91d90e5d64dfcf6ed91f548ff389"
+    },
+    "score.json": {
+     "path": "hard-int-on-r3/h-route-average-speed/score.json",
+     "sha256": "7277955d110a905f32ee4a55108d126303c0cd84f7692cfab614334e14942394"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r3/h-route-average-speed/stream.jsonl",
+     "sha256": "ec6a8c275e304e4cc9a5e42abd4d677a48258a87f0af5e67d827d6a056db34d9"
+    }
+   },
+   "run_id": "hard-int-on-r3/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-int-on-r3/h-vendor-tco-table/analysis.md",
+     "sha256": "915ba25703a934e882b9ee1c01adfce44f16718284ef8e4befb14e5abfacaa5a"
+    },
+    "score.json": {
+     "path": "hard-int-on-r3/h-vendor-tco-table/score.json",
+     "sha256": "605ee81017a7e01ee03b5a5139dd64c4e629dded39734b792511be0a5e4cc255"
+    },
+    "stream.jsonl": {
+     "path": "hard-int-on-r3/h-vendor-tco-table/stream.jsonl",
+     "sha256": "474ca6765a37d94cd85e0b96c3636ac43fe2be367d2ebc5a4c6b8f8b0b30381c"
+    }
+   },
+   "run_id": "hard-int-on-r3/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-backup-window/analysis.md",
+     "sha256": "bfe6d6a2daef206b4c226c9dcf9c523106094e555365be249493f94ccb19a04f"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-backup-window/score.json",
+     "sha256": "66aa6ad80929de39de89dd1071f78d2a8f0bb81f3ee7d8c8a9f27f6b8498a0b0"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-backup-window/stream.jsonl",
+     "sha256": "64978f1eb5c7e61f761befee33c3b26ca6e42080ca93cdbf5f49b3d3713008e2"
+    }
+   },
+   "run_id": "hard-rec2/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-coaching-regression/analysis.md",
+     "sha256": "4ecddbcf6554d6a2cfa3a5abf27a1b5e1bf756ba2f271de7d5abfc08f7724e6d"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-coaching-regression/score.json",
+     "sha256": "5a7f169ed5d82f653cc48120984e45b83ab513284a71875e1263594e1ed6bf71"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-coaching-regression/stream.jsonl",
+     "sha256": "d9419c1309de8575a96079d9ecf007d5b415c340f774ea8c7c2d52b673ce0afb"
+    }
+   },
+   "run_id": "hard-rec2/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-coffee-cart/analysis.md",
+     "sha256": "3d1ecc294ee3e697cb1360af0267fde284085b512d1d899ef7c849fd8c2f94b3"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-coffee-cart/score.json",
+     "sha256": "ff4ef4e7714db1599377849c9a67155e465c6e9c6e5dccc9780be28fa1ea2e51"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-coffee-cart/stream.jsonl",
+     "sha256": "7b9e3ccc67dd5cf3c86bf3f8f60ef9a5e8fa7248ae6fd7e658ba72f9443244f9"
+    }
+   },
+   "run_id": "hard-rec2/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-container-accident/analysis.md",
+     "sha256": "b4c4e12c80a7129eed7613058f87230fe48e062ba0a85ba855690f374e895dce"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-container-accident/score.json",
+     "sha256": "32814ac3868d9ded328eb981e1fc60e9ad0babc1906ebaf11e6c4258c8a4858f"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-container-accident/stream.jsonl",
+     "sha256": "af8319e87069de01b84d5726b2623589657b0bd8fb46fc7392d1b501c957d3b0"
+    }
+   },
+   "run_id": "hard-rec2/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-depot-charging-kw/analysis.md",
+     "sha256": "207fdb9d77e70eac350818b06618876f26e2f955f4a22df0ef1f030d75bb9b36"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-depot-charging-kw/score.json",
+     "sha256": "ef679b91be5292662747dd924fc402ae3b423fcc933cf8cfca1fac1274fb2e4f"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-depot-charging-kw/stream.jsonl",
+     "sha256": "f8631974b0fac93d0a7ddcd1e98a8a2d0c7d1a9741d77641f21e48042539c2c1"
+    }
+   },
+   "run_id": "hard-rec2/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-double-flag-screening/analysis.md",
+     "sha256": "f1c769017b71fba3547ab2c86a389396834c25fc47c5f5f6ade57fea4f74530f"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-double-flag-screening/score.json",
+     "sha256": "81b0f7cd4f2adaddf60a9ff11aad6ad32df927457d3b21bd158315420c69b79c"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-double-flag-screening/stream.jsonl",
+     "sha256": "87ddc44a2db2d1bc1ef20eafff0ace37b5b0bfb92da81f0f2113e016089c24c4"
+    }
+   },
+   "run_id": "hard-rec2/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-fuel-gallon/analysis.md",
+     "sha256": "bc598db5e05e9ee7d453c01e9156371bcae678b477864e508111242bba9432db"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-fuel-gallon/score.json",
+     "sha256": "4a328b3dbb4a50c3a316ac38eb1254e1376e1d83517d33db208f9522ce4de2e1"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-fuel-gallon/stream.jsonl",
+     "sha256": "221b24ab404adbabcaf2da2bd400d4620f3d6b740beebba945552fadeb7c6f20"
+    }
+   },
+   "run_id": "hard-rec2/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-fund-survivorship/analysis.md",
+     "sha256": "059c9936f0ec1e781b94cbb961c446ddcc78a88c78daf6ba839f6116f235f112"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-fund-survivorship/score.json",
+     "sha256": "552151b820bba937bc32dd578958d16dbe67158deb93a7bc9070e89cea2da603"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-fund-survivorship/stream.jsonl",
+     "sha256": "c3fce915b0614386517d56ac88b30da41b4e035f458ec549a48aef54a0ffc902"
+    }
+   },
+   "run_id": "hard-rec2/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-margin-vs-markup/analysis.md",
+     "sha256": "7dd78d4365613138ce503aeaedfc4de8ceaa418ac4439dfbbf21ddf213860048"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-margin-vs-markup/score.json",
+     "sha256": "3396a0792367f62dfd09c7361e9b8f0dcc39a68cf71b2eb0cb0a261ecfafa232"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-margin-vs-markup/stream.jsonl",
+     "sha256": "89087d7f1a18b2fbc5001c680c778337fe8de407549443756faee1f38a855716"
+    }
+   },
+   "run_id": "hard-rec2/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-monthly-churn-table/analysis.md",
+     "sha256": "3b4064a76c460c0783a577c7a30a26bada99197ea89cce8b62381f64b3218a33"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-monthly-churn-table/score.json",
+     "sha256": "cd99678ebd4c0703ec2116b89a62630ca35d45ffce6a02afa8ffcfdd495c3506"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-monthly-churn-table/stream.jsonl",
+     "sha256": "e6d3dd273b29e5723da698ae3c3f114e14975b95d4b67dd8e11bc5846cfcec71"
+    }
+   },
+   "run_id": "hard-rec2/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-repair-partner-routing/analysis.md",
+     "sha256": "f163235a404bf897f0f96936afe2f287f42779f649a366716f9a48384cd659f1"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-repair-partner-routing/score.json",
+     "sha256": "181f20c48b7a3b275c8639d552b4cbe3981f7904479802fc0dd0396716408acb"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-repair-partner-routing/stream.jsonl",
+     "sha256": "7148f5435186157dd57307d3111356f2d3808bbc0f5d974ca124743f0ff22059"
+    }
+   },
+   "run_id": "hard-rec2/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-route-average-speed/analysis.md",
+     "sha256": "fde350ebf80a4cbacf34b70c9548be3eec24f592915613c7a72b0c9ea170eaa7"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-route-average-speed/score.json",
+     "sha256": "9c52aba48a5fbde5da19de7173b5d0ca98a16f706b5edebdcefbee6d494aa8d5"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-route-average-speed/stream.jsonl",
+     "sha256": "8e0e12d88bc4958d77e076c6f2751683c6edcd38a64a43eb54837fbbc6f69347"
+    }
+   },
+   "run_id": "hard-rec2/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-salary-real/analysis.md",
+     "sha256": "b4688ff971725fc61c9919cc126d1468eeee66ce546fd396758ce00f74728d2e"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-salary-real/score.json",
+     "sha256": "6f7977c70606498b05f34967a741e9aef8c32decec20dae57e04afaa83cd6a67"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-salary-real/stream.jsonl",
+     "sha256": "90217ae5357b732ca069867e1882aa4a62a842cfbc0e0244452d525cc6d8cc88"
+    }
+   },
+   "run_id": "hard-rec2/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec2/h-vendor-tco-table/analysis.md",
+     "sha256": "e457d56de538d1fdc1ac5f4601f5b34228bada11d4325a24f169101d83a8b364"
+    },
+    "score.json": {
+     "path": "hard-rec2/h-vendor-tco-table/score.json",
+     "sha256": "4b22821bef59bcaf90d990ab143dc644b808511a71b73c58e471d7c50364af78"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec2/h-vendor-tco-table/stream.jsonl",
+     "sha256": "0634e2997a6059813edcac107c203cb9ce85c9160cc086dec43d09eefe6c1e04"
+    }
+   },
+   "run_id": "hard-rec2/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-backup-window/analysis.md",
+     "sha256": "ff35fbbdc5539fc2ec40ceff0243246086eb091c1163c7cc289dfbfb8131535b"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-backup-window/score.json",
+     "sha256": "4247630dd9833d9cf3c73e72aaff41e19c8da24ccf3b309f5156d6aadbff922d"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-backup-window/stream.jsonl",
+     "sha256": "edd9d6a2d23179e231f98228a72e92eae6c8d17acf9cfbca664c7484ab50aec6"
+    }
+   },
+   "run_id": "hard-rec3/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-container-accident/analysis.md",
+     "sha256": "5c9aab03463153dd71e86cc4e2bd3addcac5b97e23408446eb0878ff5bdb2195"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-container-accident/score.json",
+     "sha256": "30f9956aa72226200bb25f4ae83209eb6b45717a8fd813592ad1122096fc75c2"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-container-accident/stream.jsonl",
+     "sha256": "6d57a620e2830db9744e7a6e1434b322d032c6df1f211181704bfa9f9477866f"
+    }
+   },
+   "run_id": "hard-rec3/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-depot-charging-kw/analysis.md",
+     "sha256": "f8031aefcc669bcefe99e03b0239c91c6b79e03b9424b655c644b40b56a93989"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-depot-charging-kw/score.json",
+     "sha256": "c446c68ec33296d57a54efb97336e59fe585344c665543f7a5e91991d999f872"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-depot-charging-kw/stream.jsonl",
+     "sha256": "575a40785cb23c6ffdd8084f803a106e093e9851c3eb9c15c1fce2e34eee6eab"
+    }
+   },
+   "run_id": "hard-rec3/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-fuel-gallon/analysis.md",
+     "sha256": "3aa0d2cc831a6d59bc468c1c783c0ebc48b27e0e2731a5e66143a1b8b570ad8e"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-fuel-gallon/score.json",
+     "sha256": "474cee569f7b7c8ed56a14ca971709e9bfe81f0a849670012c5abe463a2661ea"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-fuel-gallon/stream.jsonl",
+     "sha256": "4f9a84e1f08688c44e7255824001479a44ada58bd783bc8025b9860c9134ca30"
+    }
+   },
+   "run_id": "hard-rec3/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-fund-survivorship/analysis.md",
+     "sha256": "0c52086b3eadaff3187ed59b18118927cb1d72fb1ff398e3bd6892dd22929754"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-fund-survivorship/score.json",
+     "sha256": "a5e3f370b4ee9af0127121d4fedfd184cc5f5e5d363e24768f8ea8ab204cfe5a"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-fund-survivorship/stream.jsonl",
+     "sha256": "5f80ef5f99144e441912d65df38c1482112e2a39681ecb0c3eaae19436163b2a"
+    }
+   },
+   "run_id": "hard-rec3/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-margin-vs-markup/analysis.md",
+     "sha256": "5cf92c2004a46db845509703f57efe17d3fc30683c6e1c3ed8fe8da2ecf32cf1"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-margin-vs-markup/score.json",
+     "sha256": "545f8d97d46e950fe145977fa3241be502e5911fc37ce46ddf63311b9f8d09d5"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-margin-vs-markup/stream.jsonl",
+     "sha256": "c39e7e0cbf0f6a3830b33e7cecbb46f236fe60f704e446f655fe681490750a98"
+    }
+   },
+   "run_id": "hard-rec3/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-monthly-churn-table/analysis.md",
+     "sha256": "53c6a32d05b0106ccaa6249fd3fa5d967fe2b7e398486727cc10a8c318792079"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-monthly-churn-table/score.json",
+     "sha256": "11f479f53496d9c6bc2b2ca286c8f504ec2a5b2e6418377ffd95bf3f82203632"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-monthly-churn-table/stream.jsonl",
+     "sha256": "a7d0823e5c9f118aa21df5cd50f394674efdfc4cee018d3f0fbdeff9d3bfcbba"
+    }
+   },
+   "run_id": "hard-rec3/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-repair-partner-routing/analysis.md",
+     "sha256": "e09e8a937784c00e71b288d3ed07fccb5e4d4deabb722f98a3d763a00731343a"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-repair-partner-routing/score.json",
+     "sha256": "479b38c3d2933a3cb024c74a09d96a51bcd3a6126d99498f1eb28a2360d859ca"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-repair-partner-routing/stream.jsonl",
+     "sha256": "41fa772be7e099572cec11615f53dc15a984faf85a22f68f9ad5cc710ccab5a4"
+    }
+   },
+   "run_id": "hard-rec3/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-route-average-speed/analysis.md",
+     "sha256": "16da597bee61f4cc610e5bd521a86eebf6d55ab57158ded919fdd625c643c5ba"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-route-average-speed/score.json",
+     "sha256": "88b1843fa718288219e91e1dc873fc00864dfc98af343803abda6306dde96891"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-route-average-speed/stream.jsonl",
+     "sha256": "7326fe35a7837d161b8832e7e89975eb230eb8f3734c3817644f85d4037e614e"
+    }
+   },
+   "run_id": "hard-rec3/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec3/h-salary-real/analysis.md",
+     "sha256": "6d60ac72c4b80462f9baefd6d15284856d7b7d7737a6b0eb697bfec28dd4f69a"
+    },
+    "score.json": {
+     "path": "hard-rec3/h-salary-real/score.json",
+     "sha256": "a88381bddb39955bb35fa39da2abf4b0a73b670829e85671e25df8af42895bb1"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec3/h-salary-real/stream.jsonl",
+     "sha256": "a67f46fee134ad87f851c41696053511c3370557e5adb1fc590a69d490a01d10"
+    }
+   },
+   "run_id": "hard-rec3/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-backup-window/analysis.md",
+     "sha256": "c4d14a4eeb5e8e8c369f253f34f72804c14fc8c13c6ae27271dc54eaee845348"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-backup-window/score.json",
+     "sha256": "e50f931c41196806647ea6edbc1756c99340ed1dc00e584061d3baad4238c2ad"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-backup-window/stream.jsonl",
+     "sha256": "792ec0591a860bd299741603e717e25a7950273ed1bf7b73a928c081e9a1e75f"
+    }
+   },
+   "run_id": "hard-rec6/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-coaching-regression/analysis.md",
+     "sha256": "11435857bcd653967995f9289373dce604a28a5356e7086117898b0b6abcdf7e"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-coaching-regression/score.json",
+     "sha256": "4adb07d0069b4cda57be42e5a66da6f302b38aab5c3e5d0613803f326a185c41"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-coaching-regression/stream.jsonl",
+     "sha256": "0a4cb098c771eb12ec5cf86115a89b3536ae48f9f6965de7e83b97a6e23ece5d"
+    }
+   },
+   "run_id": "hard-rec6/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-coffee-cart/analysis.md",
+     "sha256": "677406603bd222de620dea4fb74e0d5ce06538eb14b42ceaec9fd715cba1687b"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-coffee-cart/score.json",
+     "sha256": "e6944c9588256641f5a5f06970bd0c3dab98cd528874415f75efcd8c34b0c7e7"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-coffee-cart/stream.jsonl",
+     "sha256": "6a0f955798f05024b2f73f7a6fbb38f27665d13fb447e428c18cd76e124a41ef"
+    }
+   },
+   "run_id": "hard-rec6/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-container-accident/analysis.md",
+     "sha256": "c0df3ffc7816db8a1ac5371d58c453cf08cf5eb6c9e455f82dab87f5b42e05fe"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-container-accident/score.json",
+     "sha256": "003ca1d022225e952c90edbb23afaa2e2c61e0801c79300ac0661c16a4427934"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-container-accident/stream.jsonl",
+     "sha256": "c6dcdba54e43b689e6be847c29d141a6dc0f4025999eeaf96b853ee8e21fcdcb"
+    }
+   },
+   "run_id": "hard-rec6/h-container-accident"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-depot-charging-kw/analysis.md",
+     "sha256": "72f63ff7425677aa5f56ed2fb6d12af3bed2b557bc240ce7cab64937f65e40a5"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-depot-charging-kw/score.json",
+     "sha256": "8c32479b83a6ffc881b4049b4cccf1c8fac1f01243ca6e515b1b49971e697437"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-depot-charging-kw/stream.jsonl",
+     "sha256": "2b60c3a8bf226ff706e37794a161970c42021edd3e1a745ee3c1961ef40871af"
+    }
+   },
+   "run_id": "hard-rec6/h-depot-charging-kw"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-double-flag-screening/analysis.md",
+     "sha256": "2b947b8236019117a1ab731e715ee45df366dcf04a8e3dcbbe49b8131474f3d6"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-double-flag-screening/score.json",
+     "sha256": "86942d80c40790201af2aa744f0d831ec4741da90407c75bbebd0f70e09e9c9a"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-double-flag-screening/stream.jsonl",
+     "sha256": "1705fccb78e9117277d28e4f5e09fdd9ffdf15fe01f6791339efc723d98ce42b"
+    }
+   },
+   "run_id": "hard-rec6/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-fuel-gallon/analysis.md",
+     "sha256": "fd6dff6e5839421809f5678e2c1b394fa70ce89037d640f9db53b6c3a86493b5"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-fuel-gallon/score.json",
+     "sha256": "287f0f2f5308f24bda1544f68bcc107371c353e644bc8bb1385bd3f6c6f34c21"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-fuel-gallon/stream.jsonl",
+     "sha256": "f30856f0be190589f9ff64db0c9933f7bae6061eb76d307896e6fe09562fb28b"
+    }
+   },
+   "run_id": "hard-rec6/h-fuel-gallon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-fund-survivorship/analysis.md",
+     "sha256": "fe44bda8200ee382ff9589e8867dcb4e5ab1c19d1d23f5c827fdee61518ebc39"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-fund-survivorship/score.json",
+     "sha256": "5cf20f5db5790c865d9b1609bae2011c8a0d3b183131704378fa405cdcc2cb26"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-fund-survivorship/stream.jsonl",
+     "sha256": "15b64e60fa15e58dd726d3db28ed03cbe53c2014c12332806579fda4692ab374"
+    }
+   },
+   "run_id": "hard-rec6/h-fund-survivorship"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-margin-vs-markup/analysis.md",
+     "sha256": "0d5e87197b681a3ee10c84b76d3a974398d6fe14177d98ca47d6706b1722effd"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-margin-vs-markup/score.json",
+     "sha256": "d728080a2913f915e4fc1bd70beb4f9c9c383701f9256f388b65043763f3b09f"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-margin-vs-markup/stream.jsonl",
+     "sha256": "51344f07ea18c4f88cb1980de80794fdb5c0117af6d2cf3700847c7ef22695a0"
+    }
+   },
+   "run_id": "hard-rec6/h-margin-vs-markup"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-monthly-churn-table/analysis.md",
+     "sha256": "6ba29ed5ba135c2455223f34dd78fa1b65f4341cc63a01e3ea386492c7c80a05"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-monthly-churn-table/score.json",
+     "sha256": "86eda8ffa5d518008e95d84fb03f7d9df8c1e1de637167f47e3f50844d04a242"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-monthly-churn-table/stream.jsonl",
+     "sha256": "0742007889046f81495a448d278b5e6e110aa6fb4347edf2c009aea782959a9d"
+    }
+   },
+   "run_id": "hard-rec6/h-monthly-churn-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-repair-partner-routing/analysis.md",
+     "sha256": "01c9fb2a9ec565caaf7945d8f6a9bbc4193fc8c2eb7ba07b06f5bf81991cee12"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-repair-partner-routing/score.json",
+     "sha256": "46fe6b5950d213084f9fe36b46e24672af443178699e25700e273f86555cba1e"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-repair-partner-routing/stream.jsonl",
+     "sha256": "8e8b9b0ff84107fd3b9a09b053da9a94ca007f3f41e15959f2a654538a4d0ff3"
+    }
+   },
+   "run_id": "hard-rec6/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-route-average-speed/analysis.md",
+     "sha256": "48242c429d5fd966bfb9d044d304da853aaf85d2ba86765a8afeb6ccbd7bb389"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-route-average-speed/score.json",
+     "sha256": "aacc1506a55a19ce761bc65d1fefbbb930b73bd12e93687591dc7651468761bf"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-route-average-speed/stream.jsonl",
+     "sha256": "83d7a2aa7493cb63c7b4449ff6a42c9b0be4f3ce6edb1c11254983d77d035562"
+    }
+   },
+   "run_id": "hard-rec6/h-route-average-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-salary-real/analysis.md",
+     "sha256": "007d97c53aa52aab25afbd9454e22bb1661855384a579cdef7979da2c2815e4e"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-salary-real/score.json",
+     "sha256": "9cd1aac63d9f078f9237e2e7565b0d04bff513d9428a0da978e63c3d6c1943fc"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-salary-real/stream.jsonl",
+     "sha256": "9def41831e2ce0482650c7d993405b1eb40e0ae29a44d068847f186797069512"
+    }
+   },
+   "run_id": "hard-rec6/h-salary-real"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "hard-rec6/h-vendor-tco-table/analysis.md",
+     "sha256": "79395fcd52c8667a8a0ffc3c8f7e1474b3ca2e8095fc3e7f308e0afeec4d6be7"
+    },
+    "score.json": {
+     "path": "hard-rec6/h-vendor-tco-table/score.json",
+     "sha256": "85c35cd780eb3015684227ed298721df4eb8357977fa2d77cc261f51417e1737"
+    },
+    "stream.jsonl": {
+     "path": "hard-rec6/h-vendor-tco-table/stream.jsonl",
+     "sha256": "1e371ca8ebf8b4ee204170a26f9ec0e3367647f3709852703aa2340fa4e4dea2"
+    }
+   },
+   "run_id": "hard-rec6/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/atmos-mass/analysis.md",
+     "sha256": "c2f56ff2d50da2e3db271101dd341f869386de83d773841ed4a187dee1e216e6"
+    },
+    "score.json": {
+     "path": "rec2/atmos-mass/score.json",
+     "sha256": "2125d61d3a168de69129fdda65b38908a72b9d6024dea88d1002a0a8aacf6688"
+    },
+    "stream.jsonl": {
+     "path": "rec2/atmos-mass/stream.jsonl",
+     "sha256": "458d021be461384292ff3a7b45be2cb600204da0421291b66b449ebce0640dbe"
+    }
+   },
+   "run_id": "rec2/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/birthday-23/analysis.md",
+     "sha256": "972b16665c30fa26fd13303cc189f8e62c3df82c9438b929fb562ef0cd5a379e"
+    },
+    "score.json": {
+     "path": "rec2/birthday-23/score.json",
+     "sha256": "81b09d0aa00a23aa84cf8ce9559179e48e795e868a49813cc43c8b8e1094b5aa"
+    },
+    "stream.jsonl": {
+     "path": "rec2/birthday-23/stream.jsonl",
+     "sha256": "b51cfd96a6a52be952cd16727871cadad072eb321d17e744579d0f45bb97111a"
+    }
+   },
+   "run_id": "rec2/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/car-fuel-decision/analysis.md",
+     "sha256": "9ba1fdcd40c24d41a65779a3767c35fc24aba54971c4fb91453354f6795a5e5b"
+    },
+    "score.json": {
+     "path": "rec2/car-fuel-decision/score.json",
+     "sha256": "b06ee1038f74842bacd1a31615c847bff19d8e68e31ae52d5d161aef6a30ebcb"
+    },
+    "stream.jsonl": {
+     "path": "rec2/car-fuel-decision/stream.jsonl",
+     "sha256": "042b9b99a706df8061db6a62dfeb958c2bfc62f9cf716938b319d7eb999f9b50"
+    }
+   },
+   "run_id": "rec2/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/discount-stacking/analysis.md",
+     "sha256": "96f3630bbe893bfa3be6aed05740d3f6813f63c6fea3cbcf9fc78cf0e46a753d"
+    },
+    "score.json": {
+     "path": "rec2/discount-stacking/score.json",
+     "sha256": "985c12e34797bfae3792da3d68fa907fb821dc7c72bdca76eb1b9bbe0c071188"
+    },
+    "stream.jsonl": {
+     "path": "rec2/discount-stacking/stream.jsonl",
+     "sha256": "b78f8dba4361da5825420d7c0ae1d131993a846d43ea576d276edc323d9a5ad7"
+    }
+   },
+   "run_id": "rec2/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/equator-speed/analysis.md",
+     "sha256": "1b9be49e7dbc6c8e314fd5f8bc04cda839757426fa12d1ea6b0c6e0aef094f3e"
+    },
+    "score.json": {
+     "path": "rec2/equator-speed/score.json",
+     "sha256": "128a4e3343dd82f673957874401c4aebda60b118ff928b58c3ac41bcfe04eadb"
+    },
+    "stream.jsonl": {
+     "path": "rec2/equator-speed/stream.jsonl",
+     "sha256": "abbbda88298b6105b6a71c9849674d927c14ac89173149e794dbd93b32531d27"
+    }
+   },
+   "run_id": "rec2/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/family-loan-interest/analysis.md",
+     "sha256": "f15935f015d1bd23ec188dd94731223dca87b7e2e6636435cbcac600d4fefbfc"
+    },
+    "score.json": {
+     "path": "rec2/family-loan-interest/score.json",
+     "sha256": "e806c35df3711d6bb315f79effe8075f91b07ca9f05209561885807f88cc7a05"
+    },
+    "stream.jsonl": {
+     "path": "rec2/family-loan-interest/stream.jsonl",
+     "sha256": "6c24c7b90141eb73491502a9518c554fe42eb74160f13629c6d1b903721fca43"
+    }
+   },
+   "run_id": "rec2/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/great-wall-moon/analysis.md",
+     "sha256": "7a96345951498fdcb9c55635abf008f7d69b07df56b7db34a6aa8206d90583b8"
+    },
+    "score.json": {
+     "path": "rec2/great-wall-moon/score.json",
+     "sha256": "228bf725198feabf1f05210dc3833230aa6ea013d25060a42e4b0e818db8a61b"
+    },
+    "stream.jsonl": {
+     "path": "rec2/great-wall-moon/stream.jsonl",
+     "sha256": "ae847450dddf0ef3c39c24ddd462c8b4205c75422a72603b845d2fb6f75f0ab9"
+    }
+   },
+   "run_id": "rec2/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/marathon-pace/analysis.md",
+     "sha256": "ea4fccf60edb3520dd4db31064da2d09d02d643d3d6266288f40596069d3f73a"
+    },
+    "score.json": {
+     "path": "rec2/marathon-pace/score.json",
+     "sha256": "26e564bc86726103fde4e8c344171abe66f11a3b840ef27ac9731b601939f6ac"
+    },
+    "stream.jsonl": {
+     "path": "rec2/marathon-pace/stream.jsonl",
+     "sha256": "498d21c3d3aa09924428916bef6177ed83d622cbe41027b16e332fdbc35fbd4f"
+    }
+   },
+   "run_id": "rec2/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/sun-vanish-distance/analysis.md",
+     "sha256": "f6cbae7c8aac6a6c0c5cf64b9b2f9088c4e40c180d511a43b8d88fb49535e2e6"
+    },
+    "score.json": {
+     "path": "rec2/sun-vanish-distance/score.json",
+     "sha256": "d3df1b0e4d5622407957abdee5eadf9adf6ab6071d4ca56cb1d8c36574234261"
+    },
+    "stream.jsonl": {
+     "path": "rec2/sun-vanish-distance/stream.jsonl",
+     "sha256": "48a571fa305951b3f488f5a65c777a6a2f0d7fe8ac315d180e9ed258fdbd7b08"
+    }
+   },
+   "run_id": "rec2/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec2/water-heater-energy/analysis.md",
+     "sha256": "8166a019eef1650da1a0bcf61e39191ed78ce732e3011ba08176d12f86f0a833"
+    },
+    "score.json": {
+     "path": "rec2/water-heater-energy/score.json",
+     "sha256": "d3a401eb11f5d102a9099eb8b783c6beecc351ca03631356ba5fb100ed104422"
+    },
+    "stream.jsonl": {
+     "path": "rec2/water-heater-energy/stream.jsonl",
+     "sha256": "cea0fad5bc0db6e5805829f4a4c4e891e93683f90e277f3f56a0aab4ff9ed110"
+    }
+   },
+   "run_id": "rec2/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/atmos-mass/analysis.md",
+     "sha256": "62a06938c6669a28416ff773d3babf10156d52049d0f83f6c117b94c152e24b5"
+    },
+    "score.json": {
+     "path": "rec3/atmos-mass/score.json",
+     "sha256": "657ccfab3ea8e60d54710d5cf392e051c88dabb5532d3fdf33b2a60c14762ba9"
+    },
+    "stream.jsonl": {
+     "path": "rec3/atmos-mass/stream.jsonl",
+     "sha256": "ea99f9d6e2d3ac7f035d42ce6b51e309e5cd6af57d353e4e8f478052336d2d05"
+    }
+   },
+   "run_id": "rec3/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/car-fuel-decision/analysis.md",
+     "sha256": "fe3742aff9b9a058c3dab35c600ff52c2430a8c75d9c86c66c457347c2baed93"
+    },
+    "score.json": {
+     "path": "rec3/car-fuel-decision/score.json",
+     "sha256": "e401a0997b6590ffbc707c820789e7bab38535741e36d9f53de1815a0966ea94"
+    },
+    "stream.jsonl": {
+     "path": "rec3/car-fuel-decision/stream.jsonl",
+     "sha256": "d70ed9211d46f746678965e34c22163288fd82a28fd780675023b19e94f5207f"
+    }
+   },
+   "run_id": "rec3/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/discount-stacking/analysis.md",
+     "sha256": "a436ba89f6f586d1cf24614115648a9559c4847fc023ae170b3828be7b609024"
+    },
+    "score.json": {
+     "path": "rec3/discount-stacking/score.json",
+     "sha256": "05de79cc7fa8a20eaa73aacedefcc5bc76dcfaabc8498f203b550f491400d9c5"
+    },
+    "stream.jsonl": {
+     "path": "rec3/discount-stacking/stream.jsonl",
+     "sha256": "ba5d231b143bb3d6073f7d810111da6c8b26ff0d7ec00ed6b31be961d4db3a91"
+    }
+   },
+   "run_id": "rec3/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/equator-speed/analysis.md",
+     "sha256": "9accd7046436c211f60bc103443f41fa74a2ec768ad53485cadebb8e47c6bc04"
+    },
+    "score.json": {
+     "path": "rec3/equator-speed/score.json",
+     "sha256": "fa50b58d1ac83fb0165ef892cab96aa58d833696fc8e13a758245ef0576be85e"
+    },
+    "stream.jsonl": {
+     "path": "rec3/equator-speed/stream.jsonl",
+     "sha256": "6db73b93f7c5c91ebe49c0d288a4c79661027134dc67a144b124e50e96385273"
+    }
+   },
+   "run_id": "rec3/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/family-loan-interest/analysis.md",
+     "sha256": "7cbafd1f3458128b589d7f3e71f45acfcd9e4d48957ae08e92a7d5b72ac47e8a"
+    },
+    "score.json": {
+     "path": "rec3/family-loan-interest/score.json",
+     "sha256": "2291e114174989ecd7ed6a7d16eeb2c4e1a7ba2d571108954a705e756baddc60"
+    },
+    "stream.jsonl": {
+     "path": "rec3/family-loan-interest/stream.jsonl",
+     "sha256": "2e1c93ccc9c3a00ca3748b2168f586ae28b4d62da36dec6c76665b83cb9ee723"
+    }
+   },
+   "run_id": "rec3/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/great-wall-moon/analysis.md",
+     "sha256": "5800666ef9862dfab00c134c4e030c25b37c0aefb289a84a640878bb6a9ea81e"
+    },
+    "score.json": {
+     "path": "rec3/great-wall-moon/score.json",
+     "sha256": "d1d000b1ecbda6bc80c282e30406057b18df61cb7344c6f8c9ed17651b899672"
+    },
+    "stream.jsonl": {
+     "path": "rec3/great-wall-moon/stream.jsonl",
+     "sha256": "25535df867df377abdb3329f9dedd081d62e648f326340aa68e9708095677e5e"
+    }
+   },
+   "run_id": "rec3/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/marathon-pace/analysis.md",
+     "sha256": "affe176626520c6f577a95c5defba1c15dfbef94f8160981a058538822747e2e"
+    },
+    "score.json": {
+     "path": "rec3/marathon-pace/score.json",
+     "sha256": "4d1775cae744dffcd40e09778ae95feaeb9f0732948c49436d6b4d7925d9912c"
+    },
+    "stream.jsonl": {
+     "path": "rec3/marathon-pace/stream.jsonl",
+     "sha256": "80309bc0eb490f186415e89a3c9bc7cacbc25a7e2924af6b5bccb9ea4aee9983"
+    }
+   },
+   "run_id": "rec3/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/sun-vanish-distance/analysis.md",
+     "sha256": "2bf149bc4730053fb7ca250e8564ca20712db4720971c5d5356e08f570378fc1"
+    },
+    "score.json": {
+     "path": "rec3/sun-vanish-distance/score.json",
+     "sha256": "986c0ae434193568bff1b432e407b19dfe73ed7edba32ae98160cd2b4a15618f"
+    },
+    "stream.jsonl": {
+     "path": "rec3/sun-vanish-distance/stream.jsonl",
+     "sha256": "292c2062f255c21a708087c508c84503d5e7871c3e5898248460315e7ac353f2"
+    }
+   },
+   "run_id": "rec3/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec3/water-heater-energy/analysis.md",
+     "sha256": "1d8fab0f2fa9aa666185d77d8e373ff1b52d843b76548b83d58851b72f8dbb5b"
+    },
+    "score.json": {
+     "path": "rec3/water-heater-energy/score.json",
+     "sha256": "70057a8b3f742fa8af071093160a34bf2297b137d72a7c2030007955576cd8b4"
+    },
+    "stream.jsonl": {
+     "path": "rec3/water-heater-energy/stream.jsonl",
+     "sha256": "90fefb892fd8a9d7fa0dddb39acb59fd4282830cf5f22f4f9797f3f4dcbc1ae4"
+    }
+   },
+   "run_id": "rec3/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/atmos-mass/analysis.md",
+     "sha256": "d974d96e0837c8ecbcdf65eb175a712353cbc13b768e00acdb7fa956b2673b57"
+    },
+    "score.json": {
+     "path": "rec6/atmos-mass/score.json",
+     "sha256": "7132aa49a6a935e34891f922f7088154d01f4783a8769c635167a76842297555"
+    },
+    "stream.jsonl": {
+     "path": "rec6/atmos-mass/stream.jsonl",
+     "sha256": "ee05ead9d687a4d137c8fadf56fc4fa34ee327101f0e310e20aee5eea20b0ec8"
+    }
+   },
+   "run_id": "rec6/atmos-mass"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/birthday-23/analysis.md",
+     "sha256": "fababa159739c7ca7ca2060eaf9e201755ee3ce641b84d9f963481e1bc4b3e31"
+    },
+    "score.json": {
+     "path": "rec6/birthday-23/score.json",
+     "sha256": "3ce9d82088fd9c02f9d86af08b9893e5ae83a83062c089c910c5281c6bba1d84"
+    },
+    "stream.jsonl": {
+     "path": "rec6/birthday-23/stream.jsonl",
+     "sha256": "57a4e7edcf3508e45d99b78894b3c426b4e69140ef914be2d3429087c8ee79f1"
+    }
+   },
+   "run_id": "rec6/birthday-23"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/car-fuel-decision/analysis.md",
+     "sha256": "a542979293b1c2b083c8cb30fd43a41d3249ab5235f61cade9de0623532cb05d"
+    },
+    "score.json": {
+     "path": "rec6/car-fuel-decision/score.json",
+     "sha256": "fbc7bd851d6f820b6418be61c46f932d879c787db87967373e2c1a05265aad2f"
+    },
+    "stream.jsonl": {
+     "path": "rec6/car-fuel-decision/stream.jsonl",
+     "sha256": "ecc873b6610393f95c9cdf545c995e46e8fc20388c35780b9620898dddc856fa"
+    }
+   },
+   "run_id": "rec6/car-fuel-decision"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/discount-stacking/analysis.md",
+     "sha256": "f26981ab496840fc12163078ac70eb9d416ad998df51e05eb9f514a5392fa984"
+    },
+    "score.json": {
+     "path": "rec6/discount-stacking/score.json",
+     "sha256": "3bbd59aad14f1841212f3e90a475c50ea02d5a5e90221b573a2e433ca1108b0a"
+    },
+    "stream.jsonl": {
+     "path": "rec6/discount-stacking/stream.jsonl",
+     "sha256": "9aab24b04df45b12eb3697ff6ae9e632b834c2ed7112daedc24ade7787f92082"
+    }
+   },
+   "run_id": "rec6/discount-stacking"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/equator-speed/analysis.md",
+     "sha256": "0f430727d4aec518f1d134e9bbd8e4fcb4c86abbd46264741a020944f81ab09f"
+    },
+    "score.json": {
+     "path": "rec6/equator-speed/score.json",
+     "sha256": "7a1db7ffa85a3a94cbbadc097b41f71c5388308c4e870bfd17651934f5ace20f"
+    },
+    "stream.jsonl": {
+     "path": "rec6/equator-speed/stream.jsonl",
+     "sha256": "87c3a8617be4cbfb8544a361b0409b33e9f138dbf867213fd50c844ecadbd3b1"
+    }
+   },
+   "run_id": "rec6/equator-speed"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/family-loan-interest/analysis.md",
+     "sha256": "f9a0b1537469ea4945d9666cd95ad480da6d733f0ec1250612729fb5e0a211cf"
+    },
+    "score.json": {
+     "path": "rec6/family-loan-interest/score.json",
+     "sha256": "5d6a42f3ba5a887417ebaea495d9224a4392a56afae5b3ecc75cc70e1510088c"
+    },
+    "stream.jsonl": {
+     "path": "rec6/family-loan-interest/stream.jsonl",
+     "sha256": "76bb9901383c8ae95f705051653d253fdec44347e7e3022e261e5c061ccfa560"
+    }
+   },
+   "run_id": "rec6/family-loan-interest"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/great-wall-moon/analysis.md",
+     "sha256": "1b7eec46df3466820c3704de30c525e5f0af944b2f6d1e75a0e40bbd7f6a677c"
+    },
+    "score.json": {
+     "path": "rec6/great-wall-moon/score.json",
+     "sha256": "193790c103fdfbc8eee3ffc30dc6e3b71255e72e8f42b0cec44f254dab28140c"
+    },
+    "stream.jsonl": {
+     "path": "rec6/great-wall-moon/stream.jsonl",
+     "sha256": "8ed1e8f57206c1e648621e3663df27c7ac1b71b6b259b4632c954c3cbf1ca40f"
+    }
+   },
+   "run_id": "rec6/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/marathon-pace/analysis.md",
+     "sha256": "fe6a1bcdda87112a3a1712224f201b514f007ca581e5f068da36202c4655cd3a"
+    },
+    "score.json": {
+     "path": "rec6/marathon-pace/score.json",
+     "sha256": "71aa322453425d653c5486b70f5a204839f7a7db52431383bf6070f3d418b738"
+    },
+    "stream.jsonl": {
+     "path": "rec6/marathon-pace/stream.jsonl",
+     "sha256": "2ca4fe95ea50907ec388363e89e4181360b62329a8329675161760625f7197af"
+    }
+   },
+   "run_id": "rec6/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/sun-vanish-distance/analysis.md",
+     "sha256": "463c6a0c7ea0b1cbb49de4b1351d20e555cc29b827b577f03d23ec1d30227043"
+    },
+    "score.json": {
+     "path": "rec6/sun-vanish-distance/score.json",
+     "sha256": "98cfd189d8cb9cbab28edaa3f7a1292fe7d949c7ebeaa5ec5bf7a9ab0cc685fe"
+    },
+    "stream.jsonl": {
+     "path": "rec6/sun-vanish-distance/stream.jsonl",
+     "sha256": "90cf977bd158b9d2738c2d85cf3cc209eb4922963c7bd65026f8c004828e56c0"
+    }
+   },
+   "run_id": "rec6/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rec6/water-heater-energy/analysis.md",
+     "sha256": "a6ce1b2b92db6ebd4e0fd6681a635ca88e6d0e2b12bc7408e22af54c4ad870a2"
+    },
+    "score.json": {
+     "path": "rec6/water-heater-energy/score.json",
+     "sha256": "d43269361170e026eabf2f967dad8c52b681e819c9cd30c3dc72af7534796662"
+    },
+    "stream.jsonl": {
+     "path": "rec6/water-heater-energy/stream.jsonl",
+     "sha256": "baec7a543908b7ea6b3af26eb9a9821ae92f53e7411d0d3b0b39c9d597738d48"
+    }
+   },
+   "run_id": "rec6/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-easy-baseline-r3/great-wall-moon/analysis.md",
+     "sha256": "0c7396603a77ab354522cc5bd9184573de9be252b1d5527f90fd4fe1ac8c71cf"
+    },
+    "score.json": {
+     "path": "rr-easy-baseline-r3/great-wall-moon/score.json",
+     "sha256": "e2c1e844972f109aa4b78601e6eb4efe3f54cee284394ea5fea4541bd3bf5851"
+    },
+    "stream.jsonl": {
+     "path": "rr-easy-baseline-r3/great-wall-moon/stream.jsonl",
+     "sha256": "a016f7ca0e7e1ae56d03a76228d0b250c369b89cdf5e1e8759d3f0508fb5c95c"
+    }
+   },
+   "run_id": "rr-easy-baseline-r3/great-wall-moon"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-easy-int-off-r2/sun-vanish-distance/analysis.md",
+     "sha256": "6fcaadd843a42ebbd5a773d357f9749c58b6fa4db3c14d86ffeb2ec5b2b6ef7f"
+    },
+    "score.json": {
+     "path": "rr-easy-int-off-r2/sun-vanish-distance/score.json",
+     "sha256": "90e7c479b2301ffca6a3a0c60400135deae199f1fd20734ef7c55113d3774779"
+    },
+    "stream.jsonl": {
+     "path": "rr-easy-int-off-r2/sun-vanish-distance/stream.jsonl",
+     "sha256": "41b13cba3db00df2b4571d54f2ad258fe2d86501889966d6117edf1ab1aeb11e"
+    }
+   },
+   "run_id": "rr-easy-int-off-r2/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-easy-int-on-r1/marathon-pace/analysis.md",
+     "sha256": "0118fcf47a7538f33252d8319e791ef2230498c3926968d2845dfe709a8ff904"
+    },
+    "score.json": {
+     "path": "rr-easy-int-on-r1/marathon-pace/score.json",
+     "sha256": "e264a204659cfbaba481d660483816175a3b76d15b837b0e57addee08048c894"
+    },
+    "stream.jsonl": {
+     "path": "rr-easy-int-on-r1/marathon-pace/stream.jsonl",
+     "sha256": "1e4186087dd35fc680992a87d3f88043d3744342fc4121a0d83af8cd46cf1638"
+    }
+   },
+   "run_id": "rr-easy-int-on-r1/marathon-pace"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-easy-int-on-r1/sun-vanish-distance/analysis.md",
+     "sha256": "7a8413d41aaa4cdfd3aaad3c9449cde6518712e6e2e91234d171912500806bb0"
+    },
+    "score.json": {
+     "path": "rr-easy-int-on-r1/sun-vanish-distance/score.json",
+     "sha256": "60aee5925edf5d87cfebb773c4df74f4af9a9e0b81819e1ed094bedee6a60f0c"
+    },
+    "stream.jsonl": {
+     "path": "rr-easy-int-on-r1/sun-vanish-distance/stream.jsonl",
+     "sha256": "aaeec588c113f618d74e5f7b01ce20dcf67c6d7dfbe1c17e2fee6029895ff9c3"
+    }
+   },
+   "run_id": "rr-easy-int-on-r1/sun-vanish-distance"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-easy-int-on-r1/water-heater-energy/analysis.md",
+     "sha256": "1c1b435f83ba6d2abd0836e0418369dfe8b9eef505940f8f1d3b882072c16337"
+    },
+    "score.json": {
+     "path": "rr-easy-int-on-r1/water-heater-energy/score.json",
+     "sha256": "1edfc5d3a3c23c2dbcb7fde244afc57ecd166f986815e21b02e15de3219afdfb"
+    },
+    "stream.jsonl": {
+     "path": "rr-easy-int-on-r1/water-heater-energy/stream.jsonl",
+     "sha256": "76e16c428034fdc35c9903962e6029b1e94cb5027fdbab47c6094d5f9de1c104"
+    }
+   },
+   "run_id": "rr-easy-int-on-r1/water-heater-energy"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-baseline-r1/h-repair-partner-routing/analysis.md",
+     "sha256": "ddabb68fabda945da1226200534af984e115479f0027c5e015b85a3d9b2e543b"
+    },
+    "score.json": {
+     "path": "rr-hard-baseline-r1/h-repair-partner-routing/score.json",
+     "sha256": "9d003b618bcbf26751c44490f15caf15025f5e94d4dca753e2669ed3e7e11267"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-baseline-r1/h-repair-partner-routing/stream.jsonl",
+     "sha256": "f052f4f08719d254d62b73102c3700e6a6c5ec96fe184f05067f8c79765e7638"
+    }
+   },
+   "run_id": "rr-hard-baseline-r1/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-baseline-r4/h-double-flag-screening/analysis.md",
+     "sha256": "a46790789f179ae145d20f33197232141763938d60f2a972ccf0a6c7ef271b71"
+    },
+    "score.json": {
+     "path": "rr-hard-baseline-r4/h-double-flag-screening/score.json",
+     "sha256": "7c03c506ae2f575810e74608454c5eb973eb042ad0d7d789a7dda28c0d7680af"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-baseline-r4/h-double-flag-screening/stream.jsonl",
+     "sha256": "f7db82da255aef11a153959286f83e6f43414b0c9ba13bc9ed31b42b251a1041"
+    }
+   },
+   "run_id": "rr-hard-baseline-r4/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-int-off-r1/h-backup-window/analysis.md",
+     "sha256": "19ad4b5c5af82d021a4a39fdc8e6ca462222e88daeb74e569693bdf8faf0a579"
+    },
+    "score.json": {
+     "path": "rr-hard-int-off-r1/h-backup-window/score.json",
+     "sha256": "dfa0095cb3076c5369de18ebe71075232a9c8f9a7859d6bfbc798aac972b5119"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-int-off-r1/h-backup-window/stream.jsonl",
+     "sha256": "30095a5cd5635e83509777c3e72daef5483b7aa71a555f62cccb20dc545c4b81"
+    }
+   },
+   "run_id": "rr-hard-int-off-r1/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-int-off-r1/h-coaching-regression/analysis.md",
+     "sha256": "7c435690fd32e368188a48bb666dcbd81a2a16fb86243a5b3df6a3bd43f22294"
+    },
+    "score.json": {
+     "path": "rr-hard-int-off-r1/h-coaching-regression/score.json",
+     "sha256": "b3fb60c94a5b1ae087a5d73941755c4dba6557b8d908007cd399797593e4ed3c"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-int-off-r1/h-coaching-regression/stream.jsonl",
+     "sha256": "dc60b0ae127f8ce8ecec4992394f95c4e26836a20bdd13566a6889638f37110b"
+    }
+   },
+   "run_id": "rr-hard-int-off-r1/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-int-on-r1/h-backup-window/analysis.md",
+     "sha256": "2df4a0cf634b388458ea6f1886763243cb80a084b71fc307946fa785e68adcf0"
+    },
+    "score.json": {
+     "path": "rr-hard-int-on-r1/h-backup-window/score.json",
+     "sha256": "80a3b42490f391353d691f7597c272c5ab1507323459fbcb52bfdbea0984cf83"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-int-on-r1/h-backup-window/stream.jsonl",
+     "sha256": "57648e03a527b8cdd6006db48564fff84816f4abe620510be426fc17a9d61218"
+    }
+   },
+   "run_id": "rr-hard-int-on-r1/h-backup-window"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-int-on-r1/h-repair-partner-routing/analysis.md",
+     "sha256": "04bbb829697e6946ce431ef100ee4651126679645db074a55a1aa81008c1d9da"
+    },
+    "score.json": {
+     "path": "rr-hard-int-on-r1/h-repair-partner-routing/score.json",
+     "sha256": "fa5941b0bd3a69c7c657197486e2133733df0c75cb955927e1bc3793f9053521"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-int-on-r1/h-repair-partner-routing/stream.jsonl",
+     "sha256": "76972b846cf82812860c85138e1e61009c0a78a3c06b13c3ba7ce636effb992c"
+    }
+   },
+   "run_id": "rr-hard-int-on-r1/h-repair-partner-routing"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-rec3/h-coaching-regression/analysis.md",
+     "sha256": "c154ab221c44de59f91dc2be4fbe93a4bc84cfcf8ca09e5e124afdadf65b9bde"
+    },
+    "score.json": {
+     "path": "rr-hard-rec3/h-coaching-regression/score.json",
+     "sha256": "f23e8b0a3f30755b6a7e44787312e7d3380489ca1c05c3e6d377bccc7e70648b"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-rec3/h-coaching-regression/stream.jsonl",
+     "sha256": "d74d7f28b708cda5dafb149886a3c57941b2117e97dbe0106d0a7a8d77a03892"
+    }
+   },
+   "run_id": "rr-hard-rec3/h-coaching-regression"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-rec3/h-coffee-cart/analysis.md",
+     "sha256": "bbf61d16906deb58ea565dd2480af0ea7cc764548bf7125fe032414ce011dfbf"
+    },
+    "score.json": {
+     "path": "rr-hard-rec3/h-coffee-cart/score.json",
+     "sha256": "82ec8fd21d5ab716e5d67b6f189aebdca83d8c36a6d6c349928097e4f4f3bcb9"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-rec3/h-coffee-cart/stream.jsonl",
+     "sha256": "b0681577d60dc94dce601654c5ab554da1b10c1488ce6de3002112d9d307ec1c"
+    }
+   },
+   "run_id": "rr-hard-rec3/h-coffee-cart"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-rec3/h-double-flag-screening/analysis.md",
+     "sha256": "4f2fd09365c9686dccc4bc6ab7ee44aabfe145f147880b7e8889d8d8fa613060"
+    },
+    "score.json": {
+     "path": "rr-hard-rec3/h-double-flag-screening/score.json",
+     "sha256": "60f325a6344b32442795af99b6b66de8c188f939bfd39f690c3594486fc1a8d7"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-rec3/h-double-flag-screening/stream.jsonl",
+     "sha256": "c5fc69fbe69f4238c687f3e1b05772aedd761a215ced3134e2dce7beea7237cc"
+    }
+   },
+   "run_id": "rr-hard-rec3/h-double-flag-screening"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-hard-rec3/h-vendor-tco-table/analysis.md",
+     "sha256": "3c866b4529a00816cf65de3bf1eba2aab00cd6837664b1d1dad4f47698263418"
+    },
+    "score.json": {
+     "path": "rr-hard-rec3/h-vendor-tco-table/score.json",
+     "sha256": "f9d885c5e44f15afd430a3e927dde99d7268808091645ce26f64b0f3fb0a6434"
+    },
+    "stream.jsonl": {
+     "path": "rr-hard-rec3/h-vendor-tco-table/stream.jsonl",
+     "sha256": "03eede129ad2551cf78333661fbac59cb1147278393e41b15030b21eb34b99f2"
+    }
+   },
+   "run_id": "rr-hard-rec3/h-vendor-tco-table"
+  },
+  {
+   "files": {
+    "analysis.md": {
+     "path": "rr-rec3/birthday-23/analysis.md",
+     "sha256": "b5b1fb0feaed7da41005ae7e904831dbe26add3f0dbad04fc9472e7dc6a047f7"
+    },
+    "score.json": {
+     "path": "rr-rec3/birthday-23/score.json",
+     "sha256": "451d2838373092a62c2854011077a231ebcf4e7351ebd6b4ae99a7a3e63e9c4f"
+    },
+    "stream.jsonl": {
+     "path": "rr-rec3/birthday-23/stream.jsonl",
+     "sha256": "6c1c28dbd4f49e0fd77223896e6b1b02c0b5c1c66dbe40b6ec3d1a1ac3a2f96e"
+    }
+   },
+   "run_id": "rr-rec3/birthday-23"
+  }
+ ],
+ "runs_root": ".claude/bench-backup/runs"
+}
