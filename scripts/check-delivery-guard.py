@@ -20,13 +20,18 @@ longer resolves -- would turn it off with every other gate green. This gate chec
   4. Independent review (recommendation 3), opt-in with FP_REVIEW=on since
      v9.22: run as a process with the switch unset, the hook never calls the
      reviewer and lets a delivered run stop. With it on, once a run has
-     delivered, the guard has the analysis reviewed by REVIEW_K fresh `claude -p --model <pinned>`
-     processes and acts on the majority. Offline, with a stubbed reviewer: the
-     guard's own review controls pass (argv pinned and isolated, majority of k,
-     fail-safe, a planted unsupported claim blocks, band ceiling, no recursion);
-     the hook run as a process against a stub `claude` binary calls it k times,
-     each with `--model <pinned>`, and blocks on the planted claim; the verdict
-     vocabulary and blinding terms equal CHAIN-JUDGE's.
+     delivered, the guard has the analysis reviewed by REVIEW_K fresh `claude -p`
+     processes on the chosen model -- a different family from the author's, read
+     from the run's transcript, Opus by default -- and acts on the majority.
+     Offline, with a stubbed reviewer: the guard's own review controls pass (argv
+     carries the chosen model and is isolated, an Opus author gets a non-Opus
+     reviewer, an unread author falls back to Opus with a disclosure, majority of
+     k, fail-safe, a planted unsupported claim blocks, band ceiling, no
+     recursion); the hook run as a process against a stub `claude` binary calls it
+     k times, each with the chosen `--model`, and blocks on the planted claim; the
+     verdict vocabulary and blinding terms equal CHAIN-JUDGE's. P7 runs the hook as
+     a process on an Opus-author transcript and requires every `--model` to be
+     non-Opus.
 
 Must-fail controls mutate the wiring and stub the guard's decision (always-allow,
 always-block), drop `--model` from the reviewer argv, replace the k-reviewer
@@ -110,9 +115,11 @@ _CONTROL_IDS = (
     "M8-review-single-call",
     "M9-review-error-blocks",
     "M10-review-stub-always-supports",
+    "P7-review-opus-author-non-opus",
 )
 CHAIN_JUDGE = REPO_ROOT / "scripts" / "check-claim-chain-judge.py"
-# The model the live benchmark runs the author on; the reviewer must differ.
+# The benchmark author's family, used by PIN-MODEL; the live author's model is now
+# read from each run's transcript, so this is a fixture value, not an assumption.
 AUTHOR_MODEL_FAMILY = "sonnet"
 
 
@@ -247,51 +254,98 @@ print("=== INDEPENDENT-REVIEW-END ===")
 """
 
 
+def _stage(guard, root: Path, assistant_model: str | None):
+    """Stub `claude`, planted analysis, transcript; returns (event, env, log)."""
+    stub = root / "claude"
+    stub.write_text(_STUB_CLAUDE, encoding="utf-8")
+    stub.chmod(0o755)
+    log = root / "argv.log"
+    fp = root / "work" / ".first-principles"
+    fp.mkdir(parents=True)
+    stamp = "20261009T120000Z"
+    (fp / f"analysis-{stamp}.md").write_text(
+        guard.review_fixture(True), encoding="utf-8"
+    )
+    (fp / f"report-{stamp}.md").write_text("# Report\n", encoding="utf-8")
+    lines = []
+    if assistant_model is not None:
+        lines.append(
+            {
+                "type": "assistant",
+                "message": {
+                    "role": "assistant",
+                    "model": assistant_model,
+                    "content": [{"type": "text", "text": "x"}],
+                },
+            }
+        )
+    lines.append(
+        {
+            "type": "user",
+            "message": {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "tool_result",
+                        "content": f".first-principles/analysis-{stamp}.md",
+                    }
+                ],
+            },
+        }
+    )
+    transcript = root / "agent.jsonl"
+    transcript.write_text(
+        "\n".join(json.dumps(ln) for ln in lines) + "\n", encoding="utf-8"
+    )
+    event = {
+        "hook_event_name": "SubagentStop",
+        "agent_type": "first-principles:first-principles",
+        "agent_transcript_path": str(transcript),
+        "cwd": str(root / "work"),
+        "session_id": f"delivery-guard-e2e-{root.name}",
+        "agent_id": "e2e",
+    }
+    env = {k: v for k, v in os.environ.items() if not k.startswith("FP_REVIEW")}
+    env.update({guard.REVIEW_BIN_ENV: str(stub), "FP_STUB_LOG": str(log)})
+    return event, env, log
+
+
+def _run_hook_with_stub(
+    guard, root: Path, assistant_model: str | None, session_suffix: str
+) -> tuple[dict | None, list[list[str]], str]:
+    """The hook as a process with FP_REVIEW=on: (reply, logged argvs, stderr)."""
+    event, env, log = _stage(guard, root, assistant_model)
+    event["session_id"] += session_suffix
+    env[guard.REVIEW_ON_ENV] = "on"
+    proc = subprocess.run(
+        [sys.executable, str(GUARD)],
+        input=json.dumps(event),
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+        timeout=120,
+    )
+    Path(
+        tempfile.gettempdir(),
+        f"fp-delivery-guard-{event['session_id']}-e2e.review.json",
+    ).unlink(missing_ok=True)
+    try:
+        reply = json.loads(proc.stdout) if proc.stdout.strip() else None
+    except ValueError:
+        reply = None
+    calls = (
+        [json.loads(ln) for ln in log.read_text().splitlines()] if log.is_file() else []
+    )
+    return reply, calls, f"{proc.stdout!r} {proc.stderr!r}"
+
+
 def end_to_end_problems(guard) -> list[str]:
     """Run the shipped hook as Claude Code would, with a stub `claude` on the seam."""
     problems: list[str] = []
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
-        stub = root / "claude"
-        stub.write_text(_STUB_CLAUDE, encoding="utf-8")
-        stub.chmod(0o755)
-        log = root / "argv.log"
-        fp = root / "work" / ".first-principles"
-        fp.mkdir(parents=True)
-        stamp = "20261009T120000Z"
-        (fp / f"analysis-{stamp}.md").write_text(
-            guard.review_fixture(True), encoding="utf-8"
-        )
-        (fp / f"report-{stamp}.md").write_text("# Report\n", encoding="utf-8")
-        transcript = root / "agent.jsonl"
-        transcript.write_text(
-            json.dumps(
-                {
-                    "type": "user",
-                    "message": {
-                        "role": "user",
-                        "content": [
-                            {
-                                "type": "tool_result",
-                                "content": f".first-principles/analysis-{stamp}.md",
-                            }
-                        ],
-                    },
-                }
-            )
-            + "\n",
-            encoding="utf-8",
-        )
-        event = {
-            "hook_event_name": "SubagentStop",
-            "agent_type": "first-principles:first-principles",
-            "agent_transcript_path": str(transcript),
-            "cwd": str(root / "work"),
-            "session_id": f"delivery-guard-e2e-{root.name}",
-            "agent_id": "e2e",
-        }
-        env = {k: v for k, v in os.environ.items() if not k.startswith("FP_REVIEW")}
-        env.update({guard.REVIEW_BIN_ENV: str(stub), "FP_STUB_LOG": str(log)})
+        event, env, log = _stage(guard, root, None)
         # Default off (v9.22): without FP_REVIEW=on the hook must not call the
         # reviewer at all, and a delivered run's stop goes through.
         off = subprocess.run(
@@ -311,44 +365,53 @@ def end_to_end_problems(guard) -> list[str]:
             problems.append(
                 f"E2E-OPT-IN: a delivered run was refused with the review off: {off.stdout!r}"
             )
-        log.unlink(missing_ok=True)
-        env[guard.REVIEW_ON_ENV] = "on"
-        proc = subprocess.run(
-            [sys.executable, str(GUARD)],
-            input=json.dumps(event),
-            capture_output=True,
-            text=True,
-            env=env,
-            check=False,
-            timeout=120,
-        )
-        Path(
-            tempfile.gettempdir(),
-            f"fp-delivery-guard-{event['session_id']}-e2e.review.json",
-        ).unlink(missing_ok=True)
-        try:
-            reply = json.loads(proc.stdout) if proc.stdout.strip() else None
-        except ValueError:
-            reply = None
+    with tempfile.TemporaryDirectory() as td:
+        reply, calls, raw = _run_hook_with_stub(guard, Path(td), None, "")
         if not (
             reply
             and reply.get("decision") == "block"
             and "R1" in reply.get("reason", "")
         ):
+            problems.append(f"E2E-BLOCK: the planted claim did not block: {raw}")
+        if not (reply and "unread" in reply.get("systemMessage", "")):
             problems.append(
-                f"E2E-BLOCK: the planted claim did not block: {proc.stdout!r} {proc.stderr!r}"
+                f"E2E-DISCLOSURE: an unread author's reply names no 'unread': {raw}"
             )
-        calls = (
-            [json.loads(ln) for ln in log.read_text().splitlines()]
-            if log.is_file()
-            else []
-        )
         if len(calls) != guard.REVIEW_K or guard.REVIEW_K < 3:
             problems.append(
                 f"E2E-K: the stub reviewer ran {len(calls)} times, expected k={guard.REVIEW_K} >= 3"
             )
         for argv in calls:
-            problems += [f"E2E-{p}" for p in guard.argv_problems(["claude", *argv])]
+            problems += [
+                f"E2E-{p}" for p in guard.argv_problems(["claude", *argv], None)
+            ]
+    return problems
+
+
+def opus_author_problems(guard) -> list[str]:
+    """An Opus-author run must get a reviewer that is not Opus, end to end."""
+    problems: list[str] = []
+    with tempfile.TemporaryDirectory() as td:
+        _reply, calls, raw = _run_hook_with_stub(
+            guard, Path(td), "claude-opus-5-5", "-opus"
+        )
+        if len(calls) != guard.REVIEW_K:
+            problems.append(
+                f"OPUS-AUTHOR-K: the stub reviewer ran {len(calls)} times, expected {guard.REVIEW_K}: {raw}"
+            )
+        for argv in calls:
+            if "--model" not in argv or argv.index("--model") + 1 >= len(argv):
+                problems.append(f"OPUS-AUTHOR-MODEL: no --model in {argv!r}")
+                continue
+            model = argv[argv.index("--model") + 1]
+            if "opus" in model.lower():
+                problems.append(
+                    f"OPUS-AUTHOR-SAME: an Opus author's reviewer ran on {model}"
+                )
+            problems += [
+                f"OPUS-AUTHOR-{p}"
+                for p in guard.argv_problems(["claude", *argv], "claude-opus-5-5")
+            ]
     return problems
 
 
@@ -369,6 +432,14 @@ def chain_judge_pin_problems(guard) -> list[str]:
     if AUTHOR_MODEL_FAMILY in guard.REVIEW_MODEL:
         problems.append(
             f"PIN-MODEL: reviewer {guard.REVIEW_MODEL} is the author's model family"
+        )
+    fams = (
+        guard.model_family(guard.REVIEW_ALT_MODEL),
+        guard.model_family(guard.REVIEW_MODEL),
+    )
+    if None in fams or fams[0] == fams[1]:
+        problems.append(
+            f"PIN-ALT: {guard.REVIEW_ALT_MODEL} and {guard.REVIEW_MODEL} are not two known families"
         )
     return problems
 
@@ -423,14 +494,18 @@ def self_test() -> int:
     )
 
     g = _load_guard()
-    g.reviewer_argv = lambda binary: [
+    g.reviewer_argv = lambda binary, model: [
         a for a in ["claude", "-p", "--safe-mode", "--tools", ""] if a
     ]
-    control("M7-review-argv-model-dropped", review_control(g, "argv-pinned"), True)
+    control(
+        "M7-review-argv-model-dropped",
+        [p for p in review_control(g, "argv-pinned") if p.startswith("ARGV-MODEL")],
+        True,
+    )
 
     g = _load_guard()
-    g.run_reviewers = lambda prompt, runner, k=g.REVIEW_K: [
-        runner(g.reviewer_argv("claude"), prompt)
+    g.run_reviewers = lambda prompt, runner, model, k=g.REVIEW_K: [
+        runner(g.reviewer_argv("claude", model), prompt)
     ]
     control("M8-review-single-call", review_control(g, "majority-of-k"), True)
 
@@ -450,6 +525,10 @@ def self_test() -> int:
         "HIGH",
     )
     control("M10-review-stub-always-supports", review_control(g, "planted-claim"), True)
+
+    control(
+        "P7-review-opus-author-non-opus", opus_author_problems(_load_guard()), False
+    )
 
     if failures:
         print(
@@ -474,6 +553,7 @@ def describe() -> dict:
             "whether a blocked agent then delivers is a live reading, never gated",
             "the reviewer is a stub offline; whether live reviewers agree or are right is never gated",
             "one review round and one review block per run; reviewer failure allows with a disclosure",
+            "the author's model is read from the transcript; an unread author falls back to the default pin with a disclosure, never a block",
         ],
     }
 
