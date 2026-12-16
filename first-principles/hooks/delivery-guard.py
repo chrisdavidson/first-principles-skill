@@ -195,30 +195,35 @@ def agent_transcript(data: dict) -> Path | None:
     return None
 
 
-def author_model(transcript: Path | None) -> str | None:
-    """The model the agent ran on: the last assistant event's real model id.
+def author_models(transcript: Path | None) -> list[str]:
+    """Every distinct real model id the agent ran on, in order of first use.
 
-    None when the transcript is missing, unreadable, or names no model, so an
-    unread author is a disclosure, never a failure.
+    Empty when the transcript is missing, unreadable, or names no model, so an
+    unread author is a disclosure, never a failure. `<synthetic>` is not a model.
     """
     if transcript is None:
-        return None
-    found: str | None = None
+        return []
+    found: list[str] = []
     try:
         with open(transcript, encoding="utf-8", errors="replace") as fh:
             for line in fh:
                 try:
                     entry = json.loads(line)
-                except ValueError:
+                except (ValueError, RecursionError):
                     continue
                 if not isinstance(entry, dict) or entry.get("type") != "assistant":
                     continue
                 message = entry.get("message")
                 model = message.get("model") if isinstance(message, dict) else None
-                if isinstance(model, str) and model and model != "<synthetic>":
-                    found = model
+                if (
+                    isinstance(model, str)
+                    and model
+                    and model != "<synthetic>"
+                    and model not in found
+                ):
+                    found.append(model)
     except OSError:
-        return None
+        return []
     return found
 
 
@@ -234,6 +239,30 @@ def same_family(a: str | None, b: str | None) -> bool:
     """True only when both families are known and equal."""
     fa, fb = model_family(a), model_family(b)
     return fa is not None and fa == fb
+
+
+def author_families(authors: list[str] | None) -> set[str]:
+    """The known families among the author's model ids."""
+    return {f for f in (model_family(a) for a in authors or []) if f is not None}
+
+
+def both_default_families_seen(authors: list[str] | None) -> bool:
+    """True when the author used both the default's and the alternate's family."""
+    fams = author_families(authors)
+    return {model_family(REVIEW_MODEL), model_family(REVIEW_ALT_MODEL)} <= fams
+
+
+def independence_unconfirmed(authors: list[str] | None) -> bool:
+    """True when the chosen reviewer cannot be shown to differ in family from the author.
+
+    That is an author never read, an id of no known family, or an author that
+    used both families the reviewer can be chosen from.
+    """
+    if not authors:
+        return True
+    if any(model_family(a) is None for a in authors):
+        return True
+    return both_default_families_seen(authors)
 
 
 def _block_count_file(data: dict) -> Path:
@@ -522,9 +551,16 @@ def build_review_prompt(text: str) -> tuple[str, int]:
     return prompt, len(claims)
 
 
-def choose_review_model(author: str | None) -> str:
-    """The reviewer's model: Opus, unless the author ran on an Opus-family model."""
-    if author is not None and same_family(author, REVIEW_MODEL):
+def choose_review_model(authors: list[str] | None) -> str:
+    """The reviewer's model, chosen against every family the author used.
+
+    Opus when no author family is Opus; otherwise Sonnet when no author family is
+    Sonnet; otherwise (both seen) Opus, with independence left unconfirmed.
+    """
+    fams = author_families(authors)
+    if model_family(REVIEW_MODEL) not in fams:
+        return REVIEW_MODEL
+    if model_family(REVIEW_ALT_MODEL) not in fams:
         return REVIEW_ALT_MODEL
     return REVIEW_MODEL
 
@@ -545,10 +581,11 @@ def reviewer_argv(binary: str, model: str) -> list[str]:
     ]
 
 
-def argv_problems(argv: list[str], author_model: str | None = None) -> list[str]:
+def argv_problems(argv: list[str], authors: list[str] | None = None) -> list[str]:
     """What a reviewer argv gets wrong; empty when it is isolated and on a named model.
 
-    `author_model`, when known, also rules out a reviewer of the author's family.
+    `authors`, when known, also rules out a reviewer of an author family, except
+    when the author used both of the reviewer's families, which is disclosed instead.
     """
     problems = []
     allowed = (REVIEW_MODEL, REVIEW_ALT_MODEL)
@@ -561,9 +598,11 @@ def argv_problems(argv: list[str], author_model: str | None = None) -> list[str]
         problems.append(
             f"ARGV-MODEL: `--model` is missing or is not `{REVIEW_MODEL}` or `{REVIEW_ALT_MODEL}`"
         )
-    elif author_model is not None and same_family(author_model, value[0]):
+    elif not both_default_families_seen(authors) and model_family(
+        value[0]
+    ) in author_families(authors):
         problems.append(
-            f"ARGV-SAME-MODEL: reviewer `{value[0]}` is in the family of the author's `{author_model}`"
+            f"ARGV-SAME-MODEL: reviewer `{value[0]}` is in the family of the author's `{', '.join(authors or [])}`"
         )
     if "--safe-mode" not in argv:
         problems.append(
@@ -789,15 +828,27 @@ def lower_band(text: str, new: str) -> tuple[str, str | None]:
     return "\n".join(lines), old
 
 
-def _models_note(author: str | None, reviewer: str) -> str:
+def _models_note(authors: list[str] | None, reviewer: str) -> str:
     """Both models, named: the disclosure every reviewer message carries."""
-    if author is None:
+    if not authors:
         return (
             f"author unread, reviewer {reviewer}; the author's model could not be "
             "read from the transcript, so the reviewer fell back to the default pin "
             "and its independence from the author is unconfirmed"
         )
-    return f"author {author[:100]}, reviewer {reviewer}"
+    seen = ", ".join(authors)[:200]
+    if both_default_families_seen(authors):
+        return (
+            f"author {seen}, reviewer {reviewer}; the author used both "
+            f"{model_family(REVIEW_MODEL)} and {model_family(REVIEW_ALT_MODEL)}, "
+            "so no reviewer model avoids both and independence is unconfirmed"
+        )
+    if independence_unconfirmed(authors):
+        return (
+            f"author {seen}, reviewer {reviewer}; an author model id is of no "
+            "known family, so the reviewer's independence from the author is unconfirmed"
+        )
+    return f"author {seen}, reviewer {reviewer}"
 
 
 def _disclosure(old: str, new: str, findings: list[dict], models: str = "") -> str:
@@ -894,7 +945,7 @@ def review_decision(data: dict, analysis: Path, runner: Runner) -> dict | None:
         state_file.unlink(missing_ok=True)
         agg = state.get("aggregate") or {}
         note = _models_note(
-            state.get("author_model"), state.get("model") or REVIEW_MODEL
+            state.get("author_models"), state.get("model") or REVIEW_MODEL
         )
         notes = []
         if agg.get("band"):
@@ -920,13 +971,13 @@ def review_decision(data: dict, analysis: Path, runner: Runner) -> dict | None:
         return None
     text = analysis.read_text(encoding="utf-8", errors="replace")
     try:
-        author = author_model(agent_transcript(data))
+        authors = author_models(agent_transcript(data))
     except Exception:  # noqa: BLE001 -- an unread author never blocks or skips the review
-        author = None
-    reviewer = choose_review_model(author)
-    note = _models_note(author, reviewer)
+        authors = []
+    reviewer = choose_review_model(authors)
+    note = _models_note(authors, reviewer)
     record: dict = {
-        "author_model": author,
+        "author_models": authors,
         "model": reviewer,
         "disclosure": note,
         "k": REVIEW_K,
@@ -949,13 +1000,13 @@ def review_decision(data: dict, analysis: Path, runner: Runner) -> dict | None:
                 f"({agg['error']}); the analysis is delivered unreviewed. [{note}]"
             )
         }
-    unread = (
+    unconfirmed = (
         {"systemMessage": f"first-principles independent review: {note}"}
-        if author is None
+        if independence_unconfirmed(authors)
         else {}
     )
     if not agg["findings"]:
-        if unread:
+        if unconfirmed:
             return {
                 "systemMessage": "first-principles independent review: "
                 f"no majority objection [{note}]"
@@ -965,7 +1016,7 @@ def review_decision(data: dict, analysis: Path, runner: Runner) -> dict | None:
     return {
         "decision": "block",
         "reason": _block_reason(agg, analysis, note),
-        **unread,
+        **unconfirmed,
     }
 
 
@@ -1157,26 +1208,56 @@ def review_control_problems(mod=None) -> dict[str, list[str]]:
         except (OSError, ValueError):
             return {}
 
+    OPUS, SONNET = "claude-opus-5-5", "claude-sonnet-5-5"
     r = m.sequence_runner([clean])
-    reply, analysis, _d = run(
-        "opus-author", sound, r, ["claude-sonnet-5", "claude-opus-5-5"]
-    )
+    reply, analysis, _d = run("opus-author", sound, r, [OPUS])
     if not r.calls or any(model_of(a) != m.REVIEW_ALT_MODEL for a in r.calls):
         probs.append(f"INDEP: an Opus author did not get {m.REVIEW_ALT_MODEL}")
-    if any(m.argv_problems(a, "claude-opus-5-5") for a in r.calls):
+    if any(m.argv_problems(a, [OPUS]) for a in r.calls):
         probs.append("INDEP: an Opus author's reviewer argv has problems")
     rec = recorded(analysis)
-    if (
-        rec.get("author_model") != "claude-opus-5-5"
-        or rec.get("model") != m.REVIEW_ALT_MODEL
-    ):
+    if rec.get("author_models") != [OPUS] or rec.get("model") != m.REVIEW_ALT_MODEL:
         probs.append(
-            f"INDEP: the record does not name both models: {rec.get('author_model')!r}, {rec.get('model')!r}"
+            f"INDEP: the record does not name both models: {rec.get('author_models')!r}, {rec.get('model')!r}"
         )
     r = m.sequence_runner([clean])
-    run("sonnet-author", sound, r, ["claude-sonnet-5"])
+    reply, _a, _d = run("sonnet-author", sound, r, [SONNET])
     if not r.calls or any(model_of(a) != m.REVIEW_MODEL for a in r.calls):
         probs.append(f"INDEP: a Sonnet author did not get {m.REVIEW_MODEL}")
+    if reply is not None:
+        probs.append(f"INDEP: a confirmed Sonnet author drew a message: {reply!r}")
+    # Every family seen counts, in either order, not only the last model.
+    for label, mods in (
+        ("opus-then-sonnet", [OPUS] * 40 + [SONNET]),
+        ("sonnet-then-opus", [SONNET, OPUS]),
+    ):
+        r = m.sequence_runner([clean])
+        reply, analysis, _d = run(label, sound, r, mods)
+        if not r.calls or any(model_of(a) != m.REVIEW_MODEL for a in r.calls):
+            probs.append(f"INDEP: {label} did not fall back to {m.REVIEW_MODEL}")
+        msg = (reply or {}).get("systemMessage", "")
+        if (
+            blocked(reply)
+            or "unconfirmed" not in msg
+            or OPUS not in msg
+            or SONNET not in msg
+        ):
+            probs.append(f"INDEP: {label} disclosure does not name both: {reply!r}")
+        if recorded(analysis).get("author_models") != list(dict.fromkeys(mods)):
+            probs.append(f"INDEP: {label} record lacks every author model")
+        if any(m.argv_problems(a, mods) for a in r.calls):
+            probs.append(f"INDEP: {label} flagged its disclosed fallback as a defect")
+    # An author of unknown family gets the default and the same disclosure.
+    r = m.sequence_runner([clean])
+    reply, analysis, _d = run("unknown-author", sound, r, ["gpt-x"])
+    msg = (reply or {}).get("systemMessage", "")
+    if (
+        not r.calls
+        or any(model_of(a) != m.REVIEW_MODEL for a in r.calls)
+        or "unconfirmed" not in msg
+        or "gpt-x" not in msg
+    ):
+        probs.append(f"INDEP: an unknown-family author got no disclosure: {reply!r}")
     for label, mods in (("empty", []), ("synthetic", ["<synthetic>"])):
         r = m.sequence_runner([clean])
         reply, analysis, _d = run(f"unread-{label}", sound, r, mods)
@@ -1189,18 +1270,27 @@ def review_control_problems(mod=None) -> dict[str, list[str]]:
             probs.append(
                 f"INDEP: an unread author ({label}) got no disclosure: {reply!r}"
             )
-        if recorded(analysis).get("author_model", "absent") is not None:
-            probs.append(f"INDEP: an unread author ({label}) has a non-null record")
+        if recorded(analysis).get("author_models", "absent") != []:
+            probs.append(f"INDEP: an unread author ({label}) has a non-empty record")
     if "ARGV-SAME-MODEL" not in " ".join(
-        m.argv_problems(
-            m.reviewer_argv("claude", m.REVIEW_MODEL), "claude-opus-5-5[1m]"
-        )
+        m.argv_problems(m.reviewer_argv("claude", m.REVIEW_MODEL), [OPUS + "[1m]"])
     ):
         probs.append("INDEP: argv_problems misses an Opus reviewer for an Opus author")
     if m.model_family(m.REVIEW_ALT_MODEL) == m.model_family(m.REVIEW_MODEL):
         probs.append("INDEP: the alternate shares the default's family")
-    if m.choose_review_model("gpt-x") != m.REVIEW_MODEL:
+    if m.choose_review_model(["gpt-x"]) != m.REVIEW_MODEL:
         probs.append("INDEP: an unknown family did not get the default")
+    if m.choose_review_model([OPUS, SONNET]) != m.REVIEW_MODEL:
+        probs.append("INDEP: both families seen did not fall back to the default")
+    # A pathological transcript line reads as unreadable, never raises.
+    td = Path(tempfile.mkdtemp(prefix="fp-review-test-"))
+    tmpdirs.append(td)
+    (td / "deep.jsonl").write_text("[" * 200_000 + "\n", encoding="utf-8")
+    try:
+        if m.author_models(td / "deep.jsonl") != []:
+            probs.append("INDEP: a deeply nested transcript line yielded a model")
+    except Exception as exc:  # noqa: BLE001
+        probs.append(f"INDEP: author_models raised {type(exc).__name__}")
     out["author-independence"] = probs
 
     # Majority of k: one dissenter among k does not block; a majority does; k calls.
@@ -1530,7 +1620,7 @@ def _self_test() -> int:
         )
         fixed = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(fixed)
-        fixed.choose_review_model = lambda _author: fixed.REVIEW_MODEL
+        fixed.choose_review_model = lambda _authors: fixed.REVIEW_MODEL
         check(
             "C20 must-fail: a fixed-pin chooser turns author-independence red",
             bool(fixed.review_control_problems(fixed)["author-independence"]),
@@ -1680,12 +1770,13 @@ def _self_test() -> int:
                 "C11 capture estimate-fermi (delivered) passes",
                 capture("estimate-fermi") is None,
             )
-            real = author_model(
+            real = author_models(
                 next((repo_raw / "estimate-fermi.a1.agent").glob("*.jsonl"))
             )
             check(
                 "C21 real capture author read as claude-sonnet-5, reviewer is the Opus pin",
-                real == "claude-sonnet-5" and choose_review_model(real) == REVIEW_MODEL,
+                real == ["claude-sonnet-5"]
+                and choose_review_model(real) == REVIEW_MODEL,
             )
             for name, mode in (
                 ("product-business", "zero-tool"),
@@ -1700,7 +1791,7 @@ def _self_test() -> int:
                 )
         else:
             print(
-                "delivery-guard --self-test: captures not present (installed copy) -- C11/C12 skipped"
+                "delivery-guard --self-test: captures not present (installed copy) -- C11/C12/C21 skipped"
             )
 
     if failures:

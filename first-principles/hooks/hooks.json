@@ -1,5 +1,5 @@
 {
-  "description": "first-principles delivery guard (backlog 999.196): refuses the first-principles agent's stop, at most twice per run, until its analysis file is assembled and its reader report exists; then, only when FP_REVIEW=on is set (off by default), has the delivered analysis reviewed in a fresh context by a model of a different family from the author's (read from its transcript) (majority of three) and refuses the stop once more on majority objections, capping the confidence band at the reviewers' majority band.",
+  "description": "first-principles delivery guard (backlog 999.196): refuses the first-principles agent's stop, at most twice per run, until its analysis file is assembled and its reader report exists; then, only when FP_REVIEW=on is set (off by default), has the delivered analysis reviewed in a fresh context by a model of a different family from every model the author used, read from its transcript (majority of three; when that cannot be established, the reviewer falls back to Opus and the disclosure says independence is unconfirmed) and refuses the stop once more on majority objections, capping the confidence band at the reviewers' majority band.",
   "hooks": {
     "SubagentStop": [
       {

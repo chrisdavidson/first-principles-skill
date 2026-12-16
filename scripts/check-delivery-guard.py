@@ -21,11 +21,11 @@ longer resolves -- would turn it off with every other gate green. This gate chec
      v9.22: run as a process with the switch unset, the hook never calls the
      reviewer and lets a delivered run stop. With it on, once a run has
      delivered, the guard has the analysis reviewed by REVIEW_K fresh `claude -p`
-     processes on the chosen model -- a different family from the author's, read
-     from the run's transcript, Opus by default -- and acts on the majority.
+     processes on the chosen model -- a different family from every model the
+     author used, read from the run's transcript, Opus by default -- and acts on the majority.
      Offline, with a stubbed reviewer: the guard's own review controls pass (argv
      carries the chosen model and is isolated, an Opus author gets a non-Opus
-     reviewer, an unread author falls back to Opus with a disclosure, majority of
+     reviewer, an author that cannot be read, is of unknown family or used both Opus and Sonnet falls back to Opus with an unconfirmed-independence disclosure, majority of
      k, fail-safe, a planted unsupported claim blocks, band ceiling, no
      recursion); the hook run as a process against a stub `claude` binary calls it
      k times, each with the chosen `--model`, and blocks on the planted claim; the
@@ -116,11 +116,9 @@ _CONTROL_IDS = (
     "M9-review-error-blocks",
     "M10-review-stub-always-supports",
     "P7-review-opus-author-non-opus",
+    "M11-review-fixed-pin-chooser",
 )
 CHAIN_JUDGE = REPO_ROOT / "scripts" / "check-claim-chain-judge.py"
-# The benchmark author's family, used by PIN-MODEL; the live author's model is now
-# read from each run's transcript, so this is a fixture value, not an assumption.
-AUTHOR_MODEL_FAMILY = "sonnet"
 
 
 def _load_guard():
@@ -311,14 +309,18 @@ def _stage(guard, root: Path, assistant_model: str | None):
 
 
 def _run_hook_with_stub(
-    guard, root: Path, assistant_model: str | None, session_suffix: str
+    guard,
+    root: Path,
+    assistant_model: str | None,
+    session_suffix: str,
+    guard_path: Path = GUARD,
 ) -> tuple[dict | None, list[list[str]], str]:
     """The hook as a process with FP_REVIEW=on: (reply, logged argvs, stderr)."""
     event, env, log = _stage(guard, root, assistant_model)
     event["session_id"] += session_suffix
     env[guard.REVIEW_ON_ENV] = "on"
     proc = subprocess.run(
-        [sys.executable, str(GUARD)],
+        [sys.executable, str(guard_path)],
         input=json.dumps(event),
         capture_output=True,
         text=True,
@@ -388,12 +390,16 @@ def end_to_end_problems(guard) -> list[str]:
     return problems
 
 
-def opus_author_problems(guard) -> list[str]:
-    """An Opus-author run must get a reviewer that is not Opus, end to end."""
+def opus_author_problems(guard, guard_path: Path = GUARD) -> list[str]:
+    """An Opus-author run must get a reviewer that is not Opus, end to end.
+
+    `guard_path` is the hook file run as the process, so a mutated copy of the
+    shipped hook can be put through the same check.
+    """
     problems: list[str] = []
     with tempfile.TemporaryDirectory() as td:
         _reply, calls, raw = _run_hook_with_stub(
-            guard, Path(td), "claude-opus-5-5", "-opus"
+            guard, Path(td), "claude-opus-5-5", "-opus", guard_path
         )
         if len(calls) != guard.REVIEW_K:
             problems.append(
@@ -410,9 +416,27 @@ def opus_author_problems(guard) -> list[str]:
                 )
             problems += [
                 f"OPUS-AUTHOR-{p}"
-                for p in guard.argv_problems(["claude", *argv], "claude-opus-5-5")
+                for p in guard.argv_problems(["claude", *argv], ["claude-opus-5-5"])
             ]
     return problems
+
+
+def fixed_pin_chooser_problems(guard) -> list[str]:
+    """P7's check run against a copy of the shipped hook whose chooser always returns the default."""
+    src = GUARD.read_text(encoding="utf-8")
+    start = src.find("def choose_review_model(")
+    end = src.find("def reviewer_argv(")
+    if not 0 <= start < end:
+        return ["FIXED-PIN: could not locate the chooser in the shipped hook"]
+    mutated = (
+        src[:start]
+        + "def choose_review_model(authors):\n    return REVIEW_MODEL\n\n\n"
+        + src[end:]
+    )
+    with tempfile.TemporaryDirectory() as td:
+        copy_path = Path(td) / "delivery-guard.py"
+        copy_path.write_text(mutated, encoding="utf-8")
+        return opus_author_problems(guard, copy_path)
 
 
 def chain_judge_pin_problems(guard) -> list[str]:
@@ -429,10 +453,12 @@ def chain_judge_pin_problems(guard) -> list[str]:
         problems.append(
             "PIN-BLINDING: guard blinding patterns differ from CHAIN-JUDGE's"
         )
-    if AUTHOR_MODEL_FAMILY in guard.REVIEW_MODEL:
-        problems.append(
-            f"PIN-MODEL: reviewer {guard.REVIEW_MODEL} is the author's model family"
-        )
+    for fam in guard.MODEL_FAMILIES:
+        chosen = guard.choose_review_model([f"claude-{fam}-x"])
+        if guard.model_family(chosen) == fam:
+            problems.append(
+                f"PIN-COVER: an author of family {fam} is given {chosen}, the same family"
+            )
     fams = (
         guard.model_family(guard.REVIEW_ALT_MODEL),
         guard.model_family(guard.REVIEW_MODEL),
@@ -529,6 +555,11 @@ def self_test() -> int:
     control(
         "P7-review-opus-author-non-opus", opus_author_problems(_load_guard()), False
     )
+    control(
+        "M11-review-fixed-pin-chooser",
+        fixed_pin_chooser_problems(_load_guard()),
+        True,
+    )
 
     if failures:
         print(
@@ -553,7 +584,7 @@ def describe() -> dict:
             "whether a blocked agent then delivers is a live reading, never gated",
             "the reviewer is a stub offline; whether live reviewers agree or are right is never gated",
             "one review round and one review block per run; reviewer failure allows with a disclosure",
-            "the author's model is read from the transcript; an unread author falls back to the default pin with a disclosure, never a block",
+            "the author's model is read from the transcript; an unread, unknown-family or Opus-and-Sonnet author falls back to the default pin with an independence-unconfirmed disclosure, never a block",
         ],
     }
 

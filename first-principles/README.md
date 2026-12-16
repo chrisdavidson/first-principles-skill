@@ -68,9 +68,11 @@ to turn it on. It costs three model calls per run and has not been measured to i
 correctness. When on, once the analysis is delivered, the same hook sends its sections 1,
 3, 4, 5 and 6 — nothing else — to three fresh `claude -p` processes, which run with no tools,
 no plugins and no hooks, in parallel. The hook reads the model the agent ran on from its
-transcript and chooses the reviewers' model so it differs from the author's: `claude-opus-5-5`
-by default, `claude-sonnet-5-5` when the agent ran on Opus, and `claude-opus-5-5` with a note
-that independence is unconfirmed when the author's model cannot be read. Where a majority of
+transcript and chooses the reviewers' model from a different family than every model the agent
+used: `claude-opus-5-5` by default and `claude-sonnet-5-5` when the agent ran on Opus. When that
+cannot be established (the author's model cannot be read, is of an unknown family, or the run
+used both Opus and Sonnet), the reviewers run on `claude-opus-5-5` and the disclosure says
+independence is unconfirmed. Where a majority of
 the reviewers find a conclusion claim its derivations do not support, a figure that does not
 recompute, a stronger rival, a confidence band above what the evidence licenses, or another material objection, the
 hook sends the agent back once with those objections to revise or rebut; on its next stop the
