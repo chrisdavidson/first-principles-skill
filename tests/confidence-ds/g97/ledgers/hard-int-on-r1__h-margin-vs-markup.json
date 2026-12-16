@@ -1,0 +1,228 @@
+{
+ "chains": {
+  "C1": {
+   "cites": [
+    "GT-1"
+   ],
+   "steps": [
+    {
+     "id": "C1.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.4",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C2": {
+   "cites": [
+    "C1",
+    "GT-2",
+    "GT-3",
+    "GT-5"
+   ],
+   "steps": [
+    {
+     "id": "C2.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.3",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C3": {
+   "cites": [
+    "C1",
+    "GT-2",
+    "GT-4",
+    "GT-5",
+    "A-8"
+   ],
+   "steps": [
+    {
+     "id": "C3.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.3",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C4": {
+   "cites": [
+    "C2",
+    "C3",
+    "GT-4",
+    "A-7",
+    "A-10",
+    "A-9"
+   ],
+   "steps": [
+    {
+     "id": "C4.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.5",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.6",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.7",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.8",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "open_rivals": 1,
+  "rests_on": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "GT-2",
+   "GT-4",
+   "GT-5"
+  ]
+ },
+ "inputs": {
+  "A-1": {
+   "kind": "assumption",
+   "type": "physical law"
+  },
+  "A-10": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-2": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-3": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-4": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-5": {
+   "kind": "assumption",
+   "type": "current constraint"
+  },
+  "A-6": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-7": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-8": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-9": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "GT-1": {
+   "kind": "recalled"
+  },
+  "GT-2": {
+   "kind": "user_stated"
+  },
+  "GT-3": {
+   "kind": "user_stated"
+  },
+  "GT-4": {
+   "kind": "user_stated"
+  },
+  "GT-5": {
+   "kind": "user_stated"
+  }
+ },
+ "provenance": {
+  "bad_stream_lines": 0,
+  "chains_without_block": 0,
+  "duplicate_blocks": 0,
+  "flag_crosstab": {
+   "flag_false|user_stated": 4,
+   "flag_true|recalled": 1
+  },
+  "gt_kinds": {
+   "read_at_source": 0,
+   "recalled": 1,
+   "user_stated": 4
+  },
+  "gt_line_missing": 0,
+  "ignored_blocks": 0,
+  "open_rivals": 1,
+  "steps_per_chain": {
+   "C1": 4,
+   "C2": 3,
+   "C3": 3,
+   "C4": 8
+  },
+  "unknown_assumption": []
+ },
+ "run_id": "hard-int-on-r1/h-margin-vs-markup"
+}

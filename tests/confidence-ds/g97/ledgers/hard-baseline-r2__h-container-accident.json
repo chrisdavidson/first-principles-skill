@@ -1,0 +1,204 @@
+{
+ "chains": {
+  "C1": {
+   "cites": [
+    "GT-1",
+    "GT-2",
+    "GT-3",
+    "GT-4",
+    "A-2",
+    "A-3"
+   ],
+   "steps": [
+    {
+     "id": "C1.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.5",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.6",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.7",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C2": {
+   "cites": [
+    "C1",
+    "GT-2",
+    "GT-5",
+    "A-11",
+    "A-10"
+   ],
+   "steps": [
+    {
+     "id": "C2.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.5",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.6",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.7",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.8",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.9",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.10",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "open_rivals": 1,
+  "rests_on": [
+   "C1",
+   "C2"
+  ]
+ },
+ "inputs": {
+  "A-1": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-10": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-11": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-2": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-3": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-4": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-5": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-6": {
+   "kind": "assumption",
+   "type": "current constraint"
+  },
+  "A-7": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-8": {
+   "kind": "assumption",
+   "type": "current constraint"
+  },
+  "A-9": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "GT-1": {
+   "kind": "recalled"
+  },
+  "GT-2": {
+   "kind": "user_stated"
+  },
+  "GT-3": {
+   "kind": "recalled"
+  },
+  "GT-4": {
+   "kind": "recalled"
+  },
+  "GT-5": {
+   "kind": "user_stated"
+  }
+ },
+ "provenance": {
+  "bad_stream_lines": 0,
+  "chains_without_block": 0,
+  "duplicate_blocks": 0,
+  "flag_crosstab": {
+   "flag_false|recalled": 2,
+   "flag_false|user_stated": 2,
+   "flag_true|recalled": 1
+  },
+  "gt_kinds": {
+   "read_at_source": 0,
+   "recalled": 3,
+   "user_stated": 2
+  },
+  "gt_line_missing": 0,
+  "ignored_blocks": 0,
+  "open_rivals": 1,
+  "steps_per_chain": {
+   "C1": 7,
+   "C2": 10
+  },
+  "unknown_assumption": []
+ },
+ "run_id": "hard-baseline-r2/h-container-accident"
+}
