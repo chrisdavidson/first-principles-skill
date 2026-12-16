@@ -143,7 +143,9 @@ mass on don't know, is kept only for a cited id the table does not contain.
 **Within a chain (conjunction).** holds is the product of h over the chain's inputs and steps; fails
 is 1 minus the product of (1 − f) over them; don't know is 1 − holds − fails, clipped at 0, and if
 fails + holds exceeds 1, fails is scaled down to 1 − holds. A chain that cites another chain uses
-that chain's masses as an input.
+that chain's masses as an input. Every row of the mass tables has holds + fails at most 1, so the
+product of the holds never exceeds the product of (1 − f) and the fails clip cannot fire on valid
+masses; it guards rounding only, and §6 exercises it with a deliberately over-full input.
 
 **Conclusion.** The same conjunction is applied over the chains in `conclusion.rests_on`. Dempster's
 rule then combines each open rival in turn on the frame {holds, fails}, with the conflict K
@@ -163,35 +165,80 @@ Belief is below the third value or K above the fourth; MEDIUM otherwise.
 | `band.low_above_k` | LOW when K above | 0.30 |
 
 **Most valuable check.** The single input whose replacement by a read-at-source input (0.90 / 0 /
-0.10) raises Belief most; ties go to the lowest id.
+0.10) raises Belief most. The inputs are the ground truths, assumptions and chain steps the
+conclusion depends on; a cited chain is not itself replaced. The check is reported by input id.
+Ties go to the first input in this order: ground truths by number (GT-1, GT-2, …), then
+assumptions by number (A-1, A-2, …), then chain steps by chain number and then step number (C1.1,
+C1.2, C2.1, …).
 
 | Key | Label | Value |
 |---|---|---|
 | `most_valuable_check.replacement` | replacement evidence | read_at_source |
-| `most_valuable_check.tie_break` | tie rule | lowest_id |
+| `most_valuable_check.tie_break` | tie rule | gt_then_a_then_step_by_number |
 
 ## 6. Worked examples
 
-Chain {read at source 0.90, user stated 0.80, judged step 0.90} with one open rival. The chain holds
+**Example 1.** Chain C1 cites GT-1 (read at source, 0.90), GT-2 (user stated, 0.80) and has one
+judged step C1.1, unrated (0.90), with one open rival. The chain holds
 0.9 × 0.8 × 0.9 = 0.648, fails 0, don't know 0.352. The rival is 0 / 0.2 / 0.8. K = 0.648 × 0.2 =
 0.1296. Belief m(holds) = 0.648 × 0.8 / (1 − K) = 0.5956; m(fails) = 0.352 × 0.2 / (1 − K) = 0.0809;
 Plausibility = 1 − 0.0809 = 0.9191. Belief at least 0.50 and K at most 0.30, but Belief below 0.80:
 MEDIUM. Replacing the user-stated input with read at source raises Belief to 0.683; replacing the
 judged step (0.90 for 0.90) or the read input changes nothing, so the most valuable check is the
-user-stated input.
+user-stated input, GT-2.
 
-With the user-stated input read at source instead: holds 0.729, K 0.1458, Belief 0.6827,
-m(fails) 0.0634, Plausibility 0.9366. Rounded to three decimals they are locked below. The second
-example carries no band or most-valuable cell, so those cells are blank.
+**Example 2.** With the user-stated input read at source instead: holds 0.729, K 0.1458, Belief
+0.6827, m(fails) 0.0634, Plausibility 0.9366.
+
+**Example 3, two open rivals.** Chain C1 cites GT-1 (read at source, 0.90 / 0 / 0.10) and has one
+judged step C1.1 rated SUPPORTS (0.90 / 0 / 0.10); the conclusion rests on C1 and two rivals are
+open. C1 holds 0.9 × 0.9 = 0.81, fails 0, don't know 0.19. First rival: K1 = 0.81 × 0.2 = 0.162;
+holds 0.81 × 0.8 / 0.838 = 0.773270; fails 0.19 × 0.2 / 0.838 = 0.045346; don't know 0.181384.
+Second rival: K2 = 0.773270 × 0.2 = 0.154654; holds 0.773270 × 0.8 / 0.845346 = 0.731790; fails
+(0.045346 + 0.181384 × 0.2) / 0.845346 = 0.096556; Plausibility 0.903444. The conflict accumulates
+as K = 1 − (1 − 0.162)(1 − 0.154654) = 0.2916. Summing K1 and K2 instead would give 0.3167, above
+the LOW threshold for K, so the band would change. Belief at least 0.50 and below 0.80, K at most
+0.30: MEDIUM. Both inputs are already at 0.90, so replacing either with read at source changes
+nothing; the tie goes to GT-1.
+
+**Example 4, an arithmetic mismatch.** Chain C1 cites GT-1 (read at source); step C1.1 is an
+arithmetic step that does not recompute (0 / 0.90 / 0.10) and step C1.2 is judged SUPPORTS; one
+rival is open. C1 holds 0.9 × 0 × 0.9 = 0, fails 1 − (1 − 0)(1 − 0.9)(1 − 0) = 0.9, don't know
+0.1. Against the rival K = 0 × 0.2 + 0.9 × 0 = 0, holds stays 0, and fails is 0.9 × 0.2 + 0.9 ×
+0.8 + 0.1 × 0.2 = 0.92. Belief 0, Plausibility 0.08, K 0: LOW. Replacing C1.1 with read at source
+makes the chain 0.729 and Belief 0.6827 (example 2); replacing GT-1 or C1.2 changes nothing, so the
+most valuable check is C1.1. Every input with non-zero fails has holds 0, so a chain with non-zero
+fails always has holds 0.
+
+**The fails clip.** It cannot fire on valid masses (§5), so the conjunction is also fed two
+over-full inputs of holds 0.90 and fails 0.30, which are not valid masses and test the code path
+only: holds 0.9 × 0.9 = 0.81, fails 1 − 0.7 × 0.7 = 0.51, the sum 1.32 exceeds 1, and fails is
+clipped to 1 − 0.81 = 0.19.
+
+**Example 5, a chain citing a chain.** Chain C1 cites assumption A-1, typed current constraint
+(0.80 / 0 / 0.20), and has one judged step C1.1 SUPPORTS. Chain C2 cites C1 and GT-3 (user stated,
+0.80 / 0 / 0.20) and has one judged step C2.1 SUPPORTS. The conclusion rests on C2 alone, with one
+open rival. C1 holds 0.8 × 0.9 = 0.72; C2 takes C1 as an input and holds 0.72 × 0.8 × 0.9 =
+0.5184, fails 0, don't know 0.4816. K = 0.5184 × 0.2 = 0.10368; Belief 0.5184 × 0.8 / 0.89632 =
+0.462692; m(fails) 0.4816 × 0.2 / 0.89632 = 0.107462; Plausibility 0.892538. Belief below 0.50:
+LOW. Replacing A-1 or GT-3 with read at source each raises C2 to 0.5832 and Belief to 0.528165, a
+tie that goes to the ground truth GT-3 before the assumption; the judged steps are already at 0.90.
+
+Rounded to three decimals the examples are locked below. Example 2 carries no band or
+most-valuable cell, so those cells are blank.
 
 | Key | Example | belief | plausibility | k | band | most_valuable |
 |---|---|---|---|---|---|---|
-| `worked_examples.ex1` | read, user stated, judged; one rival | 0.596 | 0.919 | 0.13 | MEDIUM | user_stated |
+| `worked_examples.ex1` | read, user stated, judged; one rival | 0.596 | 0.919 | 0.13 | MEDIUM | GT-2 |
 | `worked_examples.ex2` | user stated replaced by read | 0.683 | 0.937 | 0.146 | | |
+| `worked_examples.ex3` | read, judged; two rivals | 0.732 | 0.903 | 0.292 | MEDIUM | GT-1 |
+| `worked_examples.ex4` | read, arithmetic mismatch, judged; one rival | 0 | 0.08 | 0 | LOW | C1.1 |
+| `worked_examples.ex5` | chain C2 cites chain C1; one rival | 0.463 | 0.893 | 0.104 | LOW | GT-3 |
 
 | Key | Label | Value |
 |---|---|---|
 | `worked_examples.decimals` | decimal places the examples are locked to | 3 |
+| `worked_examples.clip_fails` | fails after the clip, two over-full inputs | 0.19 |
 
 ## 7. Rater
 
@@ -384,7 +431,7 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = b50a8fa8a1c761d8f6f9fd07a0ef8e6d554c10de25f049065e25643f13e562c2
+PREREG_JSON_SHA256 = 8b51ebd52e677add117d379917ea35d11eb931a2934c2ed8ebd9b8bda9717808
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
@@ -445,6 +492,16 @@ pinned phrases, each with the `prereg.json` leaf every number in it restates, an
 `B2-prose-pins` requires each phrase to appear exactly once and each number to equal its leaf. The
 Binding paragraph and §15 now say what is pinned and what is not. In the same pass §1 stopped
 spelling a count as a word it would not pin. No number was changed.
+
+**A-7 (2026-12-16, before any data): more worked examples, and the tie order.** The two worked
+examples pinned only one path of the rule: one chain with fails 0 and one rival. Accumulating the
+conflict over more than one rival, a chain with non-zero fails, a chain citing another chain and the
+fails clip were untested, and a checker that summed K across rivals still passed. Examples 3 to 5
+and the clip vector in §6 now cover those paths, with the hand arithmetic shown. Working them showed
+that the fails clip cannot fire on valid masses, which §5 now says. "Ties go to the lowest id" left
+the order across ground truths, assumptions and chain steps open; §5 now fixes it, the tie-rule
+leaf names it, and the most valuable check is reported by input id, so example 1's locked value is
+now GT-2, the id of the same user-stated input. No go/no-go number was changed.
 
 ## 15. What the offline gate proves, and what it does not
 

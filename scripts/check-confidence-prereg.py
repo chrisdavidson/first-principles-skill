@@ -13,7 +13,7 @@ mechanical. It pins, using the standard library only, these files:
                                           count are recomputed here
   tests/confidence-ds/run-manifest.json   the sha256 of every stored run file
 
-It also recomputes the two worked examples with a small Dempster-Shafer
+It also recomputes the worked examples with a small Dempster-Shafer
 implementation of its own (it imports no calculator) and the power table from the
 Hanley-McNeil formula. `--self-test` is offline; it makes no model call and runs no
 live agent. Its must-fail controls edit every locked leaf, every binding-table cell,
@@ -743,26 +743,99 @@ def band_of(belief, k, band):
 
 
 def _mass(pre, kind):
+    """A mass-table row, or an assumption row as `assumption:<type>` (fails 0)."""
+    if kind.startswith("assumption:"):
+        m = pre["assumption_mass"][kind.split(":", 1)[1]]
+        return (m["holds"], 0.0, m["dont_know"])
     m = pre["mass"][kind]
     return (m["holds"], m["fails"], m["dont_know"])
 
 
-def evaluate(pre, input_kinds, rival_kinds, normalise=True):
-    chain = conjunction([_mass(pre, k) for k in input_kinds])
-    belief, plaus, k = combine(chain, [_mass(pre, r) for r in rival_kinds], normalise)
-    return belief, plaus, k
+def _id_key(input_id: str):
+    """Section 5 tie order: GT by number, then A by number, then C<chain>.<step>."""
+    for rank, pat in ((0, r"GT-(\d+)"), (1, r"A-(\d+)"), (2, r"C(\d+)\.(\d+)")):
+        m = re.fullmatch(pat, input_id)
+        if m:
+            return (rank, *(int(g) for g in m.groups()))
+    raise ValueError(f"input id {input_id!r} has no registered order")
 
 
-def most_valuable(pre, input_kinds, rival_kinds):
-    base = evaluate(pre, input_kinds, rival_kinds)[0]
+def evaluate(pre, spec, override=None, normalise=True):
+    """spec: inputs {id: kind}, chains {chain id: [cited ids]}, rests_on, rivals (count).
+
+    A cited id that names a chain contributes that chain's masses; any other id is an
+    input. Returns (belief, plausibility, K)."""
+    override = override or {}
+
+    def chain(cid):
+        items = []
+        for ref in spec["chains"][cid]:
+            if ref in spec["chains"]:
+                items.append(chain(ref))
+            else:
+                items.append(_mass(pre, override.get(ref, spec["inputs"][ref])))
+        return conjunction(items)
+
+    concl = conjunction([chain(c) for c in spec["rests_on"]])
+    rivals = [_mass(pre, "open_rival")] * spec["rivals"]
+    return combine(concl, rivals, normalise)
+
+
+def most_valuable(pre, spec):
+    """The input id whose replacement raises Belief most; ties go to the first id in
+    the section 5 order, because candidates are tried in that order and only a
+    strictly larger gain displaces the current best."""
+    base = evaluate(pre, spec)[0]
+    repl = pre["most_valuable_check"]["replacement"]
     best = None
-    for i, kind in enumerate(input_kinds):
-        swapped = list(input_kinds)
-        swapped[i] = pre["most_valuable_check"]["replacement"]
-        gain = round(evaluate(pre, swapped, rival_kinds)[0] - base, 12)
-        if best is None or gain > best[0] or (gain == best[0] and kind < best[1]):
-            best = (gain, kind)
+    for input_id in sorted(spec["inputs"], key=_id_key):
+        gain = round(evaluate(pre, spec, {input_id: repl})[0] - base, 12)
+        if best is None or gain > best[0]:
+            best = (gain, input_id)
     return best[1]
+
+
+def _single_chain(inputs: dict, rivals: int) -> dict:
+    return {
+        "inputs": inputs,
+        "chains": {"C1": list(inputs)},
+        "rests_on": ["C1"],
+        "rivals": rivals,
+    }
+
+
+# The worked examples of section 6, as the document states them.
+WORKED_EXAMPLES = {
+    "ex1": _single_chain(
+        {"GT-1": "read_at_source", "GT-2": "user_stated", "C1.1": "judged_unrated"}, 1
+    ),
+    "ex2": _single_chain(
+        {"GT-1": "read_at_source", "GT-2": "read_at_source", "C1.1": "judged_unrated"},
+        1,
+    ),
+    "ex3": _single_chain({"GT-1": "read_at_source", "C1.1": "judged_supports"}, 2),
+    "ex4": _single_chain(
+        {
+            "GT-1": "read_at_source",
+            "C1.1": "arithmetic_mismatch",
+            "C1.2": "judged_supports",
+        },
+        1,
+    ),
+    "ex5": {
+        "inputs": {
+            "A-1": "assumption:current_constraint",
+            "C1.1": "judged_supports",
+            "GT-3": "user_stated",
+            "C2.1": "judged_supports",
+        },
+        "chains": {"C1": ["A-1", "C1.1"], "C2": ["C1", "GT-3", "C2.1"]},
+        "rests_on": ["C2"],
+        "rivals": 1,
+    },
+}
+# Two over-full inputs (holds 0.90, fails 0.30): not valid masses, they reach the clip.
+CLIP_INPUTS = [(0.9, 0.3, -0.2), (0.9, 0.3, -0.2)]
 
 
 def check_e1(p: Paths) -> list[str]:
@@ -770,34 +843,25 @@ def check_e1(p: Paths) -> list[str]:
     pre = json.loads(Path(p.prereg).read_text())
     w = pre["worked_examples"]
     d = w["decimals"]
-    ex1_in = ["read_at_source", "user_stated", "judged_unrated"]
-    rivals = ["open_rival"]
-    b, pl, k = evaluate(pre, ex1_in, rivals)
-    got1 = {"belief": round(b, d), "plausibility": round(pl, d), "k": round(k, d)}
-    for name, val in got1.items():
-        if val != w["ex1"][name]:
-            probs.append(f"EX1: {name} recomputes to {val}, locked {w['ex1'][name]}")
-    if band_of(b, k, pre["band"]) != w["ex1"]["band"]:
-        probs.append(
-            f"EX1: band recomputes to {band_of(b, k, pre['band'])}, locked {w['ex1']['band']}"
-        )
-    if most_valuable(pre, ex1_in, rivals) != w["ex1"]["most_valuable"]:
-        probs.append(
-            f"EX1: most valuable check recomputes to {most_valuable(pre, ex1_in, rivals)}, locked {w['ex1']['most_valuable']}"
-        )
-    b2, pl2, k2 = evaluate(
-        pre, ["read_at_source", "read_at_source", "judged_unrated"], rivals
-    )
-    for name, val in (
-        ("belief", round(b2, d)),
-        ("plausibility", round(pl2, d)),
-        ("k", round(k2, d)),
-    ):
-        if val != w["ex2"][name]:
-            probs.append(f"EX2: {name} recomputes to {val}, locked {w['ex2'][name]}")
+    for name, spec in WORKED_EXAMPLES.items():
+        b, pl, k = evaluate(pre, spec)
+        locked = w[name]
+        got = {"belief": round(b, d), "plausibility": round(pl, d), "k": round(k, d)}
+        if "band" in locked:
+            got["band"] = band_of(b, k, pre["band"])
+        if "most_valuable" in locked:
+            got["most_valuable"] = most_valuable(pre, spec)
+        for leaf, val in got.items():
+            if val != locked[leaf]:
+                probs.append(
+                    f"{name.upper()}: {leaf} recomputes to {val}, locked {locked[leaf]}"
+                )
+    clip = round(conjunction(CLIP_INPUTS)[1], d)
+    if clip != w["clip_fails"]:
+        probs.append(f"CLIP: fails recomputes to {clip}, locked {w['clip_fails']}")
     # anti-masking: with Dempster's 1/(1-K) normalisation removed the first example
     # must NOT reproduce, or the example proves nothing about the rule.
-    nb, _, _ = evaluate(pre, ex1_in, rivals, normalise=False)
+    nb, _, _ = evaluate(pre, WORKED_EXAMPLES["ex1"], normalise=False)
     if round(nb, d) == w["ex1"]["belief"]:
         probs.append("ANTI-MASK: removing the normalisation still reproduces example 1")
     return probs

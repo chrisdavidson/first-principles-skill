@@ -148,7 +148,7 @@
  },
  "most_valuable_check": {
   "replacement": "read_at_source",
-  "tie_break": "lowest_id"
+  "tie_break": "gt_then_a_then_step_by_number"
  },
  "old_score": {
   "ordinal_high": 3,
@@ -230,18 +230,40 @@
   "version": 1
  },
  "worked_examples": {
+  "clip_fails": 0.19,
   "decimals": 3,
   "ex1": {
    "band": "MEDIUM",
    "belief": 0.596,
    "k": 0.13,
-   "most_valuable": "user_stated",
+   "most_valuable": "GT-2",
    "plausibility": 0.919
   },
   "ex2": {
    "belief": 0.683,
    "k": 0.146,
    "plausibility": 0.937
+  },
+  "ex3": {
+   "band": "MEDIUM",
+   "belief": 0.732,
+   "k": 0.292,
+   "most_valuable": "GT-1",
+   "plausibility": 0.903
+  },
+  "ex4": {
+   "band": "LOW",
+   "belief": 0,
+   "k": 0,
+   "most_valuable": "C1.1",
+   "plausibility": 0.08
+  },
+  "ex5": {
+   "band": "LOW",
+   "belief": 0.463,
+   "k": 0.104,
+   "most_valuable": "GT-3",
+   "plausibility": 0.893
   }
  }
 }
