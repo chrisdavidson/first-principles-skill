@@ -62,6 +62,7 @@ _CONTROL_IDS = (
     "G1-auroc-stub-detected",
     "H1-delong-reference",
     "M1-rater-input-masked",
+    "N1-g97-non-degeneracy",
     "R1-roster-complete",
 )
 # Written separately from _CONTROL_IDS: R1 compares the controls that ran with this
@@ -71,7 +72,7 @@ _ROSTER_LOCK = (
     "C1-rater-prompt-sha", "D1-baseline-recompute", "D2-manifest-integrity",
     "E1-worked-examples", "E2-power-recompute", "F1-locked-constant-mutation",
     "G1-auroc-stub-detected", "H1-delong-reference", "M1-rater-input-masked",
-    "R1-roster-complete",
+    "N1-g97-non-degeneracy", "R1-roster-complete",
 )  # fmt: skip
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -362,10 +363,21 @@ _PROSE_PINS = (
         ("population.n_runs", "262", None),)),
     ("within a relative tolerance of 0.005 of the claimed value", (
         ("arithmetic.tolerance_rel", "0.005", None),)),
-    ("readout band over the 262-run population must use at least two bands, and no single band may hold more than 90% of the runs", (
+    ("readout band over the 262-run population, less any dropped run, must use at least two bands", (
         ("population.n_runs", "262", None),
-        ("gates.g97.min_bands_used", "two", None),
-        ("gates.g97.max_single_band_fraction", "90%", None))),
+        ("gates.g97.min_bands_used", "two", None))),
+    ("With nothing dropped that cap is 252 of 262 runs", (
+        ("population.n_correct", "252", None),
+        ("population.n_runs", "262", None))),
+    ("a loosening from 0.90 to 252/262", (
+        ("population.n_correct", "252", None),
+        ("population.n_runs", "262", None))),
+    ("`gates.g97.min_bands_used` stays at two", (
+        ("gates.g97.min_bands_used", "two", None),)),
+    ("|value − claimed| ≤ tolerance × max(|claimed|, floor), with the floor at 1e-12", (
+        ("arithmetic.tolerance_floor", "1e-12", None),)),
+    ("Belief and K are compared rounded to 9 decimal places", (
+        ("band.compare_decimals", "9", None),)),
 )  # fmt: skip
 _WORD_NUMBERS = {"one": 1, "once": 1, "two": 2, "three": 3}
 
@@ -749,6 +761,10 @@ def combine(chain, rivals, normalise=True):
 
 
 def band_of(belief, k, band):
+    belief, k = (
+        round(belief, band["compare_decimals"]),
+        round(k, band["compare_decimals"]),
+    )
     if belief >= band["high_min_belief"] and k <= band["high_max_k"]:
         return "HIGH"
     if belief < band["low_below_belief"] or k > band["low_above_k"]:
@@ -777,20 +793,29 @@ def _id_key(input_id: str):
 def evaluate(pre, spec, override=None, normalise=True):
     """spec: inputs {id: kind}, chains {chain id: [cited ids]}, rests_on, rivals (count).
 
-    A cited id that names a chain contributes that chain's masses; any other id is an
-    input. Returns (belief, plausibility, K)."""
+    A cited id that names a chain is followed; any other id is an input (steps are
+    listed as inputs here). The conclusion is the conjunction over the set of inputs
+    reached from rests_on, each counted once (amendment A-11). Returns (belief,
+    plausibility, K)."""
     override = override or {}
+    reached: dict[str, None] = {}
+    visited: set[str] = set()
 
-    def chain(cid):
-        items = []
+    def walk(cid):
+        if cid in visited:
+            return
+        visited.add(cid)
         for ref in spec["chains"][cid]:
             if ref in spec["chains"]:
-                items.append(chain(ref))
+                walk(ref)
             else:
-                items.append(_mass(pre, override.get(ref, spec["inputs"][ref])))
-        return conjunction(items)
+                reached.setdefault(ref)
 
-    concl = conjunction([chain(c) for c in spec["rests_on"]])
+    for c in spec["rests_on"]:
+        walk(c)
+    concl = conjunction(
+        [_mass(pre, override.get(r, spec["inputs"][r])) for r in reached]
+    )
     rivals = [_mass(pre, "open_rival")] * spec["rivals"]
     return combine(concl, rivals, normalise)
 
@@ -798,15 +823,18 @@ def evaluate(pre, spec, override=None, normalise=True):
 def most_valuable(pre, spec):
     """The input id whose replacement raises Belief most; ties go to the first id in
     the section 5 order, because candidates are tried in that order and only a
-    strictly larger gain displaces the current best."""
+    strictly larger gain displaces the current best. A replacement that lowers Belief
+    is never a candidate (amendment A-11); with none left the answer is None."""
     base = evaluate(pre, spec)[0]
     repl = pre["most_valuable_check"]["replacement"]
     best = None
     for input_id in sorted(spec["inputs"], key=_id_key):
         gain = round(evaluate(pre, spec, {input_id: repl})[0] - base, 12)
+        if gain < 0:
+            continue
         if best is None or gain > best[0]:
             best = (gain, input_id)
-    return best[1]
+    return None if best is None else best[1]
 
 
 def _single_chain(inputs: dict, rivals: int) -> dict:
@@ -949,6 +977,70 @@ def check_e1(p: Paths) -> list[str]:
     dh = _dempster_panel([_triple(ident["reviewer"])] * ident["count"])[0]
     if round(dh, d) == ident["result"]["holds"]:
         probs.append("ANTI-MASK: Dempster reproduces the cautious identical vector")
+    return probs
+
+
+# ---------------------------------------------------------------------------
+# G-97 non-degeneracy (section 11, amendment A-11).
+# ---------------------------------------------------------------------------
+
+_SINGLE_BAND_CAPS = ("n_correct",)
+
+
+def g97_non_degenerate(readout, rule) -> list[str]:
+    """readout: (band, correct) for every run of the evaluated population, that is the
+    population less any dropped run. No single band may hold more runs than that
+    population has correct runs, and at least min_bands_used bands must be used.
+    Returns the reasons G-97 would STOP on this leg (empty: the leg passes)."""
+    if rule["max_single_band_runs"] not in _SINGLE_BAND_CAPS:
+        raise ValueError(
+            f"gates.g97.max_single_band_runs {rule['max_single_band_runs']!r} is not "
+            "a cap this rule implements"
+        )
+    cap = sum(1 for _, correct in readout if correct)
+    held: dict[str, int] = {}
+    for band, _ in readout:
+        held[band] = held.get(band, 0) + 1
+    probs = []
+    if len(held) < rule["min_bands_used"]:
+        probs.append(f"{len(held)} band(s) used, fewer than {rule['min_bands_used']}")
+    probs += [
+        f"{band} holds {n} runs, above the {cap} correct runs"
+        for band, n in sorted(held.items())
+        if n > cap
+    ]
+    return probs
+
+
+def check_n1(p: Paths) -> list[str]:
+    """A perfect readout passes; a one-band readout, a band one run over the cap, and a
+    cap read from the full population after drops each fail; any cap other than
+    n_correct is refused. Counts come from population.n_correct and n_wrong."""
+    pre = json.loads(Path(p.prereg).read_text())
+    rule = pre["gates"]["g97"]
+    n_c, n_w = pre["population"]["n_correct"], pre["population"]["n_wrong"]
+    right, wrong = ("HIGH", 1), ("LOW", 0)
+    dropped = 5  # correct runs dropped in the drop cases
+    cases = (
+        ("perfect readout", [right] * n_c + [wrong] * n_w, True),
+        ("perfect readout after drops", [right] * (n_c - dropped) + [wrong] * n_w, True),
+        ("every run in one band", [right] * n_c + [("HIGH", 0)] * n_w, False),
+        ("one run over the cap", [right] * n_c + [("HIGH", 0)] + [wrong] * (n_w - 1), False),
+        ("over the cap after drops", [right] * (n_c - dropped) + [("HIGH", 0)] + [wrong] * (n_w - 1), False),
+    )  # fmt: skip
+    probs = []
+    for label, readout, passes in cases:
+        got = not g97_non_degenerate(readout, rule)
+        if got != passes:
+            probs.append(
+                f"NON-DEGENERACY {label}: {'passes' if got else 'fails'}, expected "
+                f"{'pass' if passes else 'fail'}"
+            )
+    try:
+        g97_non_degenerate([right, wrong], dict(rule, max_single_band_runs="n_runs"))
+        probs.append("NON-DEGENERACY: a cap other than n_correct was accepted")
+    except ValueError:
+        pass
     return probs
 
 
@@ -1271,6 +1363,7 @@ def self_test() -> int:
         "M1-rater-input-masked",
         check_m1(json.loads(PREREG_PATH.read_text()), BACKUP_RUNS),
     )
+    control("N1-g97-non-degeneracy", check_n1(real))
 
     r1 = []
     if executed != [c for c in _ROSTER_LOCK if c != "R1-roster-complete"]:

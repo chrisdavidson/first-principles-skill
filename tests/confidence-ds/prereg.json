@@ -1,5 +1,6 @@
 {
  "arithmetic": {
+  "tolerance_floor": 1e-12,
   "tolerance_rel": 0.005
  },
  "assumption_mass": {
@@ -25,6 +26,7 @@
   }
  },
  "band": {
+  "compare_decimals": 9,
   "high_max_k": 0.2,
   "high_min_belief": 0.8,
   "low_above_k": 0.3,
@@ -115,7 +117,7 @@
   "g97": {
    "auroc_rule": "strict_greater",
    "flip_rule": "strict_fewer",
-   "max_single_band_fraction": 0.9,
+   "max_single_band_runs": "n_correct",
    "min_bands_used": 2,
    "old_computed_on": "same_runs"
   },

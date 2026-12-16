@@ -130,7 +130,11 @@ Computed values inherit their inputs through the chain product of §5.
 
 **Assumptions (amendment A-0, §14).** Assumption mass comes from the row's taxonomy type in the
 analysis's section 2 table. A null or unknown type counts as untested belief. Pure ignorance, all
-mass on don't know, is kept only for a cited id the table does not contain.
+mass on don't know, is kept only for a cited id the table does not contain. The type is read by
+one rule (amendment A-11): lowercase it, strip it, cut it at the first `(`, strip it again, and
+match the result exactly against the four type names below, so `Physical law (Fourier)` is a
+physical law. Anything else, null included, counts as untested belief and is counted per run as
+`unknown_type`, so no mistyped assumption is silent.
 
 | Key | Assumption type | holds | dont_know |
 |---|---|---|---|
@@ -149,9 +153,16 @@ that chain's masses as an input. Every row of the mass tables has holds + fails 
 product of the holds never exceeds the product of (1 − f) and the fails clip cannot fire on valid
 masses; it guards rounding only, and §6 exercises it with a deliberately over-full input.
 
-**Conclusion.** The same conjunction is applied over the chains in `conclusion.rests_on`. Dempster's
-rule then combines each open rival in turn on the frame {holds, fails}, with the conflict K
-accumulated as 1 − Π(1 − K_j). Belief is m(holds); Plausibility is 1 − m(fails).
+**Conclusion.** The same conjunction is applied over the set of leaf inputs (ground truths,
+assumptions and cited ids) and chain steps reachable from `conclusion.rests_on` through chain
+citations, each distinct id counted once (amendment A-11). An input cited by two chains, a chain
+listed in `rests_on` and also cited by another, and an id written twice in one list each count
+once: two chains that both cite one read-at-source input and nothing else give holds 0.90, not
+0.81. When no input is shared this equals the nested product over the chains, so the worked
+examples of §6 are unchanged. Every id is read with a trailing `?` removed, so `GT-5?` and `GT-5`
+are the same input. Dempster's rule then combines each open rival in turn on the frame
+{holds, fails}, with the conflict K accumulated as 1 − Π(1 − K_j). Belief is m(holds);
+Plausibility is 1 − m(fails).
 
 **Reviewer panel.** When the FP_REVIEW panel is on, its members combine by Denoeux's cautious rule
 on {holds, fails}, never by Dempster's rule across members. A member with don't know 0 is first
@@ -165,18 +176,22 @@ conclusion by Dempster's rule after the open rivals, as one more independent sou
 conflict joins K's accumulation 1 − Π(1 − K_j). The primary test runs with the reviewer off.
 
 **Arithmetic steps.** A ledger's arithmetic step is recomputed by the calculator from its
-expression, which may hold only numbers, + − × ÷, powers, unary minus and parentheses. The step
+expression, which may hold only numbers, + − × ÷, powers, unary minus and parentheses; ×, ÷ and
+the minus sign − are read as `*`, `/` and `-` (amendment A-11). The step
 recomputes when its value is within a relative tolerance of 0.005 of the claimed value, that is when
-|value − claimed| ≤ tolerance × max(|claimed|, 1e-12). An expression that does not parse or evaluate
-counts as a mismatch.
+|value − claimed| ≤ tolerance × max(|claimed|, floor), with the floor at 1e-12 so that a claimed zero
+still has a tolerance. An expression that does not parse or evaluate counts as a mismatch.
 
 | Key | Label | Value |
 |---|---|---|
 | `arithmetic.tolerance_rel` | relative tolerance for an arithmetic step | 0.005 |
+| `arithmetic.tolerance_floor` | floor under abs(claimed) in the tolerance | 1e-12 |
 | `cautious.dogmatic_discount` | discount ε for a dogmatic panel member | 0.000001 |
 
 **Band readout.** HIGH when Belief is at least the first value and K at most the second; LOW when
-Belief is below the third value or K above the fourth; MEDIUM otherwise.
+Belief is below the third value or K above the fourth; MEDIUM otherwise. Belief and K are compared
+rounded to 9 decimal places (amendment A-11), so float noise such as 1 − (1 − 0.3) evaluating a
+hair above 0.3 cannot cross a threshold.
 
 | Key | Label | Value |
 |---|---|---|
@@ -184,13 +199,17 @@ Belief is below the third value or K above the fourth; MEDIUM otherwise.
 | `band.high_max_k` | HIGH needs K at most | 0.20 |
 | `band.low_below_belief` | LOW when Belief below | 0.50 |
 | `band.low_above_k` | LOW when K above | 0.30 |
+| `band.compare_decimals` | decimal places Belief and K are rounded to before comparison | 9 |
 
 **Most valuable check.** The single input whose replacement by a read-at-source input (0.90 / 0 /
 0.10) raises Belief most. The inputs are the ground truths, assumptions and chain steps the
 conclusion depends on; a cited chain is not itself replaced. The check is reported by input id.
 Ties go to the first input in this order: ground truths by number (GT-1, GT-2, …), then
 assumptions by number (A-1, A-2, …), then chain steps by chain number and then step number (C1.1,
-C1.2, C2.1, …).
+C1.2, C2.1, …). The candidates are only the inputs and steps the ledger defines; a cited id it
+does not define is never one, and neither is an input whose replacement lowers Belief
+(amendment A-11). A tie at no change is still a tie and goes by the order above (Example 3);
+when every candidate would lower Belief, or there is none, no check is reported.
 
 | Key | Label | Value |
 |---|---|---|
@@ -415,13 +434,16 @@ on other problems use the judged-step-unrated mass. GO needs both: AUROC_new str
 AUROC_old; and the interval's readout band flipping on strictly fewer problems than today's band.
 Both old values are recomputed on the same runs as the new ones (see Comparator below); when no run
 is dropped they equal the §10 values. Anything else is STOP. The interval's readout band over the
-262-run population must use at least two bands, and no single band may hold more than 90% of the
-runs; otherwise G-97 is STOP. A band that never moves never flips, so without this rule the flip leg
-alone could be passed by a readout that puts nearly every run in one band.
+262-run population, less any dropped run, must use at least two bands, and no single band may hold
+more runs than that same population has correct runs (amendment A-11); otherwise G-97 is STOP.
+With nothing dropped that cap is 252 of 262 runs, so a readout that puts every correct run in one
+band and every wrong run in another passes, and one that puts every run in one band does not. A
+band that never moves never flips, so without this rule the flip leg alone could be passed by a
+readout that puts every run in one band.
 
-| Key | Label | auroc_rule | flip_rule | old_computed_on | max_single_band_fraction | min_bands_used |
+| Key | Label | auroc_rule | flip_rule | old_computed_on | max_single_band_runs | min_bands_used |
 |---|---|---|---|---|---|---|
-| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer | same_runs | 0.9 | 2 |
+| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer | same_runs | n_correct | 2 |
 
 **G-98 (smoke).** All three smoke runs emit a ledger that passes the phase-98 checks, after at most
 one fix round. Otherwise STOP.
@@ -500,7 +522,7 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = 1e37d62a7dca1707bb4502dfa943e2e23f2a36c2b5f88bd3a652810b872b5b1e
+PREREG_JSON_SHA256 = 6dc205ac5d60beb22947021633046e0b3e6e2d0ff67c6616868976ab2154709b
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
@@ -596,6 +618,48 @@ nearly every run in one band, since a band that never moves never flips; the non
 §11 and its two `gates.g97` columns now close that. This only tightens G-97, and no existing number
 was changed.
 
+**A-11 (2026-12-16, before any data): code-review corrections to the calculator rules, and G-97
+non-degeneracy replaced.** Made before any Belief has been computed on a stored run and before any
+Haiku call. A code review of the phase-96 calculator found that the rules above left the following
+open, or wrong:
+
+- **G-97 non-degeneracy, a loosening.** The cap A-10 locked earlier the same day,
+  `gates.g97.max_single_band_fraction` at 0.90, sat below the population's own base rate: a
+  perfect readout puts every correct run in one band, which is 96.2% of the runs, so it failed the
+  cap and G-97 would have stopped the milestone for being right. The leaf is replaced by
+  `gates.g97.max_single_band_runs`, whose value `n_correct` means that no single band may hold
+  more runs than the evaluated population (the 262 runs less any dropped run) has correct runs;
+  `gates.g97.min_bands_used` stays at two. With nothing dropped this is a loosening from 0.90 to
+  252/262 ≈ 0.962 of the runs. It is made now because no Belief exists yet on stored data, so the
+  change cannot have been chosen to fit a result. The denominator, left open by A-10, is now the
+  evaluated population. Control `N1-g97-non-degeneracy` requires a perfect readout to pass and
+  a one-band readout to fail.
+- **Shared evidence.** §5 now runs the conclusion's conjunction over the set of leaf inputs and
+  steps reachable from `rests_on`, each distinct id once. Before, an input cited by two chains,
+  or a chain listed in `rests_on` and also cited, was multiplied in once per citation path, so
+  Belief fell with the number of chains and their overlap whatever the answer. The worked
+  examples share no input and are unchanged.
+- **Assumption types.** §4 now locks one normalisation (lowercase, strip, cut at the first `(`,
+  strip, exact match) and counts anything else per run, so the template's qualified type cells
+  score as the type they name.
+- **Operators and ids.** ×, ÷ and the minus sign are read as their ASCII forms, as §5 already
+  listed them; a trailing `?` is removed from every id, so an unverified ground truth keeps its
+  place in the tie order.
+- **Most valuable check.** The candidates are the ledger's own inputs and steps, never one whose
+  replacement lowers Belief. A check that only strictly raises Belief would contradict Example 3,
+  whose locked check is GT-1 at no change, so a tie at no change still counts and goes by the §5
+  order, and no check is reported only when every candidate would lower Belief.
+- **New locked leaves.** `band.compare_decimals` (the decimal places Belief and K are rounded
+  to before they meet a band threshold, so float noise cannot cross one) and `arithmetic.tolerance_floor` (the
+  floor of §5's tolerance, previously a constant in the code).
+- **Ledger handling, no number involved.** A chain's absent `cites` or `steps` is empty; an
+  empty or cyclic chain drops a run only when the conclusion reaches it, and is otherwise counted;
+  one ledger that cannot be evaluated is dropped as malformed without ending the batch, and a file
+  that does not parse keeps its file name as its run id.
+
+Every other leaf of `prereg.json` is unchanged. No go/no-go number other than the G-97 cap was
+changed, and that one only loosens.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -618,6 +682,9 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
   it names its own run: control `D2-manifest-integrity`;
 - the worked examples, including the cautious-rule vectors of Examples 6 and 7, recompute with an
   independent implementation: control `E1-worked-examples`;
+- G-97's non-degeneracy rule passes a perfect readout and fails a readout in one band, a band one
+  run over the cap, and a cap taken from the full population when runs were dropped: control
+  `N1-g97-non-degeneracy`;
 - the power table recomputes from the stated formula: control `E2-power-recompute`;
 - the checker's DeLong implementation reproduces the locked reference vector, and dropping the
   covariance terms does not: control `H1-delong-reference`;
