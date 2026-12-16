@@ -77,6 +77,12 @@ run and adds their time and cost to it; a record lands beside the analysis as
 `independent-review-<UTC>.json`. If the reviewers fail, the analysis is delivered unreviewed and
 the hook says so. `FP_REVIEW_DISABLE=1` turns the review off even when `FP_REVIEW=on` is set.
 
+**Headless runs (`claude -p`).** Under `claude -p` the launcher can start the agent in the
+background, and `claude -p` waits only about 10 minutes (`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`,
+default 600000) after its last turn before stopping it, so a full analysis can run longer and be
+cut off half-written. Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` higher, for example `2700000`
+(45 minutes), or run the analysis interactively. Do not set it to 0, which waits indefinitely.
+
 ## More
 
 - [Getting started](https://github.com/chrisdavidson/first-principles-skill/blob/master/docs/GETTING-STARTED.md)
