@@ -1,0 +1,787 @@
+#!/usr/bin/env python3
+"""CONF-PREREG -- the confidence-from-evidence pre-registration is binding, not advisory.
+
+The pre-registration (docs/confidence-ds-preregistration.md) fixes every number that
+decides the confidence test before any new data exists. This script makes that
+mechanical. It pins, using the standard library only, these files:
+
+  tests/confidence-ds/prereg.json         the canonical locked constants
+  docs/confidence-ds-preregistration.md   its binding tables and the sha256 block
+  tests/confidence-ds/rater-prompt.txt    the verbatim rater prompt, byte for byte
+  tests/confidence-ds/baseline-rows.json  the baseline population, from which the
+                                          old-band AUROC, Brier, band rates and flip
+                                          count are recomputed here
+  tests/confidence-ds/run-manifest.json   the sha256 of every stored run file
+
+It also recomputes the two worked examples with a small Dempster-Shafer
+implementation of its own (it imports no calculator) and the power table from the
+Hanley-McNeil formula. `--self-test` is offline; it makes no model call and runs no
+live agent. Its must-fail controls edit every locked leaf, every binding-table cell,
+the rater prompt and a baseline row in temporary copies and require a failure each
+time, and a stubbed AUROC that always returns 0.5 must be caught.
+
+What it cannot see: whether the evidence interval works (only a live G-99 GO speaks
+to that); and whether the manifest's files still exist, since the run backup is local
+and uncommitted -- the on-disk re-hash leg runs only where the backup is present and
+says so when it is skipped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DOC_PATH = REPO_ROOT / "docs" / "confidence-ds-preregistration.md"
+PREREG_PATH = REPO_ROOT / "tests" / "confidence-ds" / "prereg.json"
+PROMPT_PATH = REPO_ROOT / "tests" / "confidence-ds" / "rater-prompt.txt"
+ROWS_PATH = REPO_ROOT / "tests" / "confidence-ds" / "baseline-rows.json"
+MANIFEST_PATH = REPO_ROOT / "tests" / "confidence-ds" / "run-manifest.json"
+BACKUP_RUNS = REPO_ROOT / ".claude" / "bench-backup" / "runs"
+
+_CONTROL_IDS = (
+    "A1-prereg-json-sha",
+    "B1-tables-equal-json",
+    "C1-rater-prompt-sha",
+    "D1-baseline-recompute",
+    "D2-manifest-integrity",
+    "E1-worked-examples",
+    "E2-power-recompute",
+    "F1-locked-constant-mutation",
+    "G1-auroc-stub-detected",
+    "R1-roster-complete",
+)
+# Controls whose removal must turn the self-test red even if the roster above is
+# edited to match.
+_REQUIRED_CONTROLS = (
+    "D1-baseline-recompute",
+    "F1-locked-constant-mutation",
+    "G1-auroc-stub-detected",
+)
+
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_BANDS = ("HIGH", "MEDIUM", "LOW")
+# builder exclusion label -> prereg.json population key
+_EXCLUDED_KEYS = {
+    "no judge verdict / undelivered": "excluded_no_judge_verdict",
+    "cut off at 10 min": "excluded_cut_off",
+    "network error": "excluded_network_error",
+    "no confidence level found": "excluded_no_band",
+    "author model mismatch": "excluded_author_model_mismatch",
+}
+
+
+class Paths:
+    """The five files the gate reads; self-test controls point it at temp copies."""
+
+    def __init__(
+        self,
+        doc=DOC_PATH,
+        prereg=PREREG_PATH,
+        prompt=PROMPT_PATH,
+        rows=ROWS_PATH,
+        manifest=MANIFEST_PATH,
+    ):
+        self.doc, self.prereg, self.prompt, self.rows, self.manifest = (
+            doc,
+            prereg,
+            prompt,
+            rows,
+            manifest,
+        )
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha256_file(p: Path) -> str:
+    return sha256_bytes(Path(p).read_bytes())
+
+
+def locked_values(doc_text: str) -> dict[str, str]:
+    m = re.search(r"```prereg\n(.*?)\n```", doc_text, re.DOTALL)
+    out: dict[str, str] = {}
+    if not m:
+        return out
+    for line in m.group(1).splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def flatten(obj, prefix: str = "") -> dict[str, object]:
+    """Leaves of a JSON value by dotted path; lists are addressed by index."""
+    out: dict[str, object] = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.update(flatten(v, f"{prefix}.{k}" if prefix else str(k)))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out.update(flatten(v, f"{prefix}.{i}" if prefix else str(i)))
+    else:
+        out[prefix] = obj
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Binding tables: every Markdown table whose first header cell is `Key`.
+# ---------------------------------------------------------------------------
+
+
+def _split_row(line: str) -> list[str]:
+    s = line.strip()
+    s = s.removeprefix("|")
+    s = s.removesuffix("|")
+    return [c.strip() for c in s.split("|")]
+
+
+def _clean(cell: str) -> str:
+    c = cell.strip()
+    if len(c) >= 2 and c.startswith("`") and c.endswith("`"):
+        c = c[1:-1]
+    return c
+
+
+def binding_cells(doc_text: str) -> list[dict]:
+    """One record per value cell and per path cell of every binding table.
+
+    Each record: kind ('path' | 'value'), line (index), col, raw, path (the leaf the
+    cell names; for a path cell, the row path itself), value (cleaned text).
+    """
+    lines = doc_text.splitlines()
+    cells: list[dict] = []
+    i = 0
+    while i < len(lines):
+        if (
+            lines[i].lstrip().startswith("|")
+            and _clean(_split_row(lines[i])[0]) == "Key"
+        ):
+            header = [_clean(c) for c in _split_row(lines[i])]
+            j = i + 2  # skip the separator row
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                row = _split_row(lines[j])
+                path = _clean(row[0])
+                cells.append(
+                    {"kind": "path", "line": j, "col": 0, "path": path, "value": path}
+                )
+                for col in range(2, min(len(header), len(row))):
+                    raw = row[col]
+                    if raw == "":
+                        continue  # a blank cell names no leaf
+                    leaf = (
+                        path
+                        if header[col] == "Value" and len(header) == 3
+                        else f"{path}.{header[col]}"
+                    )
+                    cells.append(
+                        {
+                            "kind": "value",
+                            "line": j,
+                            "col": col,
+                            "path": leaf,
+                            "value": _clean(raw),
+                        }
+                    )
+                j += 1
+            i = j
+        else:
+            i += 1
+    return cells
+
+
+def _as_number(text: str):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def check_a1(p: Paths) -> list[str]:
+    doc = Path(p.doc).read_text()
+    lv = locked_values(doc)
+    probs = []
+    for key in (
+        "PREREG_JSON_SHA256",
+        "RATER_PROMPT_SHA256",
+        "BASELINE_ROWS_SHA256",
+        "RUN_MANIFEST_SHA256",
+    ):
+        if not _HEX64.match(lv.get(key, "")):
+            probs.append(
+                f"LOCK-MISSING: {key} absent or not 64 hex in the locked block"
+            )
+    if _HEX64.match(lv.get("PREREG_JSON_SHA256", "")) and lv[
+        "PREREG_JSON_SHA256"
+    ] != sha256_file(p.prereg):
+        probs.append("PREREG-SHA: prereg.json does not hash to PREREG_JSON_SHA256")
+    try:
+        reg = json.loads(Path(p.prereg).read_text())["registration"]["registered"]
+        if lv.get("REGISTERED") != reg:
+            probs.append(
+                f"REGISTERED: block says {lv.get('REGISTERED')!r}, prereg.json says {reg!r}"
+            )
+    except (ValueError, KeyError) as e:
+        probs.append(f"PREREG-READ: {e}")
+    return probs
+
+
+def check_b1(p: Paths) -> list[str]:
+    probs = []
+    leaves = flatten(json.loads(Path(p.prereg).read_text()))
+    cells = [c for c in binding_cells(Path(p.doc).read_text()) if c["kind"] == "value"]
+    all_cells = binding_cells(Path(p.doc).read_text())
+    if not all_cells:
+        return [
+            "NO-BINDING-TABLE: the document has no table whose first header cell is Key"
+        ]
+    for c in all_cells:
+        if c["kind"] == "path" and not any(
+            k == c["path"] or k.startswith(c["path"] + ".") for k in leaves
+        ):
+            probs.append(
+                f"UNKNOWN-PATH: row path {c['path']!r} names nothing in prereg.json"
+            )
+    seen: dict[str, int] = {}
+    for c in cells:
+        if c["path"] not in leaves:
+            probs.append(
+                f"UNKNOWN-LEAF: cell names {c['path']!r}, absent from prereg.json"
+            )
+            continue
+        seen[c["path"]] = seen.get(c["path"], 0) + 1
+        want = leaves[c["path"]]
+        if isinstance(want, bool) or want is None:
+            probs.append(f"LEAF-TYPE: {c['path']} is neither a number nor a string")
+        elif isinstance(want, (int, float)):
+            got = _as_number(c["value"])
+            if got is None or got != float(want):
+                probs.append(
+                    f"VALUE: {c['path']} table says {c['value']!r}, prereg.json says {want!r}"
+                )
+        elif c["value"] != want:
+            probs.append(
+                f"VALUE: {c['path']} table says {c['value']!r}, prereg.json says {want!r}"
+            )
+    for k in leaves:
+        n = seen.get(k, 0)
+        if n != 1:
+            probs.append(
+                f"COVERAGE: leaf {k} appears in {n} table cells, expected exactly 1"
+            )
+    return probs
+
+
+def check_c1(p: Paths) -> list[str]:
+    probs = []
+    lv = locked_values(Path(p.doc).read_text())
+    raw = Path(p.prompt).read_bytes()
+    if lv.get("RATER_PROMPT_SHA256") != sha256_bytes(raw):
+        probs.append(
+            "PROMPT-SHA: rater-prompt.txt does not hash to RATER_PROMPT_SHA256"
+        )
+    text = raw.decode("utf-8", "replace")
+    if text.count("{ANALYSIS_SECTIONS}") != 1:
+        probs.append("PROMPT-SLOT: {ANALYSIS_SECTIONS} must appear exactly once")
+    for tok in ("SUPPORTS", "DOES-NOT-SUPPORT", "UNDECIDABLE"):
+        if tok not in text:
+            probs.append(f"PROMPT-TOKEN: verdict {tok} absent")
+    if "C<n>.<k>:" not in text:
+        probs.append("PROMPT-FORMAT: output line form C<n>.<k>: absent")
+    return probs
+
+
+# ---------------------------------------------------------------------------
+# Baseline recomputation, from the committed rows only.
+# ---------------------------------------------------------------------------
+
+
+def auroc(rows, score_fn):
+    """P(score(correct) > score(wrong)) + 0.5 P(tie); None when a class is empty."""
+    pos = [score_fn(r) for r in rows if r["correct"] == 1]
+    neg = [score_fn(r) for r in rows if r["correct"] == 0]
+    if not pos or not neg:
+        return None
+    total = 0.0
+    for a in pos:
+        for b in neg:
+            total += 1.0 if a > b else (0.5 if a == b else 0.0)
+    return total / (len(pos) * len(neg))
+
+
+def check_d1(p: Paths, auroc_fn=None) -> list[str]:
+    auroc_fn = auroc_fn or auroc
+    probs = []
+    pre = json.loads(Path(p.prereg).read_text())
+    lv = locked_values(Path(p.doc).read_text())
+    if lv.get("BASELINE_ROWS_SHA256") != sha256_file(p.rows):
+        probs.append(
+            "ROWS-SHA: baseline-rows.json does not hash to BASELINE_ROWS_SHA256"
+        )
+    data = json.loads(Path(p.rows).read_text())
+    rows = data["rows"]
+    ordinal = {
+        "HIGH": pre["old_score"]["ordinal_high"],
+        "MEDIUM": pre["old_score"]["ordinal_medium"],
+        "LOW": pre["old_score"]["ordinal_low"],
+    }
+    label_eq = pre["label"]["correct_when_answer_correct_equals"]
+    for r in rows:
+        if r["band"] not in ordinal:
+            probs.append(f"ROW-BAND: {r['run_id']} has band {r['band']!r}")
+        if r["correct"] != (1 if r["answer_correct"] == label_eq else 0):
+            probs.append(
+                f"ROW-LABEL: {r['run_id']} correct={r['correct']} disagrees with answer_correct={r['answer_correct']}"
+            )
+    score = lambda r: ordinal[r["band"]]
+    tie = pre["old_score"]["tie_credit"]
+    if tie != 0.5:
+        probs.append(
+            f"TIE-CREDIT: the checker's AUROC credits ties 0.5, the lock says {tie}"
+        )
+    base = pre["baseline"]
+    pop = pre["population"]
+
+    def eq(name, got, want):
+        if got is None or round(got, 6) != want:
+            probs.append(f"BASELINE: {name} recomputes to {got}, locked {want}")
+
+    rates = {}
+    for b in _BANDS:
+        x = [r for r in rows if r["band"] == b]
+        rates[b] = sum(r["correct"] for r in x) / len(x) if x else None
+        eq(
+            f"band_correct_rate_{b.lower()}",
+            rates[b],
+            base[f"band_correct_rate_{b.lower()}"],
+        )
+    eq("auroc_old_all", auroc_fn(rows, score), base["auroc_old_all"])
+    if all(v is not None for v in rates.values()):
+        brier = sum((rates[r["band"]] - r["correct"]) ** 2 for r in rows) / len(rows)
+        eq("brier_old_all", brier, base["brier_old_all"])
+    problems = sorted({r["problem"] for r in rows})
+    flips = sum(
+        1
+        for q in problems
+        if len({r["band"] for r in rows if r["problem"] == q and r["correct"] == 1}) > 1
+    )
+    for name, got, want in (
+        ("flip_problems", flips, base["flip_problems"]),
+        ("flip_total", len(problems), base["flip_total"]),
+        ("n_runs", len(rows), pop["n_runs"]),
+        ("n_correct", sum(r["correct"] for r in rows), pop["n_correct"]),
+        ("n_wrong", sum(1 - r["correct"] for r in rows), pop["n_wrong"]),
+        ("n_problems", len(problems), pop["n_problems"]),
+    ):
+        if got != want:
+            probs.append(f"BASELINE: {name} recomputes to {got}, locked {want}")
+    for label, key in _EXCLUDED_KEYS.items():
+        got = len(data["excluded"].get(label, []))
+        if got != pop[key]:
+            probs.append(
+                f"POPULATION: excluded {label!r} is {got}, locked {key}={pop[key]}"
+            )
+    g97 = [r for r in rows if r["problem"] in set(base["g97"]["problems"])]
+    for name, got, want in (
+        ("g97.n_runs", len(g97), base["g97"]["n_runs"]),
+        ("g97.n_wrong", sum(1 - r["correct"] for r in g97), base["g97"]["n_wrong"]),
+    ):
+        if got != want:
+            probs.append(f"BASELINE: {name} recomputes to {got}, locked {want}")
+    eq("g97.auroc_old", auroc_fn(g97, score), base["g97"]["auroc_old"])
+    return probs
+
+
+def check_d2(p: Paths, check_disk: bool = True) -> list[str]:
+    probs = []
+    lv = locked_values(Path(p.doc).read_text())
+    if lv.get("RUN_MANIFEST_SHA256") != sha256_file(p.manifest):
+        probs.append(
+            "MANIFEST-SHA: run-manifest.json does not hash to RUN_MANIFEST_SHA256"
+        )
+    manifest = json.loads(Path(p.manifest).read_text())
+    rows = json.loads(Path(p.rows).read_text())["rows"]
+    pre = json.loads(Path(p.prereg).read_text())
+    ids = [r["run_id"] for r in manifest["runs"]]
+    if ids != [r["run_id"] for r in rows]:
+        probs.append(
+            "MANIFEST-IDS: manifest run_ids differ from the baseline rows' run_ids in order"
+        )
+    if len(ids) != pre["population"]["n_runs"]:
+        probs.append(
+            f"MANIFEST-COUNT: {len(ids)} runs, locked n_runs {pre['population']['n_runs']}"
+        )
+    for e in manifest["runs"]:
+        files = e.get("files", {})
+        if sorted(files) != ["analysis.md", "score.json", "stream.jsonl"]:
+            probs.append(f"MANIFEST-FILES: {e['run_id']} lists {sorted(files)}")
+        for name, f in files.items():
+            if not _HEX64.match(f.get("sha256", "")):
+                probs.append(f"MANIFEST-SHA-FORM: {e['run_id']}/{name}")
+    if check_disk and not probs:
+        if BACKUP_RUNS.is_dir():
+            bad = 0
+            for e in manifest["runs"]:
+                for name, f in e["files"].items():
+                    fp = BACKUP_RUNS / f["path"]
+                    if not fp.is_file() or sha256_file(fp) != f["sha256"]:
+                        bad += 1
+                        probs.append(f"DISK-MISMATCH: {f['path']}")
+            print(
+                f"check-confidence-prereg: on-disk leg re-hashed {sum(len(e['files']) for e in manifest['runs'])} files, {bad} mismatches"
+            )
+        else:
+            print(
+                "check-confidence-prereg: on-disk manifest leg skipped (local run backup absent)"
+            )
+    return probs
+
+
+# ---------------------------------------------------------------------------
+# Dempster-Shafer, implemented here and nowhere else.
+# ---------------------------------------------------------------------------
+
+
+def conjunction(items):
+    """items: (holds, fails, dont_know). Holds is a product, fails the complement of a
+    product, and don't know the clipped remainder."""
+    h = 1.0
+    nf = 1.0
+    for ih, if_, _ in items:
+        h *= ih
+        nf *= 1.0 - if_
+    f = 1.0 - nf
+    if h + f > 1.0:
+        f = 1.0 - h
+    return (h, f, max(0.0, 1.0 - h - f))
+
+
+def combine(chain, rivals, normalise=True):
+    """Dempster's rule on {holds, fails} over each rival in turn; returns (belief,
+    plausibility, K) with K accumulated as 1 - prod(1 - K_j)."""
+    h, f, u = chain
+    surv = 1.0
+    for rh, rf, ru in rivals:
+        k = h * rf + f * rh
+        surv *= 1.0 - k
+        denom = (1.0 - k) if normalise else 1.0
+        h, f = (h * rh + h * ru + u * rh) / denom, (f * rf + f * ru + u * rf) / denom
+        u = 1.0 - h - f if normalise else u * ru
+    return h, 1.0 - f, 1.0 - surv
+
+
+def band_of(belief, k, band):
+    if belief >= band["high_min_belief"] and k <= band["high_max_k"]:
+        return "HIGH"
+    if belief < band["low_below_belief"] or k > band["low_above_k"]:
+        return "LOW"
+    return "MEDIUM"
+
+
+def _mass(pre, kind):
+    m = pre["mass"][kind]
+    return (m["holds"], m["fails"], m["dont_know"])
+
+
+def evaluate(pre, input_kinds, rival_kinds, normalise=True):
+    chain = conjunction([_mass(pre, k) for k in input_kinds])
+    belief, plaus, k = combine(chain, [_mass(pre, r) for r in rival_kinds], normalise)
+    return belief, plaus, k
+
+
+def most_valuable(pre, input_kinds, rival_kinds):
+    base = evaluate(pre, input_kinds, rival_kinds)[0]
+    best = None
+    for i, kind in enumerate(input_kinds):
+        swapped = list(input_kinds)
+        swapped[i] = pre["most_valuable_check"]["replacement"]
+        gain = round(evaluate(pre, swapped, rival_kinds)[0] - base, 12)
+        if best is None or gain > best[0] or (gain == best[0] and kind < best[1]):
+            best = (gain, kind)
+    return best[1]
+
+
+def check_e1(p: Paths) -> list[str]:
+    probs = []
+    pre = json.loads(Path(p.prereg).read_text())
+    w = pre["worked_examples"]
+    d = w["decimals"]
+    ex1_in = ["read_at_source", "user_stated", "judged_unrated"]
+    rivals = ["open_rival"]
+    b, pl, k = evaluate(pre, ex1_in, rivals)
+    got1 = {"belief": round(b, d), "plausibility": round(pl, d), "k": round(k, d)}
+    for name, val in got1.items():
+        if val != w["ex1"][name]:
+            probs.append(f"EX1: {name} recomputes to {val}, locked {w['ex1'][name]}")
+    if band_of(b, k, pre["band"]) != w["ex1"]["band"]:
+        probs.append(
+            f"EX1: band recomputes to {band_of(b, k, pre['band'])}, locked {w['ex1']['band']}"
+        )
+    if most_valuable(pre, ex1_in, rivals) != w["ex1"]["most_valuable"]:
+        probs.append(
+            f"EX1: most valuable check recomputes to {most_valuable(pre, ex1_in, rivals)}, locked {w['ex1']['most_valuable']}"
+        )
+    b2, pl2, k2 = evaluate(
+        pre, ["read_at_source", "read_at_source", "judged_unrated"], rivals
+    )
+    for name, val in (
+        ("belief", round(b2, d)),
+        ("plausibility", round(pl2, d)),
+        ("k", round(k2, d)),
+    ):
+        if val != w["ex2"][name]:
+            probs.append(f"EX2: {name} recomputes to {val}, locked {w['ex2'][name]}")
+    # anti-masking: with Dempster's 1/(1-K) normalisation removed the first example
+    # must NOT reproduce, or the example proves nothing about the rule.
+    nb, _, _ = evaluate(pre, ex1_in, rivals, normalise=False)
+    if round(nb, d) == w["ex1"]["belief"]:
+        probs.append("ANTI-MASK: removing the normalisation still reproduces example 1")
+    return probs
+
+
+def hanley_mcneil(pre, n, frac):
+    pw = pre["power"]
+    a = pw["auroc"]
+    n_wrong = round(n * frac)
+    n_correct = n - n_wrong
+    q1, q2 = a / (2 - a), 2 * a * a / (1 + a)
+    se = math.sqrt(
+        (a * (1 - a) + (n_correct - 1) * (q1 - a * a) + (n_wrong - 1) * (q2 - a * a))
+        / (n_correct * n_wrong)
+    )
+    z = pw["z_alpha"] + pw["z_beta"]
+    return (
+        n_wrong,
+        n_correct,
+        se,
+        z * math.sqrt(2 * se * se),
+        z * math.sqrt(2 * se * se * 0.5),
+    )
+
+
+def check_e2(p: Paths) -> list[str]:
+    probs = []
+    pre = json.loads(Path(p.prereg).read_text())
+    if pre["power"]["wrong_rounding"] != "round(N*f)":
+        probs.append("POWER-ROUNDING: the checker implements round(N*f) only")
+    for i, s in enumerate(pre["power"]["scenarios"]):
+        nw, nc, se, m0, m5 = hanley_mcneil(pre, s["n"], s["wrong_fraction"])
+        for name, got, want in (
+            ("n_wrong", nw, s["n_wrong"]),
+            ("n_correct", nc, s["n_correct"]),
+            ("se_hm", round(se, 4), s["se_hm"]),
+            ("mdd_r0", round(m0, 4), s["mdd_r0"]),
+            ("mdd_r05", round(m5, 4), s["mdd_r05"]),
+        ):
+            if got != want:
+                probs.append(
+                    f"POWER: scenario {i} {name} recomputes to {got}, locked {want}"
+                )
+    return probs
+
+
+# ---------------------------------------------------------------------------
+# Mutation controls.
+# ---------------------------------------------------------------------------
+
+
+def _mutate_leaf(v):
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return v + 1 if float(v).is_integer() else v + 0.001
+    return str(v) + "x"
+
+
+def _set_path(obj, path: str, value):
+    parts = path.split(".")
+    cur = obj
+    for part in parts[:-1]:
+        cur = cur[int(part)] if isinstance(cur, list) else cur[part]
+    last = parts[-1]
+    if isinstance(cur, list):
+        cur[int(last)] = value
+    else:
+        cur[last] = value
+
+
+def _copy_all(tmp: Path) -> Paths:
+    out = {}
+    for name, src in (
+        ("doc", DOC_PATH),
+        ("prereg", PREREG_PATH),
+        ("prompt", PROMPT_PATH),
+        ("rows", ROWS_PATH),
+        ("manifest", MANIFEST_PATH),
+    ):
+        dst = tmp / src.name
+        dst.write_bytes(src.read_bytes())
+        out[name] = dst
+    return Paths(**out)
+
+
+def _rewrite_lock(doc: Path, key: str, sha: str):
+    text = doc.read_text()
+    new = re.sub(rf"^{key} = .*$", f"{key} = {sha}", text, flags=re.MULTILINE)
+    doc.write_text(new)
+
+
+def check_f1() -> list[str]:
+    survived: list[str] = []
+    leaves = flatten(json.loads(PREREG_PATH.read_text()))
+    cells = binding_cells(DOC_PATH.read_text())
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        p = _copy_all(tmp)
+        base_text = DOC_PATH.read_text()
+        # 1. every leaf of prereg.json, with the doc's sha rewritten to match.
+        for path, v in leaves.items():
+            data = json.loads(PREREG_PATH.read_text())
+            _set_path(data, path, _mutate_leaf(v))
+            p.prereg.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+            p.doc.write_text(base_text)
+            _rewrite_lock(p.doc, "PREREG_JSON_SHA256", sha256_file(p.prereg))
+            if not (check_a1(p) + check_b1(p)):
+                survived.append(f"leaf {path}")
+        # 1b. the same edit without the sha rewrite must trip A1 alone.
+        data = json.loads(PREREG_PATH.read_text())
+        first = next(iter(leaves))
+        _set_path(data, first, _mutate_leaf(leaves[first]))
+        p.prereg.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        p.doc.write_text(base_text)
+        if not check_a1(p):
+            survived.append("leaf edit without sha rewrite")
+        p.prereg.write_bytes(PREREG_PATH.read_bytes())
+        # 2. every binding-table cell, path cells included.
+        for c in cells:
+            lines = base_text.splitlines()
+            row = _split_row(lines[c["line"]])
+            row[c["col"]] = (
+                (c["value"] + "x") if c["kind"] == "path" else (c["value"] + "1")
+            )
+            if c["kind"] == "path":
+                row[c["col"]] = f"`{row[c['col']]}`"
+            lines[c["line"]] = "| " + " | ".join(row) + " |"
+            p.doc.write_text("\n".join(lines) + "\n")
+            if not check_b1(p):
+                survived.append(f"table cell {c['path']} ({c['kind']})")
+        # 3. each locked sha line.
+        for key, fn in (
+            ("PREREG_JSON_SHA256", check_a1),
+            ("RATER_PROMPT_SHA256", check_c1),
+            ("BASELINE_ROWS_SHA256", check_d1),
+            ("RUN_MANIFEST_SHA256", lambda q: check_d2(q, check_disk=False)),
+        ):
+            p.doc.write_text(base_text)
+            cur = locked_values(base_text)[key]
+            _rewrite_lock(p.doc, key, ("0" if cur[0] != "0" else "1") + cur[1:])
+            if not fn(p):
+                survived.append(f"lock line {key}")
+        p.doc.write_text(base_text)
+        # 4. one byte of the rater prompt.
+        p.prompt.write_bytes(PROMPT_PATH.read_bytes() + b" ")
+        if not check_c1(p):
+            survived.append("rater prompt byte")
+        p.prompt.write_bytes(PROMPT_PATH.read_bytes())
+        # 5. one row's label flipped, sha rewritten so only the recomputation can object.
+        data = json.loads(ROWS_PATH.read_text())
+        data["rows"][0]["correct"] = 1 - data["rows"][0]["correct"]
+        p.rows.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        _rewrite_lock(p.doc, "BASELINE_ROWS_SHA256", sha256_file(p.rows))
+        if not check_d1(p):
+            survived.append("baseline row label")
+    return [f"MUTATION-SURVIVED: {s}" for s in survived]
+
+
+def self_test() -> int:
+    failures: list[str] = []
+    executed: list[str] = []
+
+    def control(cid: str, problems: list[str]) -> None:
+        executed.append(cid)
+        print(
+            f"check-confidence-prereg --self-test: {cid} {'FAIL' if problems else 'PASS'}"
+        )
+        if problems:
+            failures.append(cid)
+            for q in problems:
+                print(f"    {q}")
+
+    real = Paths()
+    control("A1-prereg-json-sha", check_a1(real))
+    control("B1-tables-equal-json", check_b1(real))
+    control("C1-rater-prompt-sha", check_c1(real))
+    control("D1-baseline-recompute", check_d1(real))
+    control("D2-manifest-integrity", check_d2(real))
+    control("E1-worked-examples", check_e1(real))
+    control("E2-power-recompute", check_e2(real))
+    control("F1-locked-constant-mutation", check_f1())
+
+    # G1 -- an AUROC that always answers 0.5 must be caught by the recomputation.
+    g1 = []
+    locked = json.loads(PREREG_PATH.read_text())["baseline"]
+    if locked["auroc_old_all"] == 0.5 and locked["g97"]["auroc_old"] == 0.5:
+        g1.append(
+            "VACUOUS: every locked AUROC equals 0.5, the stub cannot be told apart"
+        )
+    elif not check_d1(real, auroc_fn=lambda *a, **k: 0.5):
+        g1.append("STUB-UNDETECTED: D1 passed with an AUROC that always returns 0.5")
+    control("G1-auroc-stub-detected", g1)
+
+    r1 = []
+    if executed != [c for c in _CONTROL_IDS if c != "R1-roster-complete"]:
+        r1.append(f"ROSTER: executed {executed}")
+    for cid in _REQUIRED_CONTROLS:
+        if cid not in executed or cid not in _CONTROL_IDS:
+            r1.append(f"ROSTER-REQUIRED: {cid} did not run")
+    control("R1-roster-complete", r1)
+
+    if failures:
+        print(
+            f"check-confidence-prereg --self-test: FAIL ({len(failures)} of {len(_CONTROL_IDS)})"
+        )
+        return 1
+    print(f"check-confidence-prereg --self-test: PASS ({len(_CONTROL_IDS)} controls)")
+    return 0
+
+
+def describe() -> dict:
+    return {
+        "control_ids": list(_CONTROL_IDS),
+        "control_count": len(_CONTROL_IDS),
+        "registered_surfaces": sorted(
+            [
+                "docs/confidence-ds-preregistration.md",
+                "tests/confidence-ds/baseline-rows.json",
+                "tests/confidence-ds/prereg.json",
+                "tests/confidence-ds/rater-prompt.txt",
+                "tests/confidence-ds/run-manifest.json",
+            ]
+        ),
+        "disclosed_bounds_anchors": [
+            "the gate makes no model call and runs no live agent",
+            "the manifest's files are re-hashed only where the local backup exists",
+            "a pass proves the numbers are locked, not that the interval works",
+            "G-97 can only stop the work",
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--describe", action="store_true")
+    args = ap.parse_args(argv)
+    if args.describe:
+        print(json.dumps(describe(), indent=2, sort_keys=True))
+        return 0
+    return self_test()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

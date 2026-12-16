@@ -1222,6 +1222,41 @@ ENTRIES: tuple[GateEntry, ...] = (
             "disclosed_bounds_anchors",
         ),
     ),
+    GateEntry(
+        key="CONF-PREREG",
+        gate_id="CONF-PREREG",
+        extra_ids=(),
+        mechanism=_ci("check-confidence-prereg"),
+        ci_job="check-confidence-prereg",
+        script="scripts/check-confidence-prereg.py",
+        run_command="python3 scripts/check-confidence-prereg.py --self-test",
+        summary=(
+            "The confidence-from-evidence pre-registration is binding, not "
+            "advisory: the sha256 block in `docs/confidence-ds-preregistration.md` "
+            "must equal the committed `tests/confidence-ds/prereg.json`, every "
+            "binding-table cell must equal its leaf and every leaf must be in "
+            "exactly one cell, and the rater prompt must match its locked hash "
+            "byte for byte. The baseline (old-band AUROC overall and on the G-97 "
+            "subset, Brier, band correct rates, flip count and population) is "
+            "recomputed from the committed rows with the checker's own code, the "
+            "run manifest is checked against its locked hash and the rows, and "
+            "the worked examples are recomputed by a Dempster-Shafer "
+            "implementation inside the checker, which also requires that "
+            "dropping the normalisation no longer reproduces the first example. "
+            "Must-fail controls edit every locked leaf, every table cell, the "
+            "prompt and a baseline row in temporary copies, stub the AUROC to "
+            "return 0.5, and remove a rostered control; each turns the gate red. "
+            "It makes no model call and runs no live agent; the manifest's files "
+            "are re-hashed only where the local run backup exists, and a pass "
+            "proves the numbers are locked, not that the interval works."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
 )
 
 

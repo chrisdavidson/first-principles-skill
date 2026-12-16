@@ -811,6 +811,15 @@ gate "CORRECT-01" \
     "check-correctness-set.py --self-test" \
     "python3 scripts/check-correctness-set.py --self-test"
 
+# CONF-PREREG — the confidence-from-evidence pre-registration made binding:
+#               locked sha256 block, binding tables equal to prereg.json,
+#               rater prompt, baseline recomputed from the committed rows,
+#               worked examples, and the mutation controls. Stdlib Python
+#               only, no model call — a plain gate.
+gate "CONF-PREREG" \
+    "check-confidence-prereg.py --self-test" \
+    "python3 scripts/check-confidence-prereg.py --self-test"
+
 # ---------------------------------------------------------------------------
 # Invariant re-confirm (D-07) — byte-frozen constants in _battery_core.py.
 #
