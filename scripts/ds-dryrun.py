@@ -9,6 +9,8 @@ runtime from the `dryrun` section of tests/confidence-ds/prereg.json.
               evidence ledger (docs/confidence-ds-ledger.md), or a named drop
   rate        rate the judged steps of the G-97 runs with the rater model, one call
               at a time, under the locked invocation cap; resumable
+  score       apply the rater outputs, score every ledger with scripts/ds-confidence.py,
+              compute the G-97 legs and the verdict, and write the report; once
 
 Each stored file is verified against tests/confidence-ds/run-manifest.json before it is
 read, and nothing under .claude/bench-backup/ is ever written. The prompt is the
@@ -43,6 +45,8 @@ MANIFEST_PATH = REPO_ROOT / "tests" / "confidence-ds" / "run-manifest.json"
 DOC_PATH = REPO_ROOT / "docs" / "confidence-ds-preregistration.md"
 CHECKER_PATH = REPO_ROOT / "scripts" / "check-confidence-prereg.py"
 PROMPT_PATH = REPO_ROOT / "tests" / "confidence-ds" / "rater-prompt.txt"
+CALC_PATH = REPO_ROOT / "scripts" / "ds-confidence.py"
+DEFAULT_REPORT = REPO_ROOT / "docs" / "confidence-ds-g97-result.md"
 DEFAULT_OUT = REPO_ROOT / "tests" / "confidence-ds" / "g97"
 
 _SECTION_HEAD = re.compile(r"^#{1,2} ")
@@ -625,9 +629,7 @@ def rater_argv(binary: str, rules: dict) -> list[str]:
 
 def build_prompt(analysis_text: str) -> str:
     template = PROMPT_PATH.read_text(encoding="utf-8")
-    return template.replace(
-        "{ANALYSIS_SECTIONS}", checker_rater_input()(analysis_text)
-    )
+    return template.replace("{ANALYSIS_SECTIONS}", checker_rater_input()(analysis_text))
 
 
 def rater_preflight(
@@ -1172,6 +1174,789 @@ def _y09(tmp: Path, rules: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# score (section 11 G-97, section 16 l and m)
+# ---------------------------------------------------------------------------
+
+
+def load_calculator():
+    return _load_module("ds_confidence", CALC_PATH)
+
+
+def apply_ratings(ledger: dict, meta: dict | None, stdout: str, rules: dict):
+    """Ratings onto a G-97 ledger's steps: the parse of an ok call, or UNDECIDABLE on
+    every step of a rater failure. Returns (ledger, rater counts)."""
+    led = json.loads(json.dumps(ledger))
+    step_ids = [
+        s["id"] for cid in sorted(led["chains"]) for s in led["chains"][cid]["steps"]
+    ]
+    if meta is None or meta.get("final") != "ok":
+        ratings = dict.fromkeys(step_ids, rules["unparseable_verdict"])
+        counts = {"final": (meta or {}).get("final"), "final_reason": (meta or {}).get("final_reason"),
+                  "unparseable": False, "missing": 0, "extra": 0, "duplicate": 0}  # fmt: skip
+    else:
+        parsed = parse_rater(stdout, step_ids, rules)
+        ratings = parsed["ratings"]
+        counts = {"final": "ok", "final_reason": None, "unparseable": parsed["unparseable"],
+                  "missing": parsed["missing"], "extra": parsed["extra"],
+                  "duplicate": parsed["duplicate"]}  # fmt: skip
+    for cid in led["chains"]:
+        for s in led["chains"][cid]["steps"]:
+            s["rating"] = ratings[s["id"]]
+    verdicts = {"SUPPORTS": 0, "DOES-NOT-SUPPORT": 0, "UNDECIDABLE": 0}
+    for v in ratings.values():
+        verdicts[v] += 1
+    counts["verdicts"] = verdicts
+    counts["steps"] = len(step_ids)
+    return led, counts
+
+
+def old_ordinal(band: str, pre: dict) -> int:
+    return pre["old_score"][f"ordinal_{band.lower()}"]
+
+
+def flip_count(records: list[dict], band_key: str) -> tuple[int, list[str]]:
+    """Section 16 m: problems whose correct, non-dropped runs carry more than one band,
+    counted over every problem of the records."""
+    problems = sorted({r["problem"] for r in records})
+    flipped = [
+        q for q in problems
+        if len({r[band_key] for r in records
+                if r["problem"] == q and r["correct"] == 1 and not r["dropped"]}) > 1
+    ]  # fmt: skip
+    return len(flipped), flipped
+
+
+def g97_legs(records: list[dict], pre: dict, checker) -> dict:
+    rule = pre["gates"]["g97"]
+    for leaf, want in (("auroc_rule", "strict_greater"), ("flip_rule", "strict_fewer"),
+                       ("old_computed_on", "same_runs")):  # fmt: skip
+        if rule[leaf] != want:
+            raise Refusal(
+                f"gates.g97.{leaf} is not {want}, the rule this tool implements"
+            )
+    g97_all = [r for r in records if r["g97"]]
+    g97 = [r for r in g97_all if not r["dropped"]]
+    a_new = checker.auroc(g97, lambda r: r["belief"])
+    a_old = checker.auroc(g97, lambda r: old_ordinal(r["old_band"], pre))
+    auroc_leg = {"new": a_new, "old": a_old, "rule": "AUROC_new strictly greater than AUROC_old",
+             "runs": len(g97), "wrong": sum(1 - r["correct"] for r in g97),
+             "pass": a_new is not None and a_old is not None and a_new > a_old}  # fmt: skip
+    f_new, p_new = flip_count(records, "band")
+    f_old, p_old = flip_count(records, "old_band")
+    flips = {"new": f_new, "old": f_old, "new_problems": p_new, "old_problems": p_old,
+             "problems": len({r["problem"] for r in records}),
+             "rule": "new flips strictly fewer than old flips", "pass": f_new < f_old}  # fmt: skip
+    readout = [(r["band"], r["correct"]) for r in records if not r["dropped"]]
+    nd = checker.g97_non_degenerate(readout, rule)
+    held: dict[str, int] = {}
+    for band, _ in readout:
+        held[band] = held.get(band, 0) + 1
+    non_deg = {"problems": nd, "bands_used": len(held), "band_runs": dict(sorted(held.items())),
+               "cap": sum(c for _, c in readout), "min_bands_used": rule["min_bands_used"],
+               "rule": "at least two bands used, no band above the correct runs of the population less drops",
+               "pass": not nd}  # fmt: skip
+    dropped = sum(1 for r in g97_all if r["dropped"])
+    frac = dropped / len(g97_all) if g97_all else 1.0
+    mx = pre["gates"]["max_dropped_fraction"]
+    drops = {"g97_dropped": dropped, "g97_total": len(g97_all), "fraction": frac, "max": mx,
+             "rule": "G-97 dropped share at most the locked fraction", "pass": frac <= mx}  # fmt: skip
+    legs = {
+        "auroc": auroc_leg,
+        "flips": flips,
+        "non_degeneracy": non_deg,
+        "drops": drops,
+    }
+    failing = [k for k, v in legs.items() if not v["pass"]]
+    return {
+        "legs": legs,
+        "verdict": "GO" if not failing else "STOP",
+        "failing_legs": failing,
+    }
+
+
+_CALC = None
+
+
+def _calc():
+    global _CALC
+    if _CALC is None:
+        _CALC = load_calculator()
+    return _CALC
+
+
+def evaluator():
+    """The calculator's own evaluate_ledger; this tool never reimplements it."""
+    return _calc().evaluate_ledger
+
+
+def score_records(rows, ledgers, drops, rdir, rules, const, g97_problems):
+    """rows: baseline rows; ledgers: run_id -> ledger; drops: run_id -> extraction drop
+    reason. Returns (records, rewritten G-97 ledgers). Labels and old bands are read
+    from the rows here, after every ledger is final."""
+    evaluate = evaluator()
+    records, rewritten = [], {}
+    for row in sorted(rows, key=lambda r: r["run_id"]):
+        run_id = row["run_id"]
+        g97 = row["problem"] in g97_problems
+        rec = {"run_id": run_id, "problem": row["problem"], "correct": row["correct"],
+               "old_band": row["band"], "g97": g97, "rater": None}  # fmt: skip
+        if run_id in drops:
+            rec.update(belief=None, plausibility=None, k=None, band=None,
+                       most_valuable=None, dropped=drops[run_id], counts=None)  # fmt: skip
+            records.append(rec)
+            continue
+        led = ledgers[run_id]
+        if g97:
+            stem = run_id.replace("/", "__")
+            meta = read_meta(rdir, run_id)
+            fp = rdir / f"{stem}.stdout"
+            stdout = fp.read_text(encoding="utf-8") if fp.is_file() else ""
+            led, rc = apply_ratings(led, meta, stdout, rules)
+            led.setdefault("provenance", {})["rater"] = rc
+            rewritten[run_id] = led
+            rec["rater"] = rc
+        out = evaluate(led, const)
+        rec.update(belief=out["belief"], plausibility=out["plausibility"], k=out["k"],
+                   band=out["band"], most_valuable=out["most_valuable"],
+                   dropped=out["dropped"], counts=out["counts"])  # fmt: skip
+        records.append(rec)
+    return records, rewritten
+
+
+def _band_table(records, key):
+    t = {b: {"correct": 0, "wrong": 0} for b in ("HIGH", "MEDIUM", "LOW")}
+    for r in records:
+        if not r["dropped"] and r[key] in t:
+            t[r[key]]["correct" if r["correct"] == 1 else "wrong"] += 1
+    return t
+
+
+def exploratory(records, pre, checker) -> dict:
+    """Computed after the verdict; it never feeds a leg."""
+    live = [r for r in records if not r["dropped"]]
+    a_new = checker.auroc(live, lambda r: r["belief"])
+    a_old = checker.auroc(live, lambda r: old_ordinal(r["old_band"], pre))
+    spread = {}
+    for q in sorted({r["problem"] for r in live}):
+        bs = [r["belief"] for r in live if r["problem"] == q]
+        spread[q] = {
+            "runs": len(bs),
+            "min": min(bs),
+            "max": max(bs),
+            "spread": max(bs) - min(bs),
+        }
+    dns = {"correct": [], "wrong": []}
+    for r in live:
+        if r["g97"] and r["rater"] and r["rater"]["steps"]:
+            share = r["rater"]["verdicts"]["DOES-NOT-SUPPORT"] / r["rater"]["steps"]
+            dns["correct" if r["correct"] == 1 else "wrong"].append(share)
+    dns_table = {
+        k: {"runs": len(v), "mean_share": (sum(v) / len(v)) if v else None,
+            "runs_with_any": sum(1 for s in v if s > 0)}
+        for k, v in dns.items()
+    }  # fmt: skip
+    return {"auroc_population": {"new": a_new, "old": a_old, "runs": len(live)},
+            "belief_spread_by_problem": spread,
+            "g97_does_not_support_share_by_label": dns_table}  # fmt: skip
+
+
+def build_result(records, legs, pre, report, counter_count, excluded, checker) -> dict:
+    drops: dict[str, list[str]] = {}
+    for r in records:
+        if r["dropped"]:
+            drops.setdefault(r["dropped"], []).append(r["run_id"])
+    rated = [r for r in records if r["rater"]]
+    vc = {"SUPPORTS": 0, "DOES-NOT-SUPPORT": 0, "UNDECIDABLE": 0}
+    fails: dict[str, int] = {}
+    for r in rated:
+        for k, v in r["rater"]["verdicts"].items():
+            vc[k] += v
+        if r["rater"]["final"] != "ok":
+            reason = r["rater"]["final_reason"] or "unknown"
+            fails[reason] = fails.get(reason, 0) + 1
+    g97 = [r for r in records if r["g97"]]
+    g97_live = [r for r in g97 if not r["dropped"]]
+    return {
+        "verdict": legs["verdict"],
+        "failing_legs": legs["failing_legs"],
+        "legs": legs["legs"],
+        "population": {
+            "n_runs": len(records),
+            "n_correct": sum(r["correct"] for r in records),
+            "n_wrong": sum(1 - r["correct"] for r in records),
+            "g97_runs": len(g97),
+            "g97_wrong": sum(1 - r["correct"] for r in g97),
+            "evaluated": sum(1 for r in records if not r["dropped"]),
+        },
+        "drops_by_reason": {k: sorted(v) for k, v in sorted(drops.items())},
+        "haiku_invocations": counter_count,
+        "rater": {
+            "rated_runs": len(rated),
+            "ok": sum(1 for r in rated if r["rater"]["final"] == "ok"),
+            "failures_by_reason": fails,
+            "verdict_counts": vc,
+            "unparseable_runs": sum(1 for r in rated if r["rater"]["unparseable"]),
+            "missing_steps": sum(r["rater"]["missing"] for r in rated),
+            "extra_lines": sum(r["rater"]["extra"] for r in rated),
+            "duplicate_lines": sum(r["rater"]["duplicate"] for r in rated),
+        },
+        "band_tables": {
+            "g97": {
+                "old": _band_table(g97_live, "old_band"),
+                "new": _band_table(g97_live, "band"),
+            },
+            "population": {
+                "old": _band_table(records, "old_band"),
+                "new": _band_table(records, "band"),
+            },
+        },
+        "extraction": {
+            k: report[k]
+            for k in (
+                "kind_totals",
+                "flag_crosstab_totals",
+                "rival_distribution",
+                "unknown_assumption_total",
+                "gt_line_missing_total",
+            )
+        },
+        "excluded_not_readmitted": excluded,
+        "exploratory": exploratory(records, pre, checker),
+    }
+
+
+def _f(x, nd=6) -> str:
+    return "n/a" if x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
+
+
+def _table(t: dict) -> list[str]:
+    out = ["| Band | Correct | Wrong |", "|---|---|---|"]
+    for b in ("HIGH", "MEDIUM", "LOW"):
+        out.append(f"| {b} | {t[b]['correct']} | {t[b]['wrong']} |")
+    return out
+
+
+def render_report(result: dict) -> str:
+    L = result["legs"]
+    v = result["verdict"]
+    pop = result["population"]
+    meaning = (
+        "Under section 1 of the pre-registration a STOP here ends the milestone: the evidence "
+        "interval did not beat the self-rated band on the dry-run runs."
+        if v == "STOP"
+        else "Under section 1 of the pre-registration a GO here means only that the idea has not "
+        "yet failed; so few wrong answers cannot show that the interval works."
+    )
+    lines = [
+        "# Confidence from evidence: the G-97 dry run on the stored runs",
+        "",
+        (
+            "This report records the dry run of section 11 of "
+            "[the pre-registration](confidence-ds-preregistration.md), computed once by "
+            "`python3 scripts/ds-dryrun.py score` from the committed ledgers and rater outputs in "
+            "`tests/confidence-ds/g97/`. Every number below is read from `result.json` there."
+        ),
+        "",
+        f"G-97 verdict: {v}",
+        "",
+        meaning
+        + (
+            f" Failing legs: {', '.join(result['failing_legs'])}."
+            if result["failing_legs"]
+            else " Every leg passed."
+        ),
+        "",
+        "## The legs",
+        "",
+        "| Leg | Value | Rule | Result |",
+        "|---|---|---|---|",
+        (
+            f"| AUROC on the G-97 runs less drops | new {_f(L['auroc']['new'])}, old {_f(L['auroc']['old'])} "
+            f"({L['auroc']['runs']} runs, {L['auroc']['wrong']} wrong) | {L['auroc']['rule']} | "
+            f"{'pass' if L['auroc']['pass'] else 'fail'} |"
+        ),
+        (
+            f"| Problems whose correct runs flip band | new {L['flips']['new']}, old {L['flips']['old']} "
+            f"(of {L['flips']['problems']}) | {L['flips']['rule']} | {'pass' if L['flips']['pass'] else 'fail'} |"
+        ),
+        (
+            f"| Non-degeneracy of the readout | {L['non_degeneracy']['bands_used']} bands used, runs per band "
+            f"{L['non_degeneracy']['band_runs']}, cap {L['non_degeneracy']['cap']} | "
+            f"{L['non_degeneracy']['rule']} | {'pass' if L['non_degeneracy']['pass'] else 'fail'} |"
+        ),
+        (
+            f"| Dropped share of the G-97 runs | {L['drops']['g97_dropped']} of {L['drops']['g97_total']} "
+            f"({_f(L['drops']['fraction'], 4)}) | {L['drops']['rule']} ({L['drops']['max']}) | "
+            f"{'pass' if L['drops']['pass'] else 'fail'} |"
+        ),
+        "",
+        (
+            f"Problems that flip under the new band: {', '.join(L['flips']['new_problems']) or 'none'}. "
+            f"Under the old band: {', '.join(L['flips']['old_problems']) or 'none'}."
+        ),
+    ]
+    if L["non_degeneracy"]["problems"]:
+        lines += [
+            "",
+            "Non-degeneracy findings: "
+            + "; ".join(L["non_degeneracy"]["problems"])
+            + ".",
+        ]
+    lines += [
+        "",
+        "## Population",
+        "",
+        (
+            f"{pop['n_runs']} runs ({pop['n_correct']} correct, {pop['n_wrong']} wrong) of which "
+            f"{pop['evaluated']} have a Belief; the G-97 subset is {pop['g97_runs']} runs, "
+            f"{pop['g97_wrong']} wrong."
+        ),
+        "",
+        "### Band tables, G-97 runs less drops",
+        "",
+        "Old (self-rated) band:",
+        "",
+        *_table(result["band_tables"]["g97"]["old"]),
+        "",
+        "New (evidence) band:",
+        "",
+        *_table(result["band_tables"]["g97"]["new"]),
+        "",
+        "### Band tables, whole population less drops",
+        "",
+        "Old (self-rated) band:",
+        "",
+        *_table(result["band_tables"]["population"]["old"]),
+        "",
+        "New (evidence) band:",
+        "",
+        *_table(result["band_tables"]["population"]["new"]),
+        "",
+        "## Drops",
+        "",
+    ]
+    if result["drops_by_reason"]:
+        for reason, ids in result["drops_by_reason"].items():
+            lines.append(f"- {reason} ({len(ids)}): {', '.join(ids)}")
+    else:
+        lines.append("- none")
+    lines += ["", "Runs excluded at phase 94 and not re-admitted:", ""]
+    for label, ids in sorted(result["excluded_not_readmitted"].items()):
+        lines.append(f"- {label} ({len(ids)}): {', '.join(ids)}")
+    ex = result["extraction"]
+    rt = result["rater"]
+    lines += [
+        "",
+        "## Extraction",
+        "",
+        (
+            f"Ground-truth evidence kinds over the whole population: {ex['kind_totals']}. "
+            f"Cross-tabulated against the agent's own read-at-source flag, for information only: "
+            f"{ex['flag_crosstab_totals']}."
+        ),
+        "",
+        (
+            f"Open rivals per run (count: runs): {ex['rival_distribution']}. Unknown cited ids: "
+            f"{ex['unknown_assumption_total']}; ground truths with no section 3 line: "
+            f"{ex['gt_line_missing_total']}."
+        ),
+        "",
+        "## Rater",
+        "",
+        (
+            f"{rt['rated_runs']} G-97 runs were rated, {rt['ok']} with a successful call; rater failures "
+            f"by reason: {rt['failures_by_reason'] or 'none'}. Step verdicts: {rt['verdict_counts']}. "
+            f"Unparseable runs: {rt['unparseable_runs']}; steps with no line: {rt['missing_steps']}; "
+            f"lines naming no step: {rt['extra_lines']}; duplicate lines: {rt['duplicate_lines']}. "
+            f"Haiku invocations used: {result['haiku_invocations']}."
+        ),
+        "",
+        "## Exploratory",
+        "",
+        "Nothing in this section can change the verdict; it was computed after the legs.",
+        "",
+    ]
+    e = result["exploratory"]
+    ap = e["auroc_population"]
+    lines += [
+        (
+            f"AUROC over the whole population less drops ({ap['runs']} runs): new {_f(ap['new'])}, "
+            f"old {_f(ap['old'])}."
+        ),
+        "",
+        "Belief spread per problem:",
+        "",
+        "| Problem | Runs | Min | Max | Spread |",
+        "|---|---|---|---|---|",
+    ]
+    for q, s in e["belief_spread_by_problem"].items():
+        lines.append(
+            f"| {q} | {s['runs']} | {_f(s['min'], 4)} | {_f(s['max'], 4)} | {_f(s['spread'], 4)} |"
+        )
+    d = e["g97_does_not_support_share_by_label"]
+    lines += [
+        "",
+        (
+            "Share of a G-97 run's steps the rater called DOES-NOT-SUPPORT, by the judge's label "
+            f"(information only): correct runs {d['correct']}, wrong runs {d['wrong']}."
+        ),
+        "",
+        "## Limitations",
+        "",
+        (
+            "- Open rivals are found by a fixed phrase list, so a rival left open in other words is missed "
+            "and a closed one that uses a listed phrase is counted."
+        ),
+        (
+            "- The evidence kind of a ground truth comes from matching its figures and quotes against the "
+            "run's Read and WebFetch results and the benchmark prompt; a figure found by coincidence counts "
+            "as backing, and a source read in other words does not."
+        ),
+        "- Each G-97 run got one rater call, and the rater is not validated against anything.",
+        (
+            f"- The G-97 subset has only {pop['g97_wrong']} wrong answers, so the AUROC leg has little power "
+            "(section 9 of the pre-registration)."
+        ),
+        (
+            "- The roadmap's older figures, 266 runs and 39 G-97 runs, predate the phase-94 exclusions; the "
+            f"locked {pop['n_runs']} and {pop['g97_runs']} govern."
+        ),
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def cmd_score(out: Path, report_path: Path) -> int:
+    out = Path(out)
+    if (out / "result.json").exists():
+        raise Refusal("result.json already exists: the scoring run happens once")
+    checker = _checker()
+    check_locks(checker)
+    rep_fp = out / "extract-report.json"
+    if not rep_fp.is_file():
+        raise Refusal("extract-report.json is absent")
+    report = json.loads(rep_fp.read_text(encoding="utf-8"))
+    rules = load_rules()
+    pre = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
+    rdir = out / "rater"
+    dropped = {r: "no_summary" for r in report["drops"]["no_summary"]}
+    dropped.update(
+        {f["run_id"]: "extractor_failure" for f in report["drops"]["extractor_failure"]}
+    )
+    for run_id in report["g97_runs"]:
+        if run_id in dropped:
+            continue
+        meta = read_meta(rdir, run_id)
+        if meta is None or meta.get("final") not in (
+            "ok",
+            rules["rater"]["cap_reached"],
+        ):
+            raise Refusal(f"{run_id} has no final rater record")
+    rows_data = json.loads(ROWS_PATH.read_text(encoding="utf-8"))
+    ldir = out / "ledgers"
+    ledgers = {}
+    for row in rows_data["rows"]:
+        if row["run_id"] not in dropped:
+            ledgers[row["run_id"]] = json.loads(
+                (ldir / ledger_name(row["run_id"])).read_text(encoding="utf-8")
+            )
+    const = _calc().load_constants()
+    records, rewritten = score_records(rows_data["rows"], ledgers, dropped, rdir, rules,
+                                       const, set(rules["g97_problems"]))  # fmt: skip
+    legs = g97_legs(records, pre, checker)
+    inv = json.loads((rdir / "invocations.json").read_text(encoding="utf-8"))["count"]
+    result = build_result(
+        records, legs, pre, report, inv, rows_data["excluded"], checker
+    )
+    for run_id, led in rewritten.items():
+        (ldir / ledger_name(run_id)).write_text(dump(led), encoding="utf-8")
+    (out / "scores.jsonl").write_text(
+        "".join(json.dumps(r, sort_keys=True) + "\n" for r in records), encoding="utf-8"
+    )
+    (out / "result.json").write_text(dump(result), encoding="utf-8")
+    Path(report_path).write_text(render_report(result), encoding="utf-8")
+    print(f"G-97 verdict: {result['verdict']}")
+    for k, v in result["legs"].items():
+        print(f"  {k}: {'pass' if v['pass'] else 'fail'}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Scoring self-test helpers (synthetic records; committed rows only for the old band).
+# ---------------------------------------------------------------------------
+
+_BANNED_NAMES = ("evaluate_ledger", "_evaluate", "conjunction", "dempster", "accumulate_k",
+                 "cautious_combine", "band_of", "load_constants", "auroc", "g97_non_degenerate")  # fmt: skip
+
+
+def _z01(pre: dict) -> list[str]:
+    import ast
+
+    probs = []
+    calc = _calc()
+    if evaluator() is not calc.evaluate_ledger:
+        probs.append("the evaluator is not ds-confidence's evaluate_ledger")
+    if Path(calc.__file__).resolve() != CALC_PATH.resolve():
+        probs.append("the calculator was not loaded from scripts/ds-confidence.py")
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    thresholds = {float(v) for v in pre["band"].values() if isinstance(v, float)}
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name in _BANNED_NAMES
+        ):
+            probs.append(f"defines {node.name}")
+        if isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name) and tgt.id in _BANNED_NAMES:
+                    probs.append(f"assigns {tgt.id}")
+        if (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, float)
+            and node.value in thresholds
+        ):
+            probs.append(f"a band threshold {node.value} is typed in this script")
+    return probs
+
+
+def _rec(run_id, problem, correct, old, belief, band, g97=True, dropped=None):
+    return {"run_id": run_id, "problem": problem, "correct": correct, "old_band": old,
+            "belief": belief, "band": band, "g97": g97, "dropped": dropped}  # fmt: skip
+
+
+def _synth(variant: str = "pass") -> list[dict]:
+    """A synthetic population on which every leg passes; each variant breaks one leg."""
+    recs = []
+    olds_a = ["HIGH", "MEDIUM", "HIGH", "MEDIUM"]
+    for i, old in enumerate(olds_a):
+        recs.append(_rec(f"a/{i}", "pa", 1, old, 0.91 + i / 100, "HIGH"))
+    recs.append(_rec("a/w", "pa", 0, "HIGH", 0.12, "LOW"))
+    for i in range(4):
+        recs.append(_rec(f"b/{i}", "pb", 1, "MEDIUM", 0.93, "HIGH"))
+    recs.append(_rec("b/w", "pb", 0, "MEDIUM", 0.11, "LOW"))
+    for i in range(16):
+        recs.append(
+            _rec(
+                f"c/{i:02d}",
+                "pc",
+                1,
+                "HIGH" if i % 2 else "LOW",
+                0.95,
+                "HIGH",
+                g97=False,
+            )
+        )
+    if variant == "auroc":
+        for r in recs:
+            if r["correct"] == 0:
+                r["belief"] = 0.99
+    elif variant == "auroc_equal":
+        for r in recs:
+            if r["correct"] == 0:
+                r["old_band"] = "LOW"
+    elif variant == "auroc_none":
+        for r in recs:
+            r["correct"] = 1
+    elif variant == "flips":
+        recs[1]["band"] = "MEDIUM"
+        recs[11]["band"] = "MEDIUM"
+    elif variant == "non_degeneracy":
+        for r in recs:
+            r["band"] = "HIGH"
+    elif variant == "drops_over":
+        recs[5]["dropped"] = recs[6]["dropped"] = "no_summary"
+    elif variant == "drops_at":
+        recs[5]["dropped"] = "no_summary"
+    return recs
+
+
+def _z02(pre: dict) -> list[str]:
+    probs = []
+    checker = _checker()
+    recs = [_rec("x/1", "px", 1, "HIGH", 0.9, "HIGH"), _rec("x/2", "px", 1, "HIGH", 0.9, "HIGH"),
+            _rec("x/3", "px", 0, "LOW", 0.1, "LOW")]  # fmt: skip
+    got = g97_legs(recs, pre, checker)["legs"]["auroc"]["old"]
+    if got != 1.0:
+        probs.append(f"correct HIGH over wrong LOW gives AUROC_old {got}, expected 1.0")
+    rows = json.loads(ROWS_PATH.read_text(encoding="utf-8"))["rows"]
+    g = set(pre["baseline"]["g97"]["problems"])
+    recs = [_rec(r["run_id"], r["problem"], r["correct"], r["band"], 0.0, "LOW", r["problem"] in g)
+            for r in rows]  # fmt: skip
+    old = g97_legs(recs, pre, checker)["legs"]["auroc"]["old"]
+    if old is None or round(old, 6) != pre["baseline"]["g97"]["auroc_old"]:
+        probs.append(
+            f"committed G-97 rows give AUROC_old {old}, locked {pre['baseline']['g97']['auroc_old']}"
+        )
+    return probs
+
+
+def _z03(pre: dict) -> list[str]:
+    probs = []
+    rows = json.loads(ROWS_PATH.read_text(encoding="utf-8"))["rows"]
+    recs = [
+        _rec(r["run_id"], r["problem"], r["correct"], r["band"], 0.0, "LOW")
+        for r in rows
+    ]
+    n, _ = flip_count(recs, "old_band")
+    if n != pre["baseline"]["flip_problems"]:
+        probs.append(
+            f"old flips on the committed rows {n}, locked {pre['baseline']['flip_problems']}"
+        )
+    fx = [_rec("y/1", "py", 1, "HIGH", 0.9, "HIGH"), _rec("y/2", "py", 1, "HIGH", 0.9, "HIGH"),
+          _rec("y/3", "py", 0, "LOW", 0.1, "LOW")]  # fmt: skip
+    if flip_count(fx, "old_band")[0] != 0:
+        probs.append("a wrong run's different band counted as a flip")
+    fx[1]["dropped"] = "no_summary"
+    fx[1]["old_band"] = "LOW"
+    if flip_count(fx, "old_band")[0] != 0:
+        probs.append("a dropped run's band counted as a flip")
+    return probs
+
+
+def _z04(pre: dict) -> list[str]:
+    probs = []
+    checker = _checker()
+    expect = {"pass": ("GO", []), "auroc": ("STOP", ["auroc"]),
+              "auroc_equal": ("STOP", ["auroc"]), "flips": ("STOP", ["flips"]),
+              "non_degeneracy": ("STOP", ["non_degeneracy"]),
+              "drops_over": ("STOP", ["drops"]), "drops_at": ("GO", [])}  # fmt: skip
+    for variant, (verdict, failing) in expect.items():
+        res = g97_legs(_synth(variant), pre, checker)
+        if res["verdict"] != verdict or res["failing_legs"] != failing:
+            probs.append(
+                f"{variant}: {res['verdict']} {res['failing_legs']}, expected {verdict} {failing}"
+            )
+    res = g97_legs(_synth("auroc_none"), pre, checker)
+    if res["verdict"] != "STOP" or "auroc" not in res["failing_legs"]:
+        probs.append("no wrong run left did not stop on the AUROC leg")
+    return probs
+
+
+def _z05(rules: dict, tmp: Path) -> list[str]:
+    probs = []
+    rdir = tmp / "z05"
+    rdir.mkdir()
+    led_t = {"run_id": "", "inputs": {"GT-1": {"kind": "read_at_source"}},
+             "chains": {"C1": {"cites": ["GT-1"], "steps": [
+                 {"id": "C1.1", "kind": "judged", "rating": None},
+                 {"id": "C1.2", "kind": "judged", "rating": None}]}},
+             "conclusion": {"rests_on": ["C1"], "open_rivals": 0}}  # fmt: skip
+    rows, ledgers = [], {}
+    for rid, prob, final, out in (
+        ("g/ok", "pg", "ok", "C1.1: SUPPORTS\nC1.2: DOES-NOT-SUPPORT\n"),
+        ("g/fail", "pg", "rater_failure", "C1.1: SUPPORTS\n"),
+        ("g/garbage", "pg", "ok", "nothing useful\n"),
+        ("n/other", "pn", None, None),
+    ):
+        rows.append({"run_id": rid, "problem": prob, "correct": 1, "band": "HIGH"})
+        ledgers[rid] = dict(json.loads(json.dumps(led_t)), run_id=rid)
+        if final:
+            stem = rid.replace("/", "__")
+            (rdir / f"{stem}.meta.json").write_text(
+                json.dumps({"final": final, "final_reason": None})
+            )
+            (rdir / f"{stem}.stdout").write_text(out)
+    rows.append({"run_id": "g/dropped", "problem": "pg", "correct": 0, "band": "LOW"})
+    const = _calc().load_constants()
+    recs, rewritten = score_records(rows, ledgers, {"g/dropped": "no_summary"}, rdir, rules,
+                                    const, {"pg"})  # fmt: skip
+
+    def ratings(rid):
+        return [s["rating"] for s in rewritten[rid]["chains"]["C1"]["steps"]]
+
+    if ratings("g/ok") != ["SUPPORTS", "DOES-NOT-SUPPORT"]:
+        probs.append(f"ok run ratings {ratings('g/ok')}")
+    if ratings("g/fail") != ["UNDECIDABLE", "UNDECIDABLE"]:
+        probs.append(f"rater failure ratings {ratings('g/fail')}")
+    if ratings("g/garbage") != ["UNDECIDABLE", "UNDECIDABLE"]:
+        probs.append("unparseable output not UNDECIDABLE everywhere")
+    by = {r["run_id"]: r for r in recs}
+    if not by["g/garbage"]["rater"]["unparseable"]:
+        probs.append("unparseable run not counted")
+    if "n/other" in rewritten or by["n/other"]["rater"] is not None:
+        probs.append("a non-G-97 ledger was rated")
+    if ledgers["n/other"]["chains"]["C1"]["steps"][0]["rating"] is not None:
+        probs.append("a non-G-97 step lost its null rating")
+    if "g/dropped" in rewritten or by["g/dropped"]["dropped"] != "no_summary":
+        probs.append("a dropped G-97 run was rated or not recorded as dropped")
+    if by["g/ok"]["rater"]["verdicts"] != {
+        "SUPPORTS": 1,
+        "DOES-NOT-SUPPORT": 1,
+        "UNDECIDABLE": 0,
+    }:
+        probs.append("rater verdict counts not carried into the record")
+    return probs
+
+
+def _z06(pre: dict) -> list[str]:
+    probs = []
+    checker = _checker()
+    recs = _synth("pass")
+    res = g97_legs(recs, pre, checker)["legs"]["non_degeneracy"]
+    readout = [(r["band"], r["correct"]) for r in recs if not r["dropped"]]
+    if res["problems"] != checker.g97_non_degenerate(readout, pre["gates"]["g97"]):
+        probs.append("the leg does not report the checker's g97_non_degenerate")
+    one = g97_legs(_synth("non_degeneracy"), pre, checker)["legs"]["non_degeneracy"]
+    if one["pass"] or not one["problems"]:
+        probs.append("a one-band readout passed")
+    return probs
+
+
+def _z07(tmp: Path) -> list[str]:
+    out = tmp / "z07"
+    out.mkdir()
+    (out / "result.json").write_text("{}")
+    rep = tmp / "z07-report.md"
+    try:
+        cmd_score(out, rep)
+        return ["score ran although result.json exists"]
+    except Refusal as exc:
+        probs = (
+            [] if "result.json" in str(exc) else [f"refused for another reason: {exc}"]
+        )
+    if (
+        rep.exists()
+        or (out / "scores.jsonl").exists()
+        or (out / "result.json").read_text() != "{}"
+    ):
+        probs.append("score wrote something while refusing")
+    return probs
+
+
+def _z08(pre: dict) -> list[str]:
+    probs = []
+    checker = _checker()
+    recs = _synth("flips")
+    for r in recs:
+        r.update(plausibility=None, k=None, most_valuable=None, counts=None, rater=None)
+    legs = g97_legs(recs, pre, checker)
+    rows = json.loads(ROWS_PATH.read_text(encoding="utf-8"))
+    rep = {"kind_totals": {}, "flag_crosstab_totals": {}, "rival_distribution": {},
+           "unknown_assumption_total": 0, "gt_line_missing_total": 0}  # fmt: skip
+    result = build_result(recs, legs, pre, rep, 0, rows["excluded"], checker)
+    text = render_report(result)
+    if (
+        text.count("G-97 verdict: ") != 1
+        or f"G-97 verdict: {result['verdict']}" not in text
+    ):
+        probs.append("the verdict line is missing or differs from result.json")
+    for leg in result["legs"].values():
+        if leg["rule"] not in text:
+            probs.append(f"rule {leg['rule']!r} missing")
+    for needle in ("## Exploratory", "## Limitations", "| Band | Correct | Wrong |",
+                   f"new {result['legs']['flips']['new']}, old {result['legs']['flips']['old']}"):  # fmt: skip
+        if needle not in text:
+            probs.append(f"{needle!r} missing")
+    if text.count("| Band | Correct | Wrong |") != 4:
+        probs.append("not four band tables")
+    for ids in rows["excluded"].values():
+        for rid in ids:
+            if rid not in text:
+                probs.append(f"excluded run {rid} missing")
+    return probs
+
+
+# ---------------------------------------------------------------------------
 # Self-test fixtures (offline).
 # ---------------------------------------------------------------------------
 
@@ -1198,6 +1983,14 @@ _CONTROL_IDS = (
     "Y07-invocation-cap",
     "Y08-resume",
     "Y09-timeout",
+    "Z01-calculator-imported",
+    "Z02-old-ordinal",
+    "Z03-flips-correct-runs",
+    "Z04-legs-and-verdict",
+    "Z05-ratings-applied",
+    "Z06-non-degeneracy-from-checker",
+    "Z07-single-scoring-run",
+    "Z08-report",
     "R1-roster-complete",
 )
 # Written separately from _CONTROL_IDS: R1 compares the controls that ran with this
@@ -1209,7 +2002,10 @@ _ROSTER_LOCK = (
     "X10-manifest-verified", "X11-ledger-shape", "X12-real-runs-structure",
     "X13-problem-key-never-read", "Y01-rater-argv", "Y02-prompt-built-from-checker",
     "Y03-rater-isolation", "Y04-rater-parse", "Y05-retries", "Y06-limit-detection",
-    "Y07-invocation-cap", "Y08-resume", "Y09-timeout", "R1-roster-complete",
+    "Y07-invocation-cap", "Y08-resume", "Y09-timeout", "Z01-calculator-imported",
+    "Z02-old-ordinal", "Z03-flips-correct-runs", "Z04-legs-and-verdict",
+    "Z05-ratings-applied", "Z06-non-degeneracy-from-checker", "Z07-single-scoring-run",
+    "Z08-report", "R1-roster-complete",
 )  # fmt: skip
 
 # (ground-truth number, its section 3 line after the id, the summary's flag)
@@ -1732,6 +2528,15 @@ def self_test() -> int:
         control("Y07-invocation-cap", _y07(tmp, rules))
         control("Y08-resume", _y08(tmp, rules))
         control("Y09-timeout", _y09(tmp, rules))
+        pre = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
+        control("Z01-calculator-imported", _z01(pre))
+        control("Z02-old-ordinal", _z02(pre))
+        control("Z03-flips-correct-runs", _z03(pre))
+        control("Z04-legs-and-verdict", _z04(pre))
+        control("Z05-ratings-applied", _z05(rules, tmp))
+        control("Z06-non-degeneracy-from-checker", _z06(pre))
+        control("Z07-single-scoring-run", _z07(tmp))
+        control("Z08-report", _z08(pre))
 
     r1 = []
     if executed != [c for c in _ROSTER_LOCK if c != "R1-roster-complete"]:
@@ -1758,6 +2563,9 @@ def main(argv: list[str] | None = None) -> int:
     ra.add_argument("--out", default=str(DEFAULT_OUT))
     ra.add_argument("--limit", type=int, default=None)
     ra.add_argument("--claude-bin", default="claude")
+    sc = sub.add_parser("score", help="the single G-97 scoring run")
+    sc.add_argument("--out", default=str(DEFAULT_OUT))
+    sc.add_argument("--report", default=str(DEFAULT_REPORT))
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
@@ -1766,6 +2574,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_extract(Path(args.out))
         if args.cmd == "rate":
             return cmd_rate(Path(args.out), args.limit, args.claude_bin)
+        if args.cmd == "score":
+            return cmd_score(Path(args.out), Path(args.report))
     except Refusal as exc:
         print(f"ds-dryrun: refused: {exc}", file=sys.stderr)
         return 2
