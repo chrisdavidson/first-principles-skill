@@ -113,6 +113,67 @@
   ],
   "se_diff": 0.1409
  },
+ "dryrun": {
+  "gt": {
+   "backed_fraction": 0.5,
+   "backed_rounding": "ceil",
+   "claim_delimiter": " \u2014 ",
+   "figure_min_digits": 2,
+   "quote_min_chars": 12,
+   "read_excluded_path_fragments": [
+    "/.first-principles/",
+    "/references/"
+   ],
+   "read_tools": [
+    "Read",
+    "WebFetch"
+   ]
+  },
+  "problem_files": {
+   "problems": {
+    "path": ".claude/bench-backup/bench/problems.json",
+    "sha256": "047f4dafa97e055d25753dc2646885370ee989e510e0a40c639524c912f577f1"
+   },
+   "problems_hard": {
+    "path": ".claude/bench-backup/bench/problems_hard.json",
+    "sha256": "a153de568872a4c709c85316f3a4cdf0a2fd007514214da18d4843725a2c5f1d"
+   }
+  },
+  "prompt_field": "prompt",
+  "prompt_source": "bench_problem_prompt_field",
+  "rater": {
+   "cap_reached": "rater_failure",
+   "duplicate_line": "first",
+   "limit_phrases": [
+    "usage limit",
+    "rate limit",
+    "limit reached",
+    "overloaded"
+   ],
+   "max_invocations": 45,
+   "missing_step": "UNDECIDABLE",
+   "retry_waits_s": [
+    60,
+    300,
+    1200
+   ],
+   "timeout_s": 600
+  },
+  "rivals": {
+   "phrases": [
+    "left open",
+    "stays open",
+    "remains open",
+    "still open",
+    "kept open",
+    "stays live",
+    "remains live",
+    "still live",
+    "survives"
+   ]
+  },
+  "version": 1
+ },
  "gates": {
   "g97": {
    "auroc_rule": "strict_greater",

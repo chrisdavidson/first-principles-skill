@@ -50,6 +50,12 @@ of each run, and every number that decides it is fixed here, before any run exis
   own; the AUROC legs carry the test.
 - **The reviewer panel is off in the primary test.** The cautious rule of §5 is locked for the
   calculator but contributes nothing to any go/no-go number.
+- **The dry-run extractor is lexical.** Open rivals are found by a fixed phrase list, the evidence
+  kind of a ground truth by matching its figures and quotes against tool results and the prompt,
+  and each dry-run problem's run gets one rater call, by the extractor rules at the end of this
+  document. Its ledgers can therefore misclassify an input or a rival, and the dry-run verdict
+  reads them as they are. The prompt is read from the benchmark's own problem file, so a fact the
+  main session added when delegating cannot count as user-stated.
 
 ## 2. Population and label
 
@@ -518,12 +524,14 @@ this milestone.
 
 ## 13. Locked values
 
-The gate requires each line below to equal the sha256 of the named committed file, or the stated
-constant:
+The gate requires each line below to equal the sha256 of the named committed file, the
+fingerprint of the rater-input rule (`rater_input_fingerprint` in the checker: the source of
+`rater_input` and the constants it reads), or the stated constant:
 
 ```prereg
-PREREG_JSON_SHA256 = 6dc205ac5d60beb22947021633046e0b3e6e2d0ff67c6616868976ab2154709b
+PREREG_JSON_SHA256 = a955b329f7f5345257f1017685394d36d994122040a68cee6fea813e61c6ed12
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
+RATER_INPUT_SHA256 = 3fc238df9bb232ce4b5ee8d16e3b5ba404f4f052c66662d89bd1d0cd725c7494
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
 REGISTERED = 2026-12-16
@@ -660,6 +668,19 @@ open, or wrong:
 Every other leaf of `prereg.json` is unchanged. No go/no-go number other than the G-97 cap was
 changed, and that one only loosens.
 
+**A-12 (2026-12-16, before any Belief on a stored run and before any Haiku call): the phase-97 extractor and rater parse.**
+§16 now states how the dry run of §11 turns a stored run into a ledger and how it reads the
+rater's output, and the new `dryrun` leaves of `prereg.json` lock every number and string those
+rules use. No existing leaf and no go/no-go number is changed. The rule text drafted for this phase
+was refined twice on the format of the stored runs, before any Belief existed. Measured on the
+format of the 262 stored runs, the first user event of the stream is a tool result in 254 of them
+and not the user's prompt, so the prompt is read instead from the benchmark's own problem file, the
+`prompt` field of the run's problem and no other field, with both files locked by their sha256; and
+37 of them Read their own output file, which would back every ground truth, so a Read of a path in
+the run's own output directory or of a plugin reference file is not a source. Two rules are new: a
+step the rater's output does not name is UNDECIDABLE and counted, and a summary chain with neither
+steps nor cites follows A-11's reach rule rather than dropping the run unconditionally.
+
 ## 15. What the offline gate proves, and what it does not
 
 The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
@@ -673,7 +694,8 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
   arithmetic of the worked examples and of the DeLong appendix, which controls `E1-worked-examples`
   and `H1-delong-reference` recompute,
   and explanatory figures that restate no leaf;
-- the rater prompt is the one locked, byte for byte: control `C1-rater-prompt-sha`;
+- the rater prompt is the one locked, byte for byte, and so is the rater-input rule, the function
+  `rater_input` and the constants it reads, by its fingerprint: control `C1-rater-prompt-sha`;
 - the rater input carries no band token, on a fixture and, where the local backup exists, on every
   frozen run: control `M1-rater-input-masked`;
 - the baseline values recompute from the committed rows, and a stubbed AUROC that always returns 0.5
@@ -697,6 +719,155 @@ The CONF-PREREG self-test proves the following, each by the control that fails i
 It does not call a model, perform any live run, or verify in CI that the manifest's files exist (the
 run backup is local only and is not committed). It does not prove the interval works; only a G-99 GO
 on the live runs speaks to that, and §1 states what such a GO would still leave unshown.
+
+## 16. Phase-97 extractor and rater parse
+
+These rules (amendment A-12) turn each stored run of the §2 population into a ledger in the format
+of `docs/confidence-ds-ledger.md`, and read the rater's output for the G-97 runs. They are fixed
+before any Belief exists on a stored run and before any rater call.
+
+**(a) Population and files.** The runs are the rows of `tests/confidence-ds/baseline-rows.json`.
+Each run's files are the three paths `tests/confidence-ds/run-manifest.json` lists under its
+`runs_root`, and each is verified against its manifest sha256 before it is read. A missing file or a
+mismatch is an `extractor_failure` drop for that run, counted and named. `score.json` is never read
+by the extractor or the rater's prompt.
+
+**(b) Sections.** A section of an analysis runs from its `# N.` or `## N.` heading to the next
+level-one or level-two heading, the same rule as §7.
+
+**(c) Summary.** The summary is the last line-anchored ```` ```json ```` fenced block of the
+analysis. It must parse as a JSON object with a `schema_version` key; otherwise the run is dropped as
+`no_summary`, as §11 already says for a run with no block.
+
+**(d) Ground-truth line.** For each ground truth, its line is the first line of section 3 whose
+stripped text, after an optional list marker (`-`, `*`, `+` or a number and a dot), begins with the
+bold id `**GT-n**` or `**GT-n?**`; failing that, the first such line beginning with the plain id
+`GT-n` or `GT-n?` not followed by a digit. Failing both, the ground truth has no line and no
+evidence strings, its kind is `recalled`, and it is counted as `gt_line_missing`. The claim text is
+the rest of the line after the id token and one optional colon, up to the first
+`dryrun.gt.claim_delimiter` (a space, an em dash and a space), or the whole rest when there is none.
+
+**(e) Figures.** A ground truth's figures come from its claim text: a figure is a numeric token with
+at least 2 digits. A numeric token is a maximal run that starts with an optional `$` and then a
+digit, and continues over digits, commas, and digit groups joined by `.` or `:`, with an optional
+trailing `%`. It is normalised by removing every comma that sits between a digit and exactly three
+digits not followed by a further digit (a thousands comma), stripping a leading `$`, and stripping
+any trailing `%`, `.` and `,`. Decimals and clock times such as 5:30 are kept as written. A figure
+matches a target text when it occurs there with no digit immediately before or after it, after the
+same thousands-comma removal is applied to the target.
+
+**(f) Quotes.** A quote is a double-quoted string of at least 12 characters, straight or curly,
+anywhere on the ground truth's section 3 line. It matches case-insensitively, with every run of
+whitespace collapsed to one space on both sides.
+
+**(g) Evidence and kind.** A ground truth's evidence strings are its figures if it has any, and its
+quotes otherwise. It is backed by a text when at least 50% of its evidence strings, rounded up,
+appear in that text. Its kind is the first that applies:
+
+- `read_at_source` when it is backed by the newline-joined text of every successful tool result of
+  a `dryrun.gt.read_tools` tool anywhere in `stream.jsonl`, subagent events included. A result is
+  successful unless it carries `is_error: true`, its tool is found by its `tool_use_id`, and a
+  `Read` whose `file_path` contains any `dryrun.gt.read_excluded_path_fragments` entry is skipped.
+  `WebSearch` results never count.
+- `user_stated` when it is backed by the prompt (`dryrun.prompt_source`): the `prompt` field
+  (`dryrun.prompt_field`) of the entry whose `id` equals the run's problem in the benchmark's
+  problem files `dryrun.problem_files`. No other field of those files is read. Each file is verified
+  against its locked sha256 before use; a mismatch refuses the whole extract, and a run whose
+  problem is in neither file is an `extractor_failure`.
+- `recalled` otherwise, including a ground truth with no evidence strings.
+
+The agent's own `read_at_source` flag and the `?` mark are never read for the kind. The report
+cross-tabulates the flag against the kind, for information only.
+
+**(h) Chains and steps.** The chain set is the summary's `chains[].id`, each with one trailing `?`
+stripped. Each `### Conclusion C<n>` heading of section 4 opens a block that runs to the next `###`
+or `##` heading; the first block for an id is used, and any further block for the same id is
+counted. A step is a block line whose stripped text begins with `→`, lines tagged `[2nd]` and
+`[3rd]` included, numbered C<n>.1, C<n>.2 and so on in order. Every step has kind `judged`. Its
+rating is null except on a G-97 run, where it comes from the rater parse of (l). A chain cites its
+summary `rests_on`, trailing `?` stripped, united with every `A-<n>` inside any `[Assumes: …]` tag
+on its step lines. A summary chain with no block has no steps; if it also cites nothing it is
+written as an empty chain, and the calculator's A-11 rule applies: the run is dropped as
+`malformed` when the conclusion reaches that chain, and the chain is counted in
+`unreachable_defects` otherwise. A section 4 block whose id is not a summary chain is ignored and
+counted.
+
+**(i) Inputs.** The inputs are the summary's `ground_truths` ids, trailing `?` stripped, with the
+kinds of (g), and the summary's `assumptions` ids with kind `assumption` and their `type` string
+passed through for the calculator's A-11 type rule. A cited `GT-<n>` or `A-<n>` absent from the
+summary's ground truths or assumptions is an `unknown_assumption` input and is counted; any other
+cited string that is not a chain id is passed through, and the calculator counts it in
+`unknown_ids`.
+
+**(j) Conclusion and open rivals.** `rests_on` is the summary's `conclusion.rests_on` with `?`
+stripped. An open rival is a section 5 `### Dead End:` entry whose body, up to the next `###` or `##`
+heading, contains case-insensitively any of the 9 phrases in the table below; `open_rivals` is the
+count of such entries.
+
+**(k) Rater calls.** There is one call per G-97 run that has a ledger, in `run_id` order, strictly
+one at a time. The argv is `claude -p --model <models.rater> --safe-mode --no-session-persistence
+--output-format text --tools ""` with the prompt on stdin. The prompt is `rater-prompt.txt` with
+`{ANALYSIS_SECTIONS}` replaced by `rater_input` of the analysis text; the prompt file
+(`RATER_PROMPT_SHA256`) and the fingerprint of `rater_input` (`RATER_INPUT_SHA256`) are checked
+against §13 before the first call. Each call has a timeout of 600 seconds. An attempt fails on a
+nonzero exit, a timeout, empty stdout, or stdout with no valid line of (l) that contains any
+`dryrun.rater.limit_phrases` entry, case-insensitively. A failed attempt waits 60, 300 and 1200
+seconds before its 3 retries; after the last failed retry the run is a rater failure and every step
+is UNDECIDABLE, which §11 says is not a drop. The budget is at most 45 Haiku invocations in phase 97,
+retries included. The invocation counter is persisted before each call, and a run reached after the
+cap is a rater failure without a call (`dryrun.rater.cap_reached`).
+
+**(l) Rater parse.** A valid line, after stripping, matches
+`^C(\d+)\.(\d+): (SUPPORTS|DOES-NOT-SUPPORT|UNDECIDABLE)$`; any other line is ignored. With no valid
+line at all, every step is UNDECIDABLE and the run is counted as unparseable (§7). A step with no
+valid line is UNDECIDABLE and counted (`dryrun.rater.missing_step`). A valid line naming a step
+that does not exist is ignored and counted. Of duplicate lines for one step, the first counts
+(`dryrun.rater.duplicate_line`).
+
+**(m) Flips.** A problem flips when its correct, non-dropped runs carry more than one band. Flips are
+counted over all problems, for the old band and for the new readout band. This is the §10
+definition, and it gives the locked count for the old band when nothing is dropped.
+
+| Key | Label | Value |
+|---|---|---|
+| `dryrun.version` | version of these rules | 1 |
+| `dryrun.prompt_source` | where the prompt is read from | bench_problem_prompt_field |
+| `dryrun.prompt_field` | the only field read from a problem entry | prompt |
+| `dryrun.gt.claim_delimiter` | end of a ground truth's claim text | ` — ` |
+| `dryrun.gt.figure_min_digits` | digits a figure needs at least | 2 |
+| `dryrun.gt.quote_min_chars` | characters a quote needs at least | 12 |
+| `dryrun.gt.backed_fraction` | share of evidence strings that backs a ground truth | 0.5 |
+| `dryrun.gt.backed_rounding` | rounding of that share | ceil |
+| `dryrun.rater.timeout_s` | seconds one call may take | 600 |
+| `dryrun.rater.max_invocations` | Haiku invocations in phase 97, retries included | 45 |
+| `dryrun.rater.duplicate_line` | which of duplicate lines counts | first |
+| `dryrun.rater.missing_step` | verdict for a step with no valid line | UNDECIDABLE |
+| `dryrun.rater.cap_reached` | outcome of a run reached after the cap | rater_failure |
+
+| Key | Problem file | path | sha256 |
+|---|---|---|---|
+| `dryrun.problem_files.problems` | benchmark problems | .claude/bench-backup/bench/problems.json | 047f4dafa97e055d25753dc2646885370ee989e510e0a40c639524c912f577f1 |
+| `dryrun.problem_files.problems_hard` | hard benchmark problems | .claude/bench-backup/bench/problems_hard.json | a153de568872a4c709c85316f3a4cdf0a2fd007514214da18d4843725a2c5f1d |
+
+| Key | Label | 0 | 1 |
+|---|---|---|---|
+| `dryrun.gt.read_tools` | tools whose results can back a ground truth | Read | WebFetch |
+
+| Key | Label | 0 | 1 |
+|---|---|---|---|
+| `dryrun.gt.read_excluded_path_fragments` | Read paths that are not a source | /.first-principles/ | /references/ |
+
+| Key | Label | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `dryrun.rivals.phrases` | phrases that keep a dead end open | left open | stays open | remains open | still open | kept open | stays live | remains live | still live | survives |
+
+| Key | Label | 0 | 1 | 2 |
+|---|---|---|---|---|
+| `dryrun.rater.retry_waits_s` | seconds waited before each retry | 60 | 300 | 1200 |
+
+| Key | Label | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| `dryrun.rater.limit_phrases` | phrases that mark a usage-limit failure | usage limit | rate limit | limit reached | overloaded |
 
 ## Appendix. The DeLong reference by hand
 

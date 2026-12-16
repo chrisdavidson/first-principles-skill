@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import math
 import re
@@ -378,6 +379,25 @@ _PROSE_PINS = (
         ("arithmetic.tolerance_floor", "1e-12", None),)),
     ("Belief and K are compared rounded to 9 decimal places", (
         ("band.compare_decimals", "9", None),)),
+    ("a figure is a numeric token with at least 2 digits", (
+        ("dryrun.gt.figure_min_digits", "2", None),)),
+    ("A quote is a double-quoted string of at least 12 characters", (
+        ("dryrun.gt.quote_min_chars", "12", None),)),
+    ("at least 50% of its evidence strings, rounded up", (
+        ("dryrun.gt.backed_fraction", "50%", None),)),
+    ("any of the 9 phrases in the table below", (
+        ("dryrun.rivals.phrases", "9", None),)),
+    ("Each call has a timeout of 600 seconds", (
+        ("dryrun.rater.timeout_s", "600", None),)),
+    ("waits 60, 300 and 1200 seconds before its 3 retries", (
+        ("dryrun.rater.retry_waits_s.0", "60", None),
+        ("dryrun.rater.retry_waits_s.1", "300", None),
+        ("dryrun.rater.retry_waits_s.2", "1200", None),
+        ("dryrun.rater.retry_waits_s", "3", None))),
+    ("at most 45 Haiku invocations in phase 97, retries included", (
+        ("dryrun.rater.max_invocations", "45", None),)),
+    ("Measured on the format of the 262 stored runs", (
+        ("population.n_runs", "262", None),)),
 )  # fmt: skip
 _WORD_NUMBERS = {"one": 1, "once": 1, "two": 2, "three": 3}
 
@@ -455,6 +475,15 @@ def check_c1(p: Paths) -> list[str]:
             probs.append(f"PROMPT-TOKEN: verdict {tok} absent")
     if "C<n>.<k>:" not in text:
         probs.append("PROMPT-FORMAT: output line form C<n>.<k>: absent")
+    locked = lv.get("RATER_INPUT_SHA256", "")
+    if not _HEX64.match(locked):
+        probs.append(
+            "LOCK-MISSING: RATER_INPUT_SHA256 absent or not 64 hex in the locked block"
+        )
+    elif locked != rater_input_fingerprint():
+        probs.append(
+            "RATER-INPUT-SHA: rater_input or its constants differ from the locked fingerprint"
+        )
     return probs
 
 
@@ -638,6 +667,21 @@ def rater_input(analysis_text: str) -> str:
             ln for ln in lines[start:end] if not ln.startswith(RATER_DROP_PREFIXES)
         )
     return BAND_TOKEN.sub(BAND_MASK, "\n".join(kept))
+
+
+def rater_input_fingerprint() -> str:
+    """sha256 of the rater-input rule: the source of `rater_input` and the constants it
+    reads. Section 13 locks it as RATER_INPUT_SHA256, so an edit to the function or to
+    any of those constants turns C1 red."""
+    parts = [
+        inspect.getsource(rater_input),
+        repr(RATER_SECTIONS),
+        repr(RATER_DROP_PREFIXES),
+        BAND_TOKEN.pattern,
+        BAND_MASK,
+        _SECTION_HEAD.pattern,
+    ]
+    return sha256_bytes("\n".join(parts).encode("utf-8"))
 
 
 # Built from the three leak shapes measured on the frozen population (a chain head
@@ -1276,6 +1320,7 @@ def check_f1() -> list[str]:
         for key, fn in (
             ("PREREG_JSON_SHA256", check_a1),
             ("RATER_PROMPT_SHA256", check_c1),
+            ("RATER_INPUT_SHA256", check_c1),
             ("BASELINE_ROWS_SHA256", check_d1),
             ("RUN_MANIFEST_SHA256", lambda q: check_d2(q, check_disk=False)),
         ):
