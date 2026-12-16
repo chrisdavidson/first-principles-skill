@@ -37,6 +37,14 @@ of each run, and every number that decides it is fixed here, before any run exis
   understates what a continuous self-rating would score.
 - **The rater is unvalidated.** Whether Haiku's per-step verdicts are right is not measured against
   anything in this milestone; agreement with the judge is reported in phase 97 as information only.
+- **A NO-GO does not show the interval is no better.** At 80 main-block runs the paired test
+  detects, at 80% power, only an AUROC gain of about 0.16 to 0.26 (§9). A smaller real gain would
+  most likely end in NO-GO, so a NO-GO shows only that this test could not show a gain, not that
+  there is none.
+- **The Brier leg is a weak sanity check.** The old band maps to correct rates of 0.75 or more
+  (§10), measured where few runs are wrong. On a main block that is about a third wrong the old
+  score's Brier is poor and easy to beat, so Brier_new no greater than Brier_old says little on its
+  own; the AUROC legs carry the test.
 - **The reviewer panel is off in the primary test.** The cautious rule of §5 is locked for the
   calculator but contributes nothing to any go/no-go number.
 
@@ -83,6 +91,7 @@ tests and counted. The judge model is a runner constant, not read per run.
 **Old score.** Today's band is read exactly as `calib.py` reads it. For AUROC it maps ordinally, and a
 tie between a correct and a wrong run counts for half. For Brier, each band maps to the share of its
 runs that are correct in the baseline population; those three rates are measured and stated in §10.
+At every gate the old score is computed on exactly the runs the new score is computed on (§11).
 
 | Key | Label | Value |
 |---|---|---|
@@ -287,12 +296,13 @@ The G-97 subset is the runs of three problems, with their old-band AUROC.
 
 **G-97 (dry run).** Computed on the runs of the three problems above, with ratings on those runs; runs
 on other problems use the judged-step-unrated mass. GO needs both: AUROC_new strictly greater than
-AUROC_old (the old value is in §10); and the interval's readout band flipping on strictly fewer
-problems than today's band (today's count is in §10). Anything else is STOP.
+AUROC_old; and the interval's readout band flipping on strictly fewer problems than today's band.
+Both old values are recomputed on the same runs as the new ones (see Comparator below); when no run
+is dropped they equal the §10 values. Anything else is STOP.
 
-| Key | Label | auroc_rule | flip_rule |
-|---|---|---|---|
-| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer |
+| Key | Label | auroc_rule | flip_rule | old_computed_on |
+|---|---|---|---|---|
+| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer | same_runs |
 
 **G-98 (smoke).** All three smoke runs emit a ledger that passes the phase-98 checks, after at most
 one fix round. Otherwise STOP.
@@ -311,17 +321,34 @@ re-piloted once; a second failure is STOP.
 **G-99-interim.** After 40 main-block runs: STOP if AUROC_new is less than or equal to AUROC_old, and
 STOP if fewer than 8 of the 40 are wrong (too few wrong answers to reach a verdict).
 
-| Key | Label | after_runs | min_wrong | auroc_rule |
-|---|---|---|---|---|
-| `gates.g99_interim` | interim check | 40 | 8 | stop_if_new_le_old |
+| Key | Label | after_runs | min_wrong | auroc_rule | old_computed_on |
+|---|---|---|---|---|---|
+| `gates.g99_interim` | interim check | 40 | 8 | stop_if_new_le_old | same_runs |
 
 **G-99-final.** GO needs all three: the lower bound of the DeLong two-sided 95% interval of
 (AUROC_new − AUROC_old) above 0; AUROC_new at least 0.70; Brier_new no greater than Brier_old.
 Anything else is NO-GO.
 
-| Key | Label | ci_level | ci_sides | lower_bound_above | min_auroc_new | brier_rule |
-|---|---|---|---|---|---|---|
-| `gates.g99_final` | final verdict | 0.95 | 2 | 0 | 0.7 | new_le_old |
+| Key | Label | ci_level | ci_sides | lower_bound_above | min_auroc_new | brier_rule | old_computed_on |
+|---|---|---|---|---|---|---|---|
+| `gates.g99_final` | final verdict | 0.95 | 2 | 0 | 0.7 | new_le_old | same_runs |
+
+**Comparator.** At G-97, G-99-interim and G-99-final, AUROC_old, Brier_old and today's flip count
+are recomputed on exactly the runs that AUROC_new, Brier_new and the interval's flip count are
+computed on, from those runs' self-rated bands: at G-99 the main-block runs so far, at G-97 the
+G-97 runs less any dropped run. Brier_old maps each band to its correct rate in §10. The §10
+population values describe the baseline; no gate reads them directly, and G-97 reproduces them only
+when no run is dropped.
+
+**Runs without a Belief.** A run whose Belief cannot be computed (it has no structured-summary
+block, or the phase-97 extractor fails on it) is dropped from both the new and the old score of that
+comparison and counted by reason. A rater failure is not a drop: its steps count as UNDECIDABLE
+(§7). If more than 10% of a block's runs are dropped, where a block is the G-97 runs, the pilot, the
+interim block or the final main block, that block's verdict is STOP, or NO-GO at G-99-final.
+
+| Key | Label | Value |
+|---|---|---|
+| `gates.max_dropped_fraction` | dropped share above which a block's verdict is STOP or NO-GO | 0.10 |
 
 **Budget.** The main block is at most 80 runs, or 68 if the pilot was retried. The milestone ceiling
 is 95 agent runs (3 smoke, the pilot, the main block) and 171 Haiku calls. Agent runs use the existing
@@ -354,7 +381,7 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = 1ead4621908ef09c2f88babcd1366d490d7d05cb6f76aeaa28263539a3e14245
+PREREG_JSON_SHA256 = b50a8fa8a1c761d8f6f9fd07a0ef8e6d554c10de25f049065e25643f13e562c2
 RATER_PROMPT_SHA256 = bc3afe88264dd8b3a984c9f90483c19b33578586f61d6e5a5a8cb4548d0da984
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
@@ -388,6 +415,25 @@ checker. The prompt's sentence about removed ratings now says what was removed. 
 `M1-rater-input-masked` applies the rule to a fixture built from the measured leak shapes and, where
 the local backup exists, to every frozen run, and fails when any band token survives. No number was
 changed.
+
+**A-3 (2026-12-16, before any data): the old comparator.** G-97 named its old value but
+G-99-interim and G-99-final did not say which runs AUROC_old and Brier_old are computed on. Read as
+the §10 population values, the Brier leg would compare against a population that is 3.8% wrong and
+GO would be out of reach; read as the main-block runs, it would be nearly vacuous. A rule with two
+readings and opposite outcomes would let the verdict be chosen after the data. §11 now states that
+at every gate the old values are recomputed on exactly the runs the new values use, and each gate
+row locks `old_computed_on` as `same_runs`. §1 now says the Brier leg is a weak sanity check. No
+number was changed.
+
+**A-4 (2026-12-16, before any data): runs without a Belief.** Nothing said what happens to a run
+whose Belief cannot be computed. Four of the 262 baseline runs have no structured-summary JSON block naming `rests_on`, and
+the phase-97 extractor can fail on a run. Such a run is now dropped from both scores and counted by
+reason, and a block that drops more than its locked share (`gates.max_dropped_fraction`) is STOP or
+NO-GO. That share is the only new go/no-go number, and it can only stop the work, never pass it.
+
+**A-5 (2026-12-16, before any data): the power limit in §1.** §1 did not say that the main block
+detects only large AUROC gains, so a NO-GO would read as evidence that the interval does not help.
+§1 now gives the detectable range from §9. No number was changed.
 
 ## 15. What the offline gate proves, and what it does not
 

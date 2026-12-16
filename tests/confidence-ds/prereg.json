@@ -57,7 +57,8 @@
  "gates": {
   "g97": {
    "auroc_rule": "strict_greater",
-   "flip_rule": "strict_fewer"
+   "flip_rule": "strict_fewer",
+   "old_computed_on": "same_runs"
   },
   "g98": {
    "max_fix_rounds": 1,
@@ -69,18 +70,21 @@
    "ci_level": 0.95,
    "ci_sides": 2,
    "lower_bound_above": 0,
-   "min_auroc_new": 0.7
+   "min_auroc_new": 0.7,
+   "old_computed_on": "same_runs"
   },
   "g99_interim": {
    "after_runs": 40,
    "auroc_rule": "stop_if_new_le_old",
-   "min_wrong": 8
+   "min_wrong": 8,
+   "old_computed_on": "same_runs"
   },
   "g99_pilot": {
    "max_retries": 1,
    "min_wrong": 4,
    "runs": 12
-  }
+  },
+  "max_dropped_fraction": 0.1
  },
  "label": {
   "correct_when_answer_correct_equals": 1.0
