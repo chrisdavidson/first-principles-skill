@@ -1265,7 +1265,50 @@ ENTRIES: tuple[GateEntry, ...] = (
             "written lock, so removing any control turns the gate red. "
             "It makes no model call and runs no live agent; the manifest's files "
             "are re-hashed only where the local run backup exists, and a pass "
-            "proves the numbers are locked, not that the interval works."
+            "proves the numbers are locked, not that the interval works. "
+            "Amendment A-10's arithmetic tolerance, cautious-rule vectors and "
+            "G-97 non-degeneracy rule are locked leaves with pinned prose, and "
+            "the checker recomputes the cautious vectors by its own "
+            "set-intersection code, which a Dempster substitute fails."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
+    GateEntry(
+        key="CONF-CALC",
+        gate_id="CONF-CALC",
+        extra_ids=(),
+        mechanism=_ci("ds-confidence"),
+        ci_job="ds-confidence",
+        script="scripts/ds-confidence.py",
+        run_command="python3 scripts/ds-confidence.py --self-test",
+        summary=(
+            "The Dempster-Shafer confidence calculator, standard library only, "
+            "turns an evidence ledger (format in `docs/confidence-ds-ledger.md`) "
+            "into Belief, Plausibility, the conflict K, the band and the most "
+            "valuable check, reading every mass, threshold, tie rule, tolerance "
+            "and the dogmatic discount from `tests/confidence-ds/prereg.json`. "
+            "It recomputes arithmetic steps with an AST evaluator that admits "
+            "only numbers, + - * / and powers, unary minus and parentheses, a "
+            "mismatch putting mass on fails; it combines independent sources by "
+            "Dempster's rule with K accumulated as 1 - prod(1 - K_j), and a "
+            "reviewer panel by Denoeux's cautious rule. The self-test reproduces "
+            "the pre-registration's worked examples and cautious-rule vectors "
+            "from ledgers it builds, holds Zadeh-style high-conflict ledgers out "
+            "of HIGH, requires identical reviewers to count once, requires "
+            "byte-identical output for the same ledger, and requires that "
+            "editing a locked value in a temporary copy of prereg.json changes "
+            "the output. Must-fail controls stub the conjunction, sum K, swap "
+            "Dempster in for the cautious rule and change the tie order, each "
+            "turning it red, and a roster lock catches a removed control. It is "
+            "a second implementation, independent of CONF-PREREG's own; it makes "
+            "no model call and runs no live agent, and a pass proves the locked "
+            "rules compute as written, not that the interval ranks right answers "
+            "above wrong ones."
         ),
         consumes=(
             "control_ids",

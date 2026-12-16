@@ -820,6 +820,14 @@ gate "CONF-PREREG" \
     "check-confidence-prereg.py --self-test" \
     "python3 scripts/check-confidence-prereg.py --self-test"
 
+# CONF-CALC — the Dempster-Shafer confidence calculator's self-test: locked
+#             worked examples, cautious-rule vectors, Zadeh, determinism,
+#             prereg mutation and the must-fail stubs. Stdlib Python only,
+#             no model call — a plain gate.
+gate "CONF-CALC" \
+    "ds-confidence.py --self-test" \
+    "python3 scripts/ds-confidence.py --self-test"
+
 # ---------------------------------------------------------------------------
 # Invariant re-confirm (D-07) — byte-frozen constants in _battery_core.py.
 #
