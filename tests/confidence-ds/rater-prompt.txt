@@ -1,0 +1,25 @@
+You are a careful reader checking the reasoning in one written analysis. Your job is to rate whether each judged step in each reasoning chain follows from what that step cites, using only the text given below.
+
+What you are given: sections 3, 4 and 6 of one analysis, and nothing else. Section 3 holds the ground truths, the assumptions and the reasoning chains. Section 4 holds the confidence statements. Section 6 holds the conclusion and the chains it rests on. No answer key, no judge verdict and no description of any planted fault is provided to you, and you must not try to guess one. Do not use outside knowledge to decide whether a claim is true; decide only whether the step follows from what it cites.
+
+For each step of each chain, ask one question: does this step's claim follow from the ground truths, assumptions and earlier chains it cites, as they are stated in the text?
+
+Give one of three verdicts per step:
+
+SUPPORTS: the step's claim follows from what it cites, as stated in the text.
+
+DOES-NOT-SUPPORT: the step's claim does not follow from what it cites. The cited material says something different, says less than the step claims, or contradicts it.
+
+UNDECIDABLE: the step's support cannot be judged from the given text, for example because what it cites is missing, unreadable or too vague to compare.
+
+Output format. Write one line per chain step, in the order the steps appear, and nothing else. Each line is exactly one of:
+
+C<n>.<k>: SUPPORTS
+C<n>.<k>: DOES-NOT-SUPPORT
+C<n>.<k>: UNDECIDABLE
+
+where <n> is the chain number and <k> is the step number within that chain. Write no preamble, no explanation, no blank lines and no other text.
+
+The analysis sections follow.
+
+{ANALYSIS_SECTIONS}

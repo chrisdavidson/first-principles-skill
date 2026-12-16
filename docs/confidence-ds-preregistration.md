@@ -1,0 +1,381 @@
+# Confidence-from-Evidence Pre-Registration — Does the evidence interval rank right answers above wrong ones?
+
+**Status:** LOCKED before any new data. Registered 2026-12-16, milestone v9.23.0.
+**Binding:** every number below is fixed before any new data exists. The block in §13 pins the
+sha256 of `tests/confidence-ds/prereg.json`, the rater prompt, the baseline rows and the run
+manifest; `python3 scripts/check-confidence-prereg.py --self-test` (gate CONF-PREREG) fails on any
+drift between this document, those files and the values recomputed from them. A change is a dated
+amendment in §14 that edits the §13 block in the same commit, and it never loosens a go/no-go number
+after data exists. Its form follows [the correctness-set pre-registration](correctness-set-preregistration.md).
+
+**Binding-table rule.** A binding table is any Markdown table whose first header cell is exactly
+`Key`. Each row's first cell is a backticked dotted path into `tests/confidence-ds/prereg.json`; the
+second column is a free-text label; every further header cell names a leaf under that path, and that
+row's cell holds its value. When the only value column is headed `Value`, the path itself is the
+leaf. Numbers are written plainly (0.90 compares equal to 0.9). Every leaf of `prereg.json` appears
+in exactly one binding-table cell, and no binding-table cell names a path absent from it. A blank
+cell names no leaf and is not compared. No other table in this document starts with a `Key` header.
+
+---
+
+## 0. Why this exists
+
+Today the agent's confidence band (HIGH, MEDIUM, LOW) is self-rated: the author reads its own
+analysis and says how sure it is. This milestone tests whether a band computed from the evidence
+behind a conclusion, by a fixed rule over what each cited input is worth, ranks right answers above
+wrong ones better than the self-rated band does. The comparison is made on the full correctness label
+of each run, and every number that decides it is fixed here, before any run exists to bend it.
+
+## 1. What this test cannot show
+
+- **G-97 can only stop the work.** The dry run of §11 reads three problems, 36 runs of which 10 are
+  wrong. Ten wrong answers cannot establish that the interval works; a GO there means only that the
+  idea has not yet failed, and a STOP means it has.
+- **A GO at G-99 shows ranking on this problem set.** It does not show calibration on other
+  problems, other authors or other kinds of question.
+- **The old band has three levels.** Its AUROC is tie-heavy by construction, so the old figure
+  understates what a continuous self-rating would score.
+- **The rater is unvalidated.** Whether Haiku's per-step verdicts are right is not measured against
+  anything in this milestone; agreement with the judge is reported in phase 97 as information only.
+- **The reviewer panel is off in the primary test.** The cautious rule of §5 is locked for the
+  calculator but contributes nothing to any go/no-go number.
+
+## 2. Population and label
+
+The baseline population is the set of stored runs under `.claude/bench-backup/runs/` that survive the
+reading rule of `.claude/bench-backup/calib.py`, as reproduced by `scripts/build-confidence-baseline.py`.
+A run is excluded when it has no judge verdict, was cut off (a `"status":"killed"` or "Background
+tasks still running" ending), hit a network error, or has no band. A run whose author model differs
+from the author below is excluded and counted. Only `analysis.md`, `score.json` and `stream.jsonl` per run
+directory count. The cut-off originals are excluded and the `rr-*` re-runs are included. The measured
+population:
+
+| Key | Population | Value |
+|---|---|---|
+| `population.n_runs` | runs in the population | 262 |
+| `population.n_correct` | runs with a correct answer | 252 |
+| `population.n_wrong` | runs with a wrong answer | 10 |
+| `population.n_problems` | distinct problems | 24 |
+| `population.excluded_no_judge_verdict` | excluded, no judge verdict | 0 |
+| `population.excluded_cut_off` | excluded, cut off at 10 min | 16 |
+| `population.excluded_network_error` | excluded, network error | 0 |
+| `population.excluded_no_band` | excluded, no confidence level found | 0 |
+| `population.excluded_author_model_mismatch` | excluded, author model differs | 0 |
+
+The label: a run is correct when the judge's `answer_correct` equals the value below, and wrong
+otherwise, so a half-credit answer counts as wrong.
+
+| Key | Label | Value |
+|---|---|---|
+| `label.correct_when_answer_correct_equals` | judge score that counts as correct | 1.0 |
+
+Three models do three jobs. A run whose author or judge model differs from these is excluded from the
+tests and counted. The judge model is a runner constant, not read per run.
+
+| Key | Role | Value |
+|---|---|---|
+| `models.author` | writes the analysis | claude-sonnet-5-5 |
+| `models.judge` | scores answer correctness | claude-opus-5-5 |
+| `models.rater` | rates each judged chain step | claude-haiku-5-5 |
+
+## 3. Old and new score
+
+**Old score.** Today's band is read exactly as `calib.py` reads it. For AUROC it maps ordinally, and a
+tie between a correct and a wrong run counts for half. For Brier, each band maps to the share of its
+runs that are correct in the baseline population; those three rates are measured and stated in §10.
+
+| Key | Label | Value |
+|---|---|---|
+| `old_score.ordinal_high` | HIGH maps to | 3 |
+| `old_score.ordinal_medium` | MEDIUM maps to | 2 |
+| `old_score.ordinal_low` | LOW maps to | 1 |
+| `old_score.tie_credit` | credit for a correct/wrong tie | 0.5 |
+
+**New score.** The conclusion's Belief (§5), used directly as P(correct) for Brier and as the ranking
+score for AUROC.
+
+## 4. Mass table
+
+Each piece of evidence carries mass on three outcomes over {holds, fails}: it holds, it fails, or
+nothing is known (don't know). The masses are frozen a priori and are not tuned in the primary test.
+
+| Key | Evidence | holds | fails | dont_know |
+|---|---|---|---|---|
+| `mass.read_at_source` | read at source | 0.90 | 0 | 0.10 |
+| `mass.user_stated` | user stated | 0.80 | 0 | 0.20 |
+| `mass.recalled` | recalled | 0.50 | 0 | 0.50 |
+| `mass.judged_unrated` | judged step, unrated | 0.90 | 0 | 0.10 |
+| `mass.judged_supports` | judged step, rater SUPPORTS | 0.90 | 0 | 0.10 |
+| `mass.judged_does_not_support` | judged step, rater DOES-NOT-SUPPORT | 0 | 0.90 | 0.10 |
+| `mass.judged_undecidable` | judged step, rater UNDECIDABLE | 0 | 0 | 1.0 |
+| `mass.arithmetic_recomputes` | arithmetic step, recomputes (ledgers only) | 1.0 | 0 | 0 |
+| `mass.arithmetic_mismatch` | arithmetic step, mismatch | 0 | 0.90 | 0.10 |
+| `mass.open_rival` | open rival, each | 0 | 0.20 | 0.80 |
+
+Computed values inherit their inputs through the chain product of §5.
+
+**Assumptions (amendment A-0, §14).** Assumption mass comes from the row's taxonomy type in the
+analysis's section 2 table. A null or unknown type counts as untested belief. Pure ignorance, all
+mass on don't know, is kept only for a cited id the table does not contain.
+
+| Key | Assumption type | holds | dont_know |
+|---|---|---|---|
+| `assumption_mass.physical_law` | physical law | 0.95 | 0.05 |
+| `assumption_mass.current_constraint` | current constraint | 0.80 | 0.20 |
+| `assumption_mass.convention` | convention | 0.70 | 0.30 |
+| `assumption_mass.untested_belief` | untested belief | 0.30 | 0.70 |
+| `assumption_mass.id_not_in_table` | cited id absent from the table | 0 | 1.0 |
+
+## 5. Combination and readout
+
+**Within a chain (conjunction).** holds is the product of h over the chain's inputs and steps; fails
+is 1 minus the product of (1 − f) over them; don't know is 1 − holds − fails, clipped at 0, and if
+fails + holds exceeds 1, fails is scaled down to 1 − holds. A chain that cites another chain uses
+that chain's masses as an input.
+
+**Conclusion.** The same conjunction is applied over the chains in `conclusion.rests_on`. Dempster's
+rule then combines each open rival in turn on the frame {holds, fails}, with the conflict K
+accumulated as 1 − Π(1 − K_j). Belief is m(holds); Plausibility is 1 − m(fails).
+
+**Reviewer panel.** When the FP_REVIEW panel is on, its members combine by Denoeux's cautious rule,
+never by Dempster's rule across members. The primary test runs with the reviewer off.
+
+**Band readout.** HIGH when Belief is at least the first value and K at most the second; LOW when
+Belief is below the third value or K above the fourth; MEDIUM otherwise.
+
+| Key | Label | Value |
+|---|---|---|
+| `band.high_min_belief` | HIGH needs Belief at least | 0.80 |
+| `band.high_max_k` | HIGH needs K at most | 0.20 |
+| `band.low_below_belief` | LOW when Belief below | 0.50 |
+| `band.low_above_k` | LOW when K above | 0.30 |
+
+**Most valuable check.** The single input whose replacement by a read-at-source input (0.90 / 0 /
+0.10) raises Belief most; ties go to the lowest id.
+
+| Key | Label | Value |
+|---|---|---|
+| `most_valuable_check.replacement` | replacement evidence | read_at_source |
+| `most_valuable_check.tie_break` | tie rule | lowest_id |
+
+## 6. Worked examples
+
+Chain {read at source 0.90, user stated 0.80, judged step 0.90} with one open rival. The chain holds
+0.9 × 0.8 × 0.9 = 0.648, fails 0, don't know 0.352. The rival is 0 / 0.2 / 0.8. K = 0.648 × 0.2 =
+0.1296. Belief m(holds) = 0.648 × 0.8 / (1 − K) = 0.5956; m(fails) = 0.352 × 0.2 / (1 − K) = 0.0809;
+Plausibility = 1 − 0.0809 = 0.9191. Belief at least 0.50 and K at most 0.30, but Belief below 0.80:
+MEDIUM. Replacing the user-stated input with read at source raises Belief to 0.683; replacing the
+judged step (0.90 for 0.90) or the read input changes nothing, so the most valuable check is the
+user-stated input.
+
+With the user-stated input read at source instead: holds 0.729, K 0.1458, Belief 0.6827,
+m(fails) 0.0634, Plausibility 0.9366. Rounded to three decimals they are locked below. The second
+example carries no band or most-valuable cell, so those cells are blank.
+
+| Key | Example | belief | plausibility | k | band | most_valuable |
+|---|---|---|---|---|---|---|
+| `worked_examples.ex1` | read, user stated, judged; one rival | 0.596 | 0.919 | 0.13 | MEDIUM | user_stated |
+| `worked_examples.ex2` | user stated replaced by read | 0.683 | 0.937 | 0.146 | | |
+
+| Key | Label | Value |
+|---|---|---|
+| `worked_examples.decimals` | decimal places the examples are locked to | 3 |
+
+## 7. Rater
+
+Phase 97 and 99 call the rater with `claude -p --model claude-haiku-5-5`: one call per run, one at a
+time, after generation. The input is sections 3, 4 and 6 of the analysis and nothing else; never the
+answer key, the judge's verdict or the planted fault. The output is one line per chain step,
+`C<n>.<k>: SUPPORTS`, `C<n>.<k>: DOES-NOT-SUPPORT` or `C<n>.<k>: UNDECIDABLE`. Unparseable output
+counts as UNDECIDABLE for every step of that run, and the count of such runs is reported. The exact
+prompt is `tests/confidence-ds/rater-prompt.txt` (verbatim, never executed in this phase), and its
+sha256 is in §13. Three models, three jobs: author Sonnet 5.5, judge Opus 5.5, rater Haiku 5.5.
+
+| Key | Label | Value |
+|---|---|---|
+| `rater.calls_per_run` | rater calls for each run | 1 |
+| `rater.concurrency` | rater calls at once | 1 |
+| `rater.unparseable_verdict` | verdict for every step of unparseable output | UNDECIDABLE |
+
+| Key | Label | 0 | 1 | 2 |
+|---|---|---|---|---|
+| `rater.sections` | analysis sections sent to the rater | 3 | 4 | 6 |
+
+## 8. Statistics
+
+**AUROC.** The positive class is a correct run. The area is the probability that a randomly chosen
+correct run scores above a randomly chosen wrong one, with ties counting 0.5.
+
+**Paired comparison.** DeLong's method for correlated ROC curves: DeLong, DeLong and Clarke-Pearson
+(1988), Biometrics 44(3):837-845. For each AUROC, compute per-run structural components V10 (one per
+correct run) and V01 (one per wrong run); the covariance of the two AUROCs comes from the
+covariances of those components across the two scores; z is the difference of the two AUROCs over
+its standard error; the interval is the two-sided 95% interval of that difference. Standard library
+only.
+
+**Brier.** The mean of (p − y)², with p the predicted probability of correct and y 1 for a correct run
+and 0 for a wrong one.
+
+## 9. Power
+
+Informational: nothing here changes a go/no-go number. Hanley and McNeil (1982), Radiology
+143:29-36. With A the AUROC, Q1 = A / (2 − A), Q2 = 2A² / (1 + A), and nA correct and nN wrong runs,
+SE = sqrt((A(1 − A) + (nA − 1)(Q1 − A²) + (nN − 1)(Q2 − A²)) / (nA × nN)). The smallest difference
+detectable at the stated alpha and power is (z_alpha + z_beta) × sqrt(2 × SE² × (1 − r)), with both
+curves at the same SE and r the correlation between the two AUROC estimates, taken at 0 and at 0.5.
+The number of wrong runs is the stated rounding of N times the wrong fraction. The two block sizes
+are the main block (80) and the main block after a retried pilot (68), each at 33% wrong (the pilot
+threshold) and at 50% wrong.
+
+| Key | Label | Value |
+|---|---|---|
+| `power.auroc` | assumed AUROC | 0.7 |
+| `power.alpha` | two-sided alpha | 0.05 |
+| `power.power` | power | 0.8 |
+| `power.z_alpha` | z for alpha | 1.959964 |
+| `power.z_beta` | z for power | 0.841621 |
+| `power.wrong_rounding` | rule for the wrong-run count | `round(N*f)` |
+
+| Key | Scenario | n | wrong_fraction | n_wrong | n_correct | se_hm | mdd_r0 | mdd_r05 |
+|---|---|---|---|---|---|---|---|---|
+| `power.scenarios.0` | 80 runs, 33% wrong | 80 | 0.33 | 26 | 54 | 0.0593 | 0.2350 | 0.1662 |
+| `power.scenarios.1` | 80 runs, 50% wrong | 80 | 0.5 | 40 | 40 | 0.0585 | 0.2317 | 0.1638 |
+| `power.scenarios.2` | 68 runs, 33% wrong | 68 | 0.33 | 22 | 46 | 0.0645 | 0.2554 | 0.1806 |
+| `power.scenarios.3` | 68 runs, 50% wrong | 68 | 0.5 | 34 | 34 | 0.0635 | 0.2516 | 0.1779 |
+
+## 10. Baseline
+
+The baseline of today's self-rated band, measured on the §2 population by
+`python3 scripts/build-confidence-baseline.py --values` and recomputed by the gate from the committed
+`tests/confidence-ds/baseline-rows.json`. The band correct rates are the Brier mapping of §3. The
+flip count is the number of problems whose fully correct runs show more than one band, out of all
+problems in the population.
+
+| Key | Label | Value |
+|---|---|---|
+| `baseline.band_correct_rate_high` | correct rate of HIGH runs | 1.0 |
+| `baseline.band_correct_rate_medium` | correct rate of MEDIUM runs | 0.963134 |
+| `baseline.band_correct_rate_low` | correct rate of LOW runs | 0.75 |
+| `baseline.auroc_old_all` | AUROC of the old band, all runs | 0.646825 |
+| `baseline.brier_old_all` | Brier of the old band, all runs | 0.035134 |
+| `baseline.flip_problems` | problems whose correct runs show more than one band | 11 |
+| `baseline.flip_total` | problems in the population | 24 |
+
+The G-97 subset is the runs of three problems, with their old-band AUROC.
+
+| Key | Label | n_runs | n_wrong | auroc_old |
+|---|---|---|---|---|
+| `baseline.g97` | marathon-pace, h-vendor-tco-table, h-coffee-cart | 36 | 10 | 0.542308 |
+
+| Key | Label | 0 | 1 | 2 |
+|---|---|---|---|---|
+| `baseline.g97.problems` | G-97 problems, sorted | h-coffee-cart | h-vendor-tco-table | marathon-pace |
+
+## 11. Go/no-go
+
+**G-97 (dry run).** Computed on the runs of the three problems above, with ratings on those runs; runs
+on other problems use the judged-step-unrated mass. GO needs both: AUROC_new strictly greater than
+AUROC_old (the old value is in §10); and the interval's readout band flipping on strictly fewer
+problems than today's band (today's count is in §10). Anything else is STOP.
+
+| Key | Label | auroc_rule | flip_rule |
+|---|---|---|---|
+| `gates.g97` | dry-run comparison rules | strict_greater | strict_fewer |
+
+**G-98 (smoke).** All three smoke runs emit a ledger that passes the phase-98 checks, after at most
+one fix round. Otherwise STOP.
+
+| Key | Label | smoke_runs | required_pass | max_fix_rounds |
+|---|---|---|---|---|
+| `gates.g98` | smoke test | 3 | 3 | 1 |
+
+**G-99-pilot.** At least 4 of the 12 pilot runs must be wrong. Otherwise the set is rewritten and
+re-piloted once; a second failure is STOP.
+
+| Key | Label | runs | min_wrong | max_retries |
+|---|---|---|---|---|
+| `gates.g99_pilot` | pilot | 12 | 4 | 1 |
+
+**G-99-interim.** After 40 main-block runs: STOP if AUROC_new is less than or equal to AUROC_old, and
+STOP if fewer than 8 of the 40 are wrong (too few wrong answers to reach a verdict).
+
+| Key | Label | after_runs | min_wrong | auroc_rule |
+|---|---|---|---|---|
+| `gates.g99_interim` | interim check | 40 | 8 | stop_if_new_le_old |
+
+**G-99-final.** GO needs all three: the lower bound of the DeLong two-sided 95% interval of
+(AUROC_new − AUROC_old) above 0; AUROC_new at least 0.70; Brier_new no greater than Brier_old.
+Anything else is NO-GO.
+
+| Key | Label | ci_level | ci_sides | lower_bound_above | min_auroc_new | brier_rule |
+|---|---|---|---|---|---|---|
+| `gates.g99_final` | final verdict | 0.95 | 2 | 0 | 0.7 | new_le_old |
+
+**Budget.** The main block is at most 80 runs, or 68 if the pilot was retried. The milestone ceiling
+is 95 agent runs (3 smoke, the pilot, the main block) and 171 Haiku calls. Agent runs use the existing
+runner, one at a time, with the background-wait ceiling below and with void-ceiling detection and
+network retry.
+
+| Key | Label | Value |
+|---|---|---|
+| `budget.main_max` | main block runs | 80 |
+| `budget.main_max_if_pilot_retried` | main block runs after a retried pilot | 68 |
+| `budget.agent_run_ceiling` | agent runs, milestone | 95 |
+| `budget.haiku_call_ceiling` | Haiku calls, milestone | 171 |
+| `budget.bg_wait_ceiling_ms` | CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS | 2700000 |
+| `budget.concurrency` | runs at once | 1 |
+
+Tuning of the mass table is exploratory, runs after the verdict, and cannot turn a NO-GO into a GO in
+this milestone.
+
+## 12. Registration
+
+| Key | Label | Value |
+|---|---|---|
+| `registration.version` | pre-registration version | 1 |
+| `registration.registered` | date registered | 2026-12-16 |
+| `registration.milestone` | milestone | v9.23.0 |
+
+## 13. Locked values
+
+The gate requires each line below to equal the sha256 of the named committed file, or the stated
+constant:
+
+```prereg
+PREREG_JSON_SHA256 = ede85075cba291dd7bd620bdd78399a8a614ed6393eed76ebf57f2e2f0fccc50
+RATER_PROMPT_SHA256 = 49ccec4dd3a2f63e5b594ead059bd8665dc37ce5e01605bd16eae9bc39629164
+BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
+RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
+REGISTERED = 2026-12-16
+```
+
+## 14. Amendments
+
+**A-0 (2026-12-16, before any data): assumption mass.** The design page gave assumptions the mass
+0 / 1.0 (pure ignorance). Inside a conjunction holds is the product of the inputs' h, so any chain
+citing an assumption gets Belief 0, and most chains cite one. Belief would be 0 on almost every run
+and the test could not discriminate at all. Assumption mass is instead taken from the
+taxonomy-typed table in §4, with pure ignorance kept only for a cited id absent from the table.
+
+## 15. What the offline gate proves, and what it does not
+
+The CONF-PREREG self-test proves the following, each by the control that fails if the claim is false:
+
+- `prereg.json` is the file this document locks: control `A1-prereg-json-sha`;
+- every number in a binding table equals the same leaf of `prereg.json`, and no leaf is missing from
+  the tables: control `B1-tables-equal-json`;
+- the rater prompt is the one locked, byte for byte: control `C1-rater-prompt-sha`;
+- the baseline values recompute from the committed rows, and a stubbed AUROC that always returns 0.5
+  fails that recomputation: controls `D1-baseline-recompute` and `G1-auroc-stub-detected`;
+- the run manifest is intact against its locked hash and against the rows: control
+  `D2-manifest-integrity`;
+- the worked examples recompute with an independent implementation: control `E1-worked-examples`;
+- the power table recomputes from the stated formula: control `E2-power-recompute`;
+- editing any locked constant in a temporary copy turns the gate red: control
+  `F1-locked-constant-mutation`;
+- the control roster is complete, so removing a control turns the gate red: control
+  `R1-roster-complete`.
+
+It does not call a model, perform any live run, or verify in CI that the manifest's files exist (the
+run backup is local only and is not committed). It does not prove the interval works; only a G-99 GO
+on the live runs speaks to that, and §1 states what such a GO would still leave unshown.
