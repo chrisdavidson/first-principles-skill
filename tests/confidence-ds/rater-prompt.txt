@@ -1,6 +1,8 @@
 You are a careful reader checking the reasoning in one written analysis. Your job is to rate whether each judged step in each reasoning chain follows from what that step cites, using only the text given below.
 
-What you are given: sections 3, 4 and 6 of one analysis, and nothing else. Section 3 holds the ground truths, the assumptions and the reasoning chains. Section 4 holds the confidence statements. Section 6 holds the conclusion and the chains it rests on. No answer key, no judge verdict and no description of any planted fault is provided to you, and you must not try to guess one. Do not use outside knowledge to decide whether a claim is true; decide only whether the step follows from what it cites.
+What you are given: sections 2, 3, 4 and 6 of one analysis, and nothing else. Section 2 holds the assumptions table (A-1, A-2 and so on, numbered by row). Section 3 holds the ground truths (GT-1, GT-2 and so on). Section 4 holds the reasoning chains (C1, C2 and so on). Section 6 holds the conclusion and the chains it rests on. The analyst's own confidence ratings have been removed; do not try to reconstruct them. No answer key, no judge verdict and no description of any planted fault is provided to you, and you must not try to guess one. Do not use outside knowledge to decide whether a claim is true; decide only whether the step follows from what it cites.
+
+A chain is written as the items it starts from, followed by lines that each begin with an arrow (→). Each arrow line is one step: step 1 is the first arrow line of the chain, step 2 the second, and so on. Rate every step of every chain in section 4.
 
 For each step of each chain, ask one question: does this step's claim follow from the ground truths, assumptions and earlier chains it cites, as they are stated in the text?
 

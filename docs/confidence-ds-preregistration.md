@@ -184,8 +184,10 @@ example carries no band or most-valuable cell, so those cells are blank.
 ## 7. Rater
 
 Phase 97 and 99 call the rater with `claude -p --model claude-haiku-5-5`: one call per run, one at a
-time, after generation. The input is sections 3, 4 and 6 of the analysis and nothing else; never the
-answer key, the judge's verdict or the planted fault. The output is one line per chain step,
+time, after generation. The input is sections 2, 3, 4 and 6 of the analysis and nothing else, with every line that
+begins `**Confidence:**` or `**Pre-check:**` removed first, so the agent's own band cannot reach the
+rater; never the answer key, the judge's verdict or the planted fault. A step is one arrow (`→`) line
+of a chain, numbered from 1 within the chain. The output is one line per chain step,
 `C<n>.<k>: SUPPORTS`, `C<n>.<k>: DOES-NOT-SUPPORT` or `C<n>.<k>: UNDECIDABLE`. Unparseable output
 counts as UNDECIDABLE for every step of that run, and the count of such runs is reported. The exact
 prompt is `tests/confidence-ds/rater-prompt.txt` (verbatim, never executed in this phase), and its
@@ -197,9 +199,9 @@ sha256 is in §13. Three models, three jobs: author Sonnet 5.5, judge Opus 5.5, 
 | `rater.concurrency` | rater calls at once | 1 |
 | `rater.unparseable_verdict` | verdict for every step of unparseable output | UNDECIDABLE |
 
-| Key | Label | 0 | 1 | 2 |
-|---|---|---|---|---|
-| `rater.sections` | analysis sections sent to the rater | 3 | 4 | 6 |
+| Key | Label | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| `rater.sections` | analysis sections sent to the rater | 2 | 3 | 4 | 6 |
 
 ## 8. Statistics
 
@@ -342,8 +344,8 @@ The gate requires each line below to equal the sha256 of the named committed fil
 constant:
 
 ```prereg
-PREREG_JSON_SHA256 = ede85075cba291dd7bd620bdd78399a8a614ed6393eed76ebf57f2e2f0fccc50
-RATER_PROMPT_SHA256 = 49ccec4dd3a2f63e5b594ead059bd8665dc37ce5e01605bd16eae9bc39629164
+PREREG_JSON_SHA256 = 1ead4621908ef09c2f88babcd1366d490d7d05cb6f76aeaa28263539a3e14245
+RATER_PROMPT_SHA256 = 5e339ae28033373eb72662d2e2ca2bd0f63e804fa945fce0568c4aba12be2e77
 BASELINE_ROWS_SHA256 = 8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf
 RUN_MANIFEST_SHA256 = 3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67
 REGISTERED = 2026-12-16
@@ -356,6 +358,13 @@ REGISTERED = 2026-12-16
 citing an assumption gets Belief 0, and most chains cite one. Belief would be 0 on almost every run
 and the test could not discriminate at all. Assumption mass is instead taken from the
 taxonomy-typed table in §4, with pure ignorance kept only for a cited id absent from the table.
+
+**A-1 (2026-12-16, before any data): rater input.** The first draft sent sections 3, 4 and 6 and
+described them wrongly: it placed the assumptions and the chains in section 3, but the agent writes
+assumptions in section 2 and chains in section 4. It also passed the agent's own Confidence and
+Pre-check lines to the rater, which would leak today's band into the new score the test compares it
+with. The input is now sections 2, 3, 4 and 6 with those lines removed, a step is defined as one
+arrow line of a chain, and the prompt says so. No number was changed.
 
 ## 15. What the offline gate proves, and what it does not
 
