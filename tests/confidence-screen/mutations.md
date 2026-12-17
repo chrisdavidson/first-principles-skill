@@ -20,3 +20,20 @@ recorded), then the file restored from a clean copy saved beforehand and the sel
 
 No mutation used `git stash`. After the last revert `cmp scripts/conf-screen.py` against the clean
 copy reported no difference, and the self-test exited 0.
+
+## scripts/conf-screen.py (plan 02)
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| E5 (one-shot) | cmd_score: the refusal when result.json, scores.jsonl or tables.md exists removed | E5 | 1 | 0 |
+| E2 (band raised) | c1_for_run: `c1_band(const["HIGH"], a, const)` in place of `c1_band(b0, a, const)` | E1, E2, E3 | 1 | 0 |
+| E3 (wrong siblings) | c1_for_run: siblings taken in raw pool order (readable runs of the problem, first k) instead of select_siblings | E1, E3 | 1 | 0 |
+| E3 (wrong pass) | cmd_score: pass seeds swapped, so the pass-2 grouping is primary | E1, E3, E4 | 1 | 0 |
+| E6 | cmd_score: the C3 count comparison replaced by `if False:` | E6 | 1 | 0 |
+| E4 | cmd_score: the no-readable-Answer exclusion replaced by `elif False:` (the run gets agreement from an empty group) | E1, E3, E4 | 1 | 0 |
+| E7 (label) | cmd_score: correct read as `answer_correct >= 0.5` | E1, E7 | 1 | 0 |
+| E7 (unfinished) | cmd_score: the unfinished-record refusal replaced by `if False:` | E7 | 1 | 0 |
+| R1 | self_test: the E9-tables-deterministic control call removed | R1 | 1 | 0 |
+
+No mutation used `git stash`. After the last revert `cmp scripts/conf-screen.py` against the clean
+copy reported no difference, and the self-test exited 0.
