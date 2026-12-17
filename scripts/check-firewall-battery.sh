@@ -843,6 +843,13 @@ gate "CONF-EVAL" \
     "conf-eval.py --self-test" \
     "python3 scripts/conf-eval.py --self-test"
 
+# CONF-PILOT-SET — the pilot problem set's code scorer: FINAL extraction,
+#                  tolerances, INVALID readings and an independent re-derivation
+#                  of every key from stored inputs. Stdlib Python only, no model call.
+gate "CONF-PILOT-SET" \
+    "conf-pilot-score.py --self-test" \
+    "python3 scripts/conf-pilot-score.py --self-test"
+
 # ---------------------------------------------------------------------------
 # Invariant re-confirm (D-07) — byte-frozen constants in _battery_core.py.
 #

@@ -66,3 +66,12 @@ disables the watcher's poll while keeping the thread.
 | P1 | ordered_entries: problem-major order instead of round-major | P1 | 1 | 0 |
 | F1 | cmd_run: preflight skipped (`bad = []`) | F1 | 1 | 0 |
 | R1 | self_test: the S2 control call removed | R1 | 1 | 0 |
+
+## Registration
+
+Same procedure, with the registration's own checkers as the command.
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| REG-GUARD | `.github/workflows/validation.yml`: the `conf-pilot-score (CONF-PILOT-SET)` job deleted; `python3 scripts/check-registration.py` | REG-GUARD (battery gate with no CI job) | 1 | 0 |
+| CONF-SURFACE | `scripts/_gate_registry.py`: the CONF-PILOT-SET entry deleted without regenerating; `python3 scripts/gen-gate-docs.py --check` | CONF-SURFACE | 1 | 0 |

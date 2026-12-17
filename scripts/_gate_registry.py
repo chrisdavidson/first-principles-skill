@@ -1412,6 +1412,42 @@ ENTRIES: tuple[GateEntry, ...] = (
             "disclosed_bounds_anchors",
         ),
     ),
+    GateEntry(
+        key="CONF-PILOT-SET",
+        gate_id="CONF-PILOT-SET",
+        extra_ids=(),
+        mechanism=_ci("conf-pilot-score"),
+        ci_job="conf-pilot-score",
+        script="scripts/conf-pilot-score.py",
+        run_command="python3 scripts/conf-pilot-score.py --self-test",
+        summary=(
+            "The pilot problem set's code scorer: it reads the `FINAL:` line from "
+            "the Answer section of an analysis (the whole document only when the "
+            "Answer section has none), applies each problem's locked tolerance and "
+            "scores the run correct, wrong or invalid, an invalid reading being "
+            "neither. Its self-test re-derives every key, premise-accepted answer "
+            "and known-wrong answer from the stored inputs by an independent "
+            "exact-fraction path that never imports the set's builder, and its "
+            "must-fail controls require a known-wrong answer to score wrong, both "
+            "sides of each tolerance edge to fall the right way, every planted "
+            "premise accepted to score wrong, a tampered key to be caught and "
+            "near-copies of earlier benchmark and correctness-set prompts to be "
+            "refused; a roster lock catches a removed control. Only this scorer is "
+            "registered: the C2 check, the pilot-stop evaluator and the run "
+            "driver are not, and the driver's preflight runs their self-tests and "
+            "refuses to start a stage unless they pass. The set and the scorer "
+            "are locked by sha256 under amendment A-3, checked by CONF-PREREG2. It "
+            "makes no model call and runs no live agent, and a pass proves the "
+            "scorer reads and scores as written, not that any problem is hard or "
+            "any key is the truth beyond its cited source."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
 )
 
 
