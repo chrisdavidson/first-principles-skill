@@ -1,0 +1,6477 @@
+{
+ "bad_stream_lines_total": 2,
+ "chains_without_block_total": 0,
+ "drops": {
+  "extractor_failure": [],
+  "no_summary": [
+   "easy-int-on-r1/atmos-mass",
+   "hard-rec2/h-repair-partner-routing",
+   "hard-rec3/h-container-accident",
+   "rr-hard-baseline-r1/h-repair-partner-routing"
+  ]
+ },
+ "duplicate_blocks_total": 0,
+ "excluded_not_readmitted": {
+  "author model mismatch": [],
+  "cut off at 10 min": [
+   "easy-baseline-r3/great-wall-moon",
+   "easy-int-off-r2/sun-vanish-distance",
+   "easy-int-on-r1/marathon-pace",
+   "easy-int-on-r1/sun-vanish-distance",
+   "easy-int-on-r1/water-heater-energy",
+   "hard-baseline-r1/h-repair-partner-routing",
+   "hard-baseline-r4/h-double-flag-screening",
+   "hard-int-off-r1/h-backup-window",
+   "hard-int-off-r1/h-coaching-regression",
+   "hard-int-on-r1/h-backup-window",
+   "hard-int-on-r1/h-repair-partner-routing",
+   "hard-rec3/h-coaching-regression",
+   "hard-rec3/h-coffee-cart",
+   "hard-rec3/h-double-flag-screening",
+   "hard-rec3/h-vendor-tco-table",
+   "rec3/birthday-23"
+  ],
+  "network error": [],
+  "no confidence level found": [],
+  "no judge verdict / undelivered": []
+ },
+ "flag_crosstab_totals": {
+  "flag_false|read_at_source": 45,
+  "flag_false|recalled": 136,
+  "flag_false|user_stated": 583,
+  "flag_true|read_at_source": 276,
+  "flag_true|recalled": 270,
+  "flag_true|user_stated": 141
+ },
+ "g97_runs": [
+  "baseline/marathon-pace",
+  "easy-baseline-r2/marathon-pace",
+  "easy-baseline-r3/marathon-pace",
+  "easy-int-off-r1/marathon-pace",
+  "easy-int-off-r2/marathon-pace",
+  "easy-int-off-r3/marathon-pace",
+  "hard-baseline-r1/h-coffee-cart",
+  "hard-baseline-r1/h-vendor-tco-table",
+  "hard-baseline-r2/h-coffee-cart",
+  "hard-baseline-r2/h-vendor-tco-table",
+  "hard-baseline-r3/h-coffee-cart",
+  "hard-baseline-r3/h-vendor-tco-table",
+  "hard-baseline-r4/h-coffee-cart",
+  "hard-baseline-r4/h-vendor-tco-table",
+  "hard-int-off-r1/h-coffee-cart",
+  "hard-int-off-r1/h-vendor-tco-table",
+  "hard-int-off-r2/h-coffee-cart",
+  "hard-int-off-r2/h-vendor-tco-table",
+  "hard-int-off-r3/h-coffee-cart",
+  "hard-int-off-r3/h-vendor-tco-table",
+  "hard-int-on-r1/h-coffee-cart",
+  "hard-int-on-r1/h-vendor-tco-table",
+  "hard-int-on-r2/h-coffee-cart",
+  "hard-int-on-r2/h-vendor-tco-table",
+  "hard-int-on-r3/h-coffee-cart",
+  "hard-int-on-r3/h-vendor-tco-table",
+  "hard-rec2/h-coffee-cart",
+  "hard-rec2/h-vendor-tco-table",
+  "hard-rec6/h-coffee-cart",
+  "hard-rec6/h-vendor-tco-table",
+  "rec2/marathon-pace",
+  "rec3/marathon-pace",
+  "rec6/marathon-pace",
+  "rr-easy-int-on-r1/marathon-pace",
+  "rr-hard-rec3/h-coffee-cart",
+  "rr-hard-rec3/h-vendor-tco-table"
+ ],
+ "gt_line_missing_total": 0,
+ "ignored_blocks_total": 0,
+ "kind_totals": {
+  "read_at_source": 321,
+  "recalled": 406,
+  "user_stated": 724
+ },
+ "ledgers": 258,
+ "per_run": {
+  "baseline/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6
+   },
+   "unknown_assumption": []
+  },
+  "baseline/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|recalled": 4,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 4,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "baseline/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 6,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 6,
+    "C3": 9
+   },
+   "unknown_assumption": []
+  },
+  "baseline/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 4,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "baseline/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 5,
+    "C3": 3,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "baseline/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "baseline/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|read_at_source": 5,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 7,
+    "C3": 5,
+    "C4": 4,
+    "C5": 8
+   },
+   "unknown_assumption": []
+  },
+  "baseline/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 1,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "baseline/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 5
+   },
+   "gt_kinds": {
+    "read_at_source": 5,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "baseline/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 3,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 2,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 4,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 2,
+    "flag_true|recalled": 5,
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 5,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 4,
+    "C3": 5,
+    "C4": 3,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5,
+    "C3": 9
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 4,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 6,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 6,
+    "C3": 6,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 2,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 5,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 5,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 7,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r2/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 1,
+    "flag_true|recalled": 6,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 6,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 5,
+    "C3": 7,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 6,
+    "C3": 9
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 2,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 2,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 3,
+    "C3": 5,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 7,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "easy-baseline-r3/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 6,
+    "flag_false|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 5,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 2,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|recalled": 5,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 5,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 6,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 7
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5,
+    "C3": 7,
+    "C4": 5,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_true|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 10
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r1/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 2,
+    "flag_true|read_at_source": 5,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 5,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 2,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|recalled": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 7,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 3,
+    "C4": 3,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 6,
+    "C4": 4,
+    "C5": 5,
+    "C6": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 9
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r2/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|read_at_source": 5
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 7
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 7,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 5
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 8,
+    "C2": 6,
+    "C3": 10
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 2,
+    "C3": 4,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 2,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 1,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 3,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 2,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 8,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-off-r3/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {},
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {},
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 1,
+    "flag_true|recalled": 5,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 5,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 6,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 3,
+    "C4": 4,
+    "C5": 9
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 4,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  },
+  "easy-int-on-r1/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 3,
+    "C5": 6,
+    "C6": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 6,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 7
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 9,
+    "C5": 7,
+    "C6": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 3,
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 6,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 4,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 2,
+    "C3": 4,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 4,
+    "C4": 4,
+    "C5": 3,
+    "C6": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 3,
+    "C4": 4,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 6,
+    "C4": 3,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 3,
+    "C4": 3,
+    "C5": 2,
+    "C6": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 5,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r1/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 8,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 4,
+    "C3": 4,
+    "C4": 5,
+    "C5": 5,
+    "C6": 4,
+    "C7": 2
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4,
+    "C5": 5,
+    "C6": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 4,
+    "C3": 4,
+    "C4": 6,
+    "C5": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 10
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 5,
+    "C4": 3,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 3,
+    "C4": 7,
+    "C5": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 7
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6,
+    "C3": 5,
+    "C4": 3,
+    "C5": 7,
+    "C6": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 8,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 6,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 5,
+    "C5": 4,
+    "C6": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r2/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 1,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 6,
+    "C4": 6,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 6,
+    "C4": 5,
+    "C5": 4,
+    "C6": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 5,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 8,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 8
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 6,
+    "C4": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 4,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 7,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 2,
+    "C4": 4,
+    "C5": 4,
+    "C6": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 6,
+    "C4": 4,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 4,
+    "C4": 3,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 3,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 7
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 7,
+    "C3": 12
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 4,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r3/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 3,
+    "C4": 6,
+    "C5": 5,
+    "C6": 6,
+    "C7": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 4,
+    "C4": 3,
+    "C5": 4,
+    "C6": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 6,
+    "C3": 6,
+    "C4": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 7,
+    "C4": 4,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 3,
+    "C3": 8,
+    "C4": 9,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 3,
+    "C4": 3,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 6,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 5,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 4,
+    "C3": 3,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 6,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-baseline-r4/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 5,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 6,
+    "C4": 6,
+    "C5": 8,
+    "C6": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 6,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 3,
+    "C3": 4,
+    "C4": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 3,
+    "C4": 5,
+    "C5": 7,
+    "C6": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 7
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 3,
+    "C4": 9,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 6,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 5,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 7,
+    "C3": 10
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 7,
+    "C3": 7,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 5,
+    "C5": 5,
+    "C6": 8,
+    "C7": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r1/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4,
+    "C4": 3,
+    "C5": 6,
+    "C6": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 7,
+    "C3": 5,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 7,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 5,
+    "C4": 5,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 3,
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 3,
+    "C3": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 3,
+    "C4": 4,
+    "C5": 5,
+    "C6": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5,
+    "C3": 9,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 4,
+    "C4": 3,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 7,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 4,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 3,
+    "C4": 3,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 5,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 6,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 6,
+    "C3": 8,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 7,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 3,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 4,
+    "C4": 6,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r2/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 7,
+    "C5": 6,
+    "C6": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 2,
+    "flag_false|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 4,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 3,
+    "C4": 5,
+    "C5": 3,
+    "C6": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 8,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 8
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 5,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 7,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 4,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5,
+    "C3": 5,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 5,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|user_stated": 2,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 0,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 5,
+    "C4": 4,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 4,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 6,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 3,
+    "C4": 3,
+    "C5": 6,
+    "C6": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-off-r3/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 2,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 7,
+    "C3": 7,
+    "C4": 12
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 5,
+    "C4": 3,
+    "C5": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 7,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 8
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 6,
+    "C3": 7,
+    "C4": 5,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 4,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 6,
+    "C4": 7,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 6,
+    "C4": 4,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 3,
+    "C4": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 3,
+    "C4": 5,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r1/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 7,
+    "C3": 10,
+    "C4": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r2/h-coffee-cart": {
+   "bad_stream_lines": 1,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 5,
+    "flag_true|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 8
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 10,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r2/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r2/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r2/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 2,
+    "C4": 4,
+    "C5": 6,
+    "C6": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r3/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 5
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 13,
+    "C4": 11
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r3/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 4,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r3/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-int-on-r3/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 3,
+    "C3": 5,
+    "C4": 5,
+    "C5": 4,
+    "C6": 4,
+    "C7": 10
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 7,
+    "C3": 3,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 5,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 4,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 8,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 3,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 2,
+    "C3": 4,
+    "C4": 6,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 6,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 5,
+    "C4": 4,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 5,
+    "C3": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 8,
+    "C4": 5,
+    "C5": 2
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {},
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {},
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 6,
+    "C3": 4,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 5
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 2,
+    "C3": 3,
+    "C4": 3,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec2/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 5,
+    "C3": 4,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 3,
+    "C4": 8,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {},
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {},
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 3,
+    "C4": 3,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 4,
+    "C3": 5,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 4,
+    "C4": 6,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 3,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 5,
+    "C4": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 6,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec3/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 9,
+    "C3": 7,
+    "C4": 6,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 2,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 4,
+    "C4": 4,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 5,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 3,
+    "C4": 5,
+    "C5": 6,
+    "C6": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-container-accident": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 4,
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 6,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 3,
+    "C4": 8
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-depot-charging-kw": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 8,
+    "C2": 4,
+    "C3": 7,
+    "C4": 9
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-fuel-gallon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 2,
+    "C4": 2,
+    "C5": 2,
+    "C6": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-fund-survivorship": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 2,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 3,
+    "C4": 7
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-margin-vs-markup": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 3,
+    "C4": 3,
+    "C5": 4,
+    "C6": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-monthly-churn-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 5,
+    "C4": 6,
+    "C5": 5,
+    "C6": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-route-average-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 2,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-salary-real": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 4,
+    "C4": 5,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "hard-rec6/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5,
+    "C4": 13,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "rec2/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 2,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "rec2/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 5,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 7,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "rec2/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 6,
+    "C3": 8,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "rec2/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 3,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "rec2/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 2,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 3,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 7,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "rec2/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 5,
+    "C4": 3,
+    "C5": 3
+   },
+   "unknown_assumption": []
+  },
+  "rec2/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 5
+   },
+   "gt_kinds": {
+    "read_at_source": 5,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 4
+   },
+   "unknown_assumption": []
+  },
+  "rec2/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 1,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 3,
+    "C3": 4,
+    "C4": 8
+   },
+   "unknown_assumption": []
+  },
+  "rec2/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 4,
+    "C4": 4
+   },
+   "unknown_assumption": []
+  },
+  "rec2/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 1,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "rec3/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 2,
+    "flag_true|recalled": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 8,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "rec3/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 4,
+    "C3": 9,
+    "C4": 3,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "rec3/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 2,
+    "C4": 3
+   },
+   "unknown_assumption": []
+  },
+  "rec3/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 2,
+    "flag_true|recalled": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 3,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 4,
+    "C3": 2,
+    "C4": 4,
+    "C5": 2
+   },
+   "unknown_assumption": []
+  },
+  "rec3/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 2,
+    "C2": 4,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "rec3/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|recalled": 1,
+    "flag_true|read_at_source": 3
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "rec3/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 2,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 3,
+    "recalled": 2,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 11
+   },
+   "unknown_assumption": []
+  },
+  "rec3/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 8
+   },
+   "unknown_assumption": []
+  },
+  "rec3/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 2,
+    "flag_false|recalled": 2,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 2,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "rec6/atmos-mass": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 3,
+    "C3": 3,
+    "C4": 3,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "rec6/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|recalled": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 4,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  },
+  "rec6/car-fuel-decision": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|user_stated": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 6
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 5,
+    "C3": 7
+   },
+   "unknown_assumption": []
+  },
+  "rec6/discount-stacking": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 1,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 2,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "rec6/equator-speed": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|recalled": 5
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 5,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 8
+   },
+   "unknown_assumption": []
+  },
+  "rec6/family-loan-interest": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 1,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  },
+  "rec6/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_true|read_at_source": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4,
+    "C3": 6
+   },
+   "unknown_assumption": []
+  },
+  "rec6/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 2,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5,
+    "C4": 5,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "rec6/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 2,
+    "C4": 6
+   },
+   "unknown_assumption": []
+  },
+  "rec6/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 4,
+    "C3": 5
+   },
+   "unknown_assumption": []
+  },
+  "rr-easy-baseline-r3/great-wall-moon": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 9
+   },
+   "unknown_assumption": []
+  },
+  "rr-easy-int-off-r2/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 6
+   },
+   "gt_kinds": {
+    "read_at_source": 6,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 5,
+    "C3": 3,
+    "C4": 4,
+    "C5": 6
+   },
+   "unknown_assumption": []
+  },
+  "rr-easy-int-on-r1/marathon-pace": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 1,
+    "flag_true|read_at_source": 7
+   },
+   "gt_kinds": {
+    "read_at_source": 7,
+    "recalled": 0,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4,
+    "C4": 4,
+    "C5": 4,
+    "C6": 8
+   },
+   "unknown_assumption": []
+  },
+  "rr-easy-int-on-r1/sun-vanish-distance": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 1,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 4
+   },
+   "unknown_assumption": []
+  },
+  "rr-easy-int-on-r1/water-heater-energy": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_true|read_at_source": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 4,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 4
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-baseline-r1/h-repair-partner-routing": {
+   "bad_stream_lines": 1,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {},
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 0
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {},
+   "unknown_assumption": []
+  },
+  "rr-hard-baseline-r4/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 3,
+    "flag_false|user_stated": 1,
+    "flag_true|recalled": 1,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 4,
+    "user_stated": 2
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 4,
+    "C3": 6,
+    "C4": 5,
+    "C5": 7,
+    "C6": 7
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-int-off-r1/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 2,
+    "flag_false|user_stated": 4
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 6,
+    "C4": 5,
+    "C5": 4
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-int-off-r1/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 5,
+    "C3": 5,
+    "C4": 8,
+    "C5": 8
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-int-on-r1/h-backup-window": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 4,
+    "flag_true|read_at_source": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 0,
+    "user_stated": 4
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 3,
+    "C3": 9,
+    "C4": 5,
+    "C5": 8,
+    "C6": 4
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-int-on-r1/h-repair-partner-routing": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 6,
+    "C2": 8,
+    "C3": 10
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-rec3/h-coaching-regression": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 7,
+    "C2": 9,
+    "C3": 8,
+    "C4": 5
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-rec3/h-coffee-cart": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|user_stated": 7,
+    "flag_true|user_stated": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 0,
+    "user_stated": 9
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 10,
+    "C3": 8,
+    "C4": 10,
+    "C5": 7
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-rec3/h-double-flag-screening": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 2
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 3,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 4,
+    "C2": 4,
+    "C3": 5,
+    "C4": 6,
+    "C5": 5
+   },
+   "unknown_assumption": []
+  },
+  "rr-hard-rec3/h-vendor-tco-table": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|recalled": 1,
+    "flag_false|user_stated": 3,
+    "flag_true|recalled": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 0,
+    "recalled": 2,
+    "user_stated": 3
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 0,
+   "steps_per_chain": {
+    "C1": 3,
+    "C2": 4,
+    "C3": 3,
+    "C4": 5,
+    "C5": 10,
+    "C6": 8
+   },
+   "unknown_assumption": []
+  },
+  "rr-rec3/birthday-23": {
+   "bad_stream_lines": 0,
+   "chains_without_block": 0,
+   "duplicate_blocks": 0,
+   "flag_crosstab": {
+    "flag_false|read_at_source": 1,
+    "flag_true|read_at_source": 1,
+    "flag_true|recalled": 4,
+    "flag_true|user_stated": 1
+   },
+   "gt_kinds": {
+    "read_at_source": 2,
+    "recalled": 4,
+    "user_stated": 1
+   },
+   "gt_line_missing": 0,
+   "ignored_blocks": 0,
+   "open_rivals": 1,
+   "steps_per_chain": {
+    "C1": 5,
+    "C2": 7,
+    "C3": 3
+   },
+   "unknown_assumption": []
+  }
+ },
+ "population": 262,
+ "rival_distribution": {
+  "0": 197,
+  "1": 61
+ },
+ "unknown_assumption_total": 0
+}

@@ -50,6 +50,8 @@ For the full at-a-glance gate inventory — every gate mapped to its owning scri
 | PERSONA-GATE | [`docs/gates/PERSONA-GATE.md`](gates/PERSONA-GATE.md) | `python3 scripts/check-persona-view.py --self-test` |
 | DELIVERY-GUARD | [`docs/gates/DELIVERY-GUARD.md`](gates/DELIVERY-GUARD.md) | `python3 scripts/check-delivery-guard.py --self-test` |
 | CORRECT-01 | [`docs/gates/CORRECT-01.md`](gates/CORRECT-01.md) | `python3 scripts/check-correctness-set.py --self-test` |
+| CONF-PREREG | [`docs/gates/CONF-PREREG.md`](gates/CONF-PREREG.md) | `python3 scripts/check-confidence-prereg.py --self-test` |
+| CONF-CALC | [`docs/gates/CONF-CALC.md`](gates/CONF-CALC.md) | `python3 scripts/ds-confidence.py --self-test` |
 <!-- END GENERATED -->
 
 ## Routing battery (developer tools — not in CI)

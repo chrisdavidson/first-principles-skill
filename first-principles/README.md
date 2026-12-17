@@ -66,10 +66,15 @@ hook errors, it does nothing and the agent finishes as it would have without it.
 **The independent review (opt-in).** It is off by default; set `FP_REVIEW=on` in the environment
 to turn it on. It costs three model calls per run and has not been measured to improve
 correctness. When on, once the analysis is delivered, the same hook sends its sections 1,
-3, 4, 5 and 6 — nothing else — to three fresh `claude -p --model claude-opus-5-5` processes,
-which run with no tools, no plugins and no hooks, in parallel. Where a majority of them find a
-conclusion claim its derivations do not support, a figure that does not recompute, a stronger
-rival, a confidence band above what the evidence licenses, or another material objection, the
+3, 4, 5 and 6 — nothing else — to three fresh `claude -p` processes, which run with no tools,
+no plugins and no hooks, in parallel. The hook reads the model the agent ran on from its
+transcript and chooses the reviewers' model from a different family than every model the agent
+used: `claude-opus-5-5` by default and `claude-sonnet-5-5` when the agent ran on Opus. When that
+cannot be established (the author's model cannot be read, is of an unknown family, or the run
+used both Opus and Sonnet), the reviewers run on `claude-opus-5-5` and the disclosure says
+independence is unconfirmed. Where a majority of
+the reviewers find a conclusion claim its derivations do not support, a figure that does not
+recompute, a stronger rival, a confidence band above what the evidence licenses, or another material objection, the
 hook sends the agent back once with those objections to revise or rebut; on its next stop the
 reviewers' majority band is a ceiling, and a band left above it is lowered in the analysis and
 its reader report with a `**Disclosed:**` paragraph. The review is one round of three calls per

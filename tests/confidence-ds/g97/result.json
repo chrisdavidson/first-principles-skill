@@ -1,0 +1,362 @@
+{
+ "band_tables": {
+  "g97": {
+   "new": {
+    "HIGH": {
+     "correct": 0,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 26,
+     "wrong": 10
+    },
+    "MEDIUM": {
+     "correct": 0,
+     "wrong": 0
+    }
+   },
+   "old": {
+    "HIGH": {
+     "correct": 0,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 3,
+     "wrong": 2
+    },
+    "MEDIUM": {
+     "correct": 23,
+     "wrong": 8
+    }
+   }
+  },
+  "population": {
+   "new": {
+    "HIGH": {
+     "correct": 0,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 248,
+     "wrong": 10
+    },
+    "MEDIUM": {
+     "correct": 0,
+     "wrong": 0
+    }
+   },
+   "old": {
+    "HIGH": {
+     "correct": 37,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 5,
+     "wrong": 2
+    },
+    "MEDIUM": {
+     "correct": 206,
+     "wrong": 8
+    }
+   }
+  }
+ },
+ "drops_by_reason": {
+  "no_summary": [
+   "easy-int-on-r1/atmos-mass",
+   "hard-rec2/h-repair-partner-routing",
+   "hard-rec3/h-container-accident",
+   "rr-hard-baseline-r1/h-repair-partner-routing"
+  ]
+ },
+ "excluded_not_readmitted": {
+  "author model mismatch": [],
+  "cut off at 10 min": [
+   "easy-baseline-r3/great-wall-moon",
+   "easy-int-off-r2/sun-vanish-distance",
+   "easy-int-on-r1/marathon-pace",
+   "easy-int-on-r1/sun-vanish-distance",
+   "easy-int-on-r1/water-heater-energy",
+   "hard-baseline-r1/h-repair-partner-routing",
+   "hard-baseline-r4/h-double-flag-screening",
+   "hard-int-off-r1/h-backup-window",
+   "hard-int-off-r1/h-coaching-regression",
+   "hard-int-on-r1/h-backup-window",
+   "hard-int-on-r1/h-repair-partner-routing",
+   "hard-rec3/h-coaching-regression",
+   "hard-rec3/h-coffee-cart",
+   "hard-rec3/h-double-flag-screening",
+   "hard-rec3/h-vendor-tco-table",
+   "rec3/birthday-23"
+  ],
+  "network error": [],
+  "no confidence level found": [],
+  "no judge verdict / undelivered": []
+ },
+ "exploratory": {
+  "auroc_population": {
+   "new": 0.7993951612903226,
+   "old": 0.6495967741935483,
+   "runs": 258
+  },
+  "belief_spread_by_problem": {
+   "atmos-mass": {
+    "max": 0.010294556604732457,
+    "min": 1.3136283167497138e-05,
+    "runs": 9,
+    "spread": 0.01028142032156496
+   },
+   "birthday-23": {
+    "max": 0.0054904301891906425,
+    "min": 3.101319306828805e-05,
+    "runs": 10,
+    "spread": 0.005459416996122355
+   },
+   "car-fuel-decision": {
+    "max": 0.03400306870704642,
+    "min": 1.0164726470667061e-05,
+    "runs": 10,
+    "spread": 0.03399290398057575
+   },
+   "discount-stacking": {
+    "max": 0.11297181459240005,
+    "min": 0.003253588260261122,
+    "runs": 10,
+    "spread": 0.10971822633213893
+   },
+   "equator-speed": {
+    "max": 0.09762996322800002,
+    "min": 4.011094980956622e-05,
+    "runs": 10,
+    "spread": 0.09758985227819046
+   },
+   "family-loan-interest": {
+    "max": 0.11479125600000002,
+    "min": 0.008753519130520996,
+    "runs": 10,
+    "spread": 0.10603773686947902
+   },
+   "great-wall-moon": {
+    "max": 0.09414317882700003,
+    "min": 9.572202231382028e-05,
+    "runs": 10,
+    "spread": 0.09404745680468621
+   },
+   "h-backup-window": {
+    "max": 0.0049400570647441956,
+    "min": 1.384144868041064e-05,
+    "runs": 11,
+    "spread": 0.004926215616063785
+   },
+   "h-coaching-regression": {
+    "max": 0.0006432365969719005,
+    "min": 9.409632504274656e-08,
+    "runs": 11,
+    "spread": 0.0006431425006468577
+   },
+   "h-coffee-cart": {
+    "max": 0.0013221740225407275,
+    "min": 0.0,
+    "runs": 13,
+    "spread": 0.0013221740225407275
+   },
+   "h-container-accident": {
+    "max": 0.00658851622702877,
+    "min": 2.3156517490988414e-06,
+    "runs": 10,
+    "spread": 0.006586200575279671
+   },
+   "h-depot-charging-kw": {
+    "max": 0.01366194724836687,
+    "min": 0.00011164749504583702,
+    "runs": 13,
+    "spread": 0.013550299753321032
+   },
+   "h-double-flag-screening": {
+    "max": 0.004482826440870377,
+    "min": 1.758046115989768e-05,
+    "runs": 11,
+    "spread": 0.00446524597971048
+   },
+   "h-fuel-gallon": {
+    "max": 0.018674174145111456,
+    "min": 2.9042286492547527e-05,
+    "runs": 11,
+    "spread": 0.018645131858618907
+   },
+   "h-fund-survivorship": {
+    "max": 0.00021859115597386977,
+    "min": 7.905913991912512e-06,
+    "runs": 11,
+    "spread": 0.00021068524198195726
+   },
+   "h-margin-vs-markup": {
+    "max": 0.013783641363683574,
+    "min": 0.0001992011106578031,
+    "runs": 11,
+    "spread": 0.01358444025302577
+   },
+   "h-monthly-churn-table": {
+    "max": 0.04284560671948802,
+    "min": 9.222027002200979e-05,
+    "runs": 11,
+    "spread": 0.04275338644946601
+   },
+   "h-repair-partner-routing": {
+    "max": 0.003063031414151907,
+    "min": 7.002815304416797e-06,
+    "runs": 9,
+    "spread": 0.0030560285988474904
+   },
+   "h-route-average-speed": {
+    "max": 0.017428075765003256,
+    "min": 0.00010374541191728586,
+    "runs": 13,
+    "spread": 0.01732433035308597
+   },
+   "h-salary-real": {
+    "max": 0.02023992184943239,
+    "min": 8.202339958761862e-05,
+    "runs": 11,
+    "spread": 0.020157898449844773
+   },
+   "h-vendor-tco-table": {
+    "max": 0.005187270595864294,
+    "min": 0.0,
+    "runs": 13,
+    "spread": 0.005187270595864294
+   },
+   "marathon-pace": {
+    "max": 0.002670130281861549,
+    "min": 0.0,
+    "runs": 10,
+    "spread": 0.002670130281861549
+   },
+   "sun-vanish-distance": {
+    "max": 0.03431518868244151,
+    "min": 0.0003297090088072374,
+    "runs": 10,
+    "spread": 0.03398547967363427
+   },
+   "water-heater-energy": {
+    "max": 0.12157665459056936,
+    "min": 3.1512668869875576e-05,
+    "runs": 10,
+    "spread": 0.12154514192169949
+   }
+  },
+  "g97_does_not_support_share_by_label": {
+   "correct": {
+    "mean_share": 0.03175569522907657,
+    "runs": 26,
+    "runs_with_any": 10
+   },
+   "wrong": {
+    "mean_share": 0.0512469627439477,
+    "runs": 10,
+    "runs_with_any": 7
+   }
+  }
+ },
+ "extraction": {
+  "flag_crosstab_totals": {
+   "flag_false|read_at_source": 45,
+   "flag_false|recalled": 136,
+   "flag_false|user_stated": 583,
+   "flag_true|read_at_source": 276,
+   "flag_true|recalled": 270,
+   "flag_true|user_stated": 141
+  },
+  "gt_line_missing_total": 0,
+  "kind_totals": {
+   "read_at_source": 321,
+   "recalled": 406,
+   "user_stated": 724
+  },
+  "rival_distribution": {
+   "0": 197,
+   "1": 61
+  },
+  "unknown_assumption_total": 0
+ },
+ "failing_legs": [
+  "auroc",
+  "non_degeneracy"
+ ],
+ "haiku_invocations": 36,
+ "legs": {
+  "auroc": {
+   "new": 0.5288461538461539,
+   "old": 0.5423076923076923,
+   "pass": false,
+   "rule": "AUROC_new strictly greater than AUROC_old",
+   "runs": 36,
+   "wrong": 10
+  },
+  "drops": {
+   "fraction": 0.0,
+   "g97_dropped": 0,
+   "g97_total": 36,
+   "max": 0.1,
+   "pass": true,
+   "rule": "G-97 dropped share at most the locked fraction"
+  },
+  "flips": {
+   "new": 0,
+   "new_problems": [],
+   "old": 10,
+   "old_problems": [
+    "atmos-mass",
+    "birthday-23",
+    "car-fuel-decision",
+    "discount-stacking",
+    "family-loan-interest",
+    "great-wall-moon",
+    "h-monthly-churn-table",
+    "h-vendor-tco-table",
+    "sun-vanish-distance",
+    "water-heater-energy"
+   ],
+   "pass": true,
+   "problems": 24,
+   "rule": "new flips strictly fewer than old flips"
+  },
+  "non_degeneracy": {
+   "band_runs": {
+    "LOW": 258
+   },
+   "bands_used": 1,
+   "cap": 248,
+   "min_bands_used": 2,
+   "pass": false,
+   "problems": [
+    "1 band(s) used, fewer than 2",
+    "LOW holds 258 runs, above the 248 correct runs"
+   ],
+   "rule": "at least two bands used, no band above the correct runs of the population less drops"
+  }
+ },
+ "population": {
+  "evaluated": 258,
+  "g97_runs": 36,
+  "g97_wrong": 10,
+  "n_correct": 252,
+  "n_runs": 262,
+  "n_wrong": 10
+ },
+ "rater": {
+  "duplicate_lines": 0,
+  "extra_lines": 22,
+  "failures_by_reason": {},
+  "missing_steps": 4,
+  "ok": 36,
+  "rated_runs": 36,
+  "unparseable_runs": 0,
+  "verdict_counts": {
+   "DOES-NOT-SUPPORT": 28,
+   "SUPPORTS": 812,
+   "UNDECIDABLE": 20
+  }
+ },
+ "verdict": "STOP"
+}

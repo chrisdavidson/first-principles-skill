@@ -1,0 +1,37 @@
+ds-dryrun rate: baseline/marathon-pace already final (ok), skipped
+ds-dryrun rate: easy-baseline-r2/marathon-pace attempts 1 final ok invocations 2
+ds-dryrun rate: easy-baseline-r3/marathon-pace attempts 1 final ok invocations 3
+ds-dryrun rate: easy-int-off-r1/marathon-pace attempts 1 final ok invocations 4
+ds-dryrun rate: easy-int-off-r2/marathon-pace attempts 1 final ok invocations 5
+ds-dryrun rate: easy-int-off-r3/marathon-pace attempts 1 final ok invocations 6
+ds-dryrun rate: hard-baseline-r1/h-coffee-cart attempts 1 final ok invocations 7
+ds-dryrun rate: hard-baseline-r1/h-vendor-tco-table attempts 1 final ok invocations 8
+ds-dryrun rate: hard-baseline-r2/h-coffee-cart attempts 1 final ok invocations 9
+ds-dryrun rate: hard-baseline-r2/h-vendor-tco-table attempts 1 final ok invocations 10
+ds-dryrun rate: hard-baseline-r3/h-coffee-cart attempts 1 final ok invocations 11
+ds-dryrun rate: hard-baseline-r3/h-vendor-tco-table attempts 1 final ok invocations 12
+ds-dryrun rate: hard-baseline-r4/h-coffee-cart attempts 1 final ok invocations 13
+ds-dryrun rate: hard-baseline-r4/h-vendor-tco-table attempts 1 final ok invocations 14
+ds-dryrun rate: hard-int-off-r1/h-coffee-cart attempts 1 final ok invocations 15
+ds-dryrun rate: hard-int-off-r1/h-vendor-tco-table attempts 1 final ok invocations 16
+ds-dryrun rate: hard-int-off-r2/h-coffee-cart attempts 1 final ok invocations 17
+ds-dryrun rate: hard-int-off-r2/h-vendor-tco-table attempts 1 final ok invocations 18
+ds-dryrun rate: hard-int-off-r3/h-coffee-cart attempts 1 final ok invocations 19
+ds-dryrun rate: hard-int-off-r3/h-vendor-tco-table attempts 1 final ok invocations 20
+ds-dryrun rate: hard-int-on-r1/h-coffee-cart attempts 1 final ok invocations 21
+ds-dryrun rate: hard-int-on-r1/h-vendor-tco-table attempts 1 final ok invocations 22
+ds-dryrun rate: hard-int-on-r2/h-coffee-cart attempts 1 final ok invocations 23
+ds-dryrun rate: hard-int-on-r2/h-vendor-tco-table attempts 1 final ok invocations 24
+ds-dryrun rate: hard-int-on-r3/h-coffee-cart attempts 1 final ok invocations 25
+ds-dryrun rate: hard-int-on-r3/h-vendor-tco-table attempts 1 final ok invocations 26
+ds-dryrun rate: hard-rec2/h-coffee-cart attempts 1 final ok invocations 27
+ds-dryrun rate: hard-rec2/h-vendor-tco-table attempts 1 final ok invocations 28
+ds-dryrun rate: hard-rec6/h-coffee-cart attempts 1 final ok invocations 29
+ds-dryrun rate: hard-rec6/h-vendor-tco-table attempts 1 final ok invocations 30
+ds-dryrun rate: rec2/marathon-pace attempts 1 final ok invocations 31
+ds-dryrun rate: rec3/marathon-pace attempts 1 final ok invocations 32
+ds-dryrun rate: rec6/marathon-pace attempts 1 final ok invocations 33
+ds-dryrun rate: rr-easy-int-on-r1/marathon-pace attempts 1 final ok invocations 34
+ds-dryrun rate: rr-hard-rec3/h-coffee-cart attempts 1 final ok invocations 35
+ds-dryrun rate: rr-hard-rec3/h-vendor-tco-table attempts 1 final ok invocations 36
+rate exit=0

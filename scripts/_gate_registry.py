@@ -1165,12 +1165,20 @@ ENTRIES: tuple[GateEntry, ...] = (
             "with it unset, the hook never calls a reviewer), once a run "
             "has delivered, the same guard has the analysis's sections 1, 3, "
             "4, 5 and 6 reviewed by three fresh `claude -p` processes on a "
-            "pinned model other than the author's, blocks the stop once on a "
+            "model of a different family from every model the author used, "
+            "read from the run's transcript (Opus by default, Sonnet when the "
+            "author ran on Opus); when that cannot be established — the author "
+            "unread, of unknown family, or both Opus and Sonnet used — it "
+            "falls back to Opus and the disclosure says independence is "
+            "unconfirmed — "
+            "blocks the stop once on a "
             "majority objection and then caps the delivered confidence band at "
             "the reviewers' majority band, and lets the stop through with a "
             "disclosure when the reviewers fail. Offline, with a stub reviewer, "
-            "the gate requires every reviewer argv to carry the pinned "
-            "`--model`, k of at least three calls with one dissenter never "
+            "the gate requires every reviewer argv to carry the chosen "
+            "`--model`, of a family the author did not use, and an "
+            "Opus-author run to get a non-Opus reviewer, k of at least three "
+            "calls with one dissenter never "
             "blocking, a planted unsupported claim to block, and a reviewer "
             "failure to allow; must-fail controls drop `--model`, replace the "
             "vote with a single call, turn a failure into a block and make the "
@@ -1219,6 +1227,108 @@ ENTRIES: tuple[GateEntry, ...] = (
             "control_count",
             "registered_surfaces",
             "population_floors",
+            "disclosed_bounds_anchors",
+        ),
+    ),
+    GateEntry(
+        key="CONF-PREREG",
+        gate_id="CONF-PREREG",
+        extra_ids=(),
+        mechanism=_ci("check-confidence-prereg"),
+        ci_job="check-confidence-prereg",
+        script="scripts/check-confidence-prereg.py",
+        run_command="python3 scripts/check-confidence-prereg.py --self-test",
+        summary=(
+            "The confidence-from-evidence pre-registration is binding, not "
+            "advisory: the sha256 block in `docs/confidence-ds-preregistration.md` "
+            "must equal the committed `tests/confidence-ds/prereg.json`, every "
+            "binding-table cell must equal its leaf and every leaf must be in "
+            "exactly one cell, and the rater prompt must match its locked hash "
+            "byte for byte. Every go/no-go number and population count written "
+            "in the document's running text is pinned to its leaf, and the rater "
+            "input built by the checker's own masking rule must carry no band "
+            "token, on a fixture always and on every frozen run where the local "
+            "backup exists. The baseline (old-band AUROC overall and on the G-97 "
+            "subset, Brier, band correct rates, flip count and population) is "
+            "recomputed from the committed rows with the checker's own code, the "
+            "run manifest is checked against its locked hash and the rows, and "
+            "the worked examples are recomputed by a Dempster-Shafer "
+            "implementation inside the checker, which also requires that "
+            "dropping the normalisation no longer reproduces the first example. "
+            "The checker's DeLong paired AUROC comparison must reproduce a locked "
+            "reference vector worked by hand in the document, and dropping its "
+            "covariance terms must not. "
+            "Must-fail controls edit every locked leaf, every table cell, every "
+            "pinned prose number, the prompt and baseline rows in temporary "
+            "copies, and stub the AUROC to return 0.5; each turns the gate red. "
+            "The roster control compares the controls that ran with a separately "
+            "written lock, so removing any control turns the gate red. "
+            "It makes no model call and runs no live agent; the manifest's files "
+            "are re-hashed only where the local run backup exists, and a pass "
+            "proves the numbers are locked, not that the interval works. "
+            "Amendment A-10's arithmetic tolerance and cautious-rule vectors, and "
+            "amendment A-11's tolerance floor, band comparison precision and G-97 "
+            "non-degeneracy cap, are locked leaves with pinned prose, and the "
+            "checker recomputes the cautious vectors by its own set-intersection "
+            "code, which a Dempster substitute fails. The G-97 non-degeneracy rule "
+            "is implemented in the checker and must pass a perfect readout and "
+            "fail a one-band readout, a band one run over the cap and a cap not "
+            "reduced by dropped runs."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
+    GateEntry(
+        key="CONF-CALC",
+        gate_id="CONF-CALC",
+        extra_ids=(),
+        mechanism=_ci("ds-confidence"),
+        ci_job="ds-confidence",
+        script="scripts/ds-confidence.py",
+        run_command="python3 scripts/ds-confidence.py --self-test",
+        summary=(
+            "The Dempster-Shafer confidence calculator, standard library only, "
+            "turns an evidence ledger (format in `docs/confidence-ds-ledger.md`) "
+            "into Belief, Plausibility, the conflict K, the band and the most "
+            "valuable check, reading every mass, threshold, tolerance, comparison "
+            "precision and the dogmatic discount from "
+            "`tests/confidence-ds/prereg.json`; the tie order is implemented in "
+            "the calculator, which validates the tie rule's name against "
+            "prereg.json and refuses to run on any other. "
+            "It recomputes arithmetic steps with an AST evaluator that admits "
+            "only numbers, + - * / and powers, unary minus and parentheses, a "
+            "mismatch putting mass on fails; it combines independent sources by "
+            "Dempster's rule with K accumulated as 1 - prod(1 - K_j), and a "
+            "reviewer panel by Denoeux's cautious rule. The self-test reproduces "
+            "the pre-registration's worked examples and cautious-rule vectors "
+            "from ledgers it builds, holds Zadeh-style high-conflict ledgers out "
+            "of HIGH, requires identical reviewers to count once, requires "
+            "byte-identical output for the same ledger, and requires that "
+            "editing a locked value in a temporary copy of prereg.json changes "
+            "the output. Its fixtures also cover the ledger shapes a code review "
+            "found mishandled: a chain without `cites`, evidence shared between "
+            "chains (counted once), qualified assumption types, the operators "
+            "× ÷ −, `?`-suffixed ids, multi-digit tie order, band edges, and "
+            "defects in chains the conclusion does not reach; a ledger that "
+            "cannot be evaluated is dropped without ending the batch. Must-fail "
+            "controls stub the conjunction, sum K, swap Dempster in for the "
+            "cautious rule, through the ledger path with two different "
+            "reviewers too, and change the tie order by class and to string "
+            "order, each turning it red, and a roster lock catches a removed "
+            "control. It is a second implementation, independent of "
+            "CONF-PREREG's own; it makes no model call and runs no live agent, "
+            "and a pass proves the locked rules compute as written for the "
+            "ledger shapes its fixtures cover, not that the interval ranks right "
+            "answers above wrong ones."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
             "disclosed_bounds_anchors",
         ),
     ),

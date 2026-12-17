@@ -1,0 +1,291 @@
+{
+ "chains": {
+  "C1": {
+   "cites": [
+    "GT-9",
+    "GT-10"
+   ],
+   "steps": [
+    {
+     "id": "C1.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.3",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C2": {
+   "cites": [
+    "GT-3",
+    "GT-4",
+    "GT-5",
+    "GT-7",
+    "GT-9"
+   ],
+   "steps": [
+    {
+     "id": "C2.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.5",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C3": {
+   "cites": [
+    "GT-6",
+    "C2",
+    "A-10"
+   ],
+   "steps": [
+    {
+     "id": "C3.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.3",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C4": {
+   "cites": [
+    "GT-1",
+    "GT-2",
+    "C1",
+    "C3",
+    "GT-8",
+    "A-7"
+   ],
+   "steps": [
+    {
+     "id": "C4.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.4",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C5": {
+   "cites": [
+    "GT-1",
+    "GT-2",
+    "GT-5",
+    "GT-6",
+    "GT-7",
+    "GT-8",
+    "C1",
+    "C2"
+   ],
+   "steps": [
+    {
+     "id": "C5.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.5",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.6",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.7",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.8",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.9",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "open_rivals": 0,
+  "rests_on": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5"
+  ]
+ },
+ "inputs": {
+  "A-1": {
+   "kind": "assumption",
+   "type": "physical law"
+  },
+  "A-10": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-11": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-2": {
+   "kind": "assumption",
+   "type": "physical law"
+  },
+  "A-3": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-4": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-5": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-6": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-7": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-8": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-9": {
+   "kind": "assumption",
+   "type": "current constraint"
+  },
+  "GT-1": {
+   "kind": "user_stated"
+  },
+  "GT-10": {
+   "kind": "recalled"
+  },
+  "GT-2": {
+   "kind": "user_stated"
+  },
+  "GT-3": {
+   "kind": "user_stated"
+  },
+  "GT-4": {
+   "kind": "user_stated"
+  },
+  "GT-5": {
+   "kind": "user_stated"
+  },
+  "GT-6": {
+   "kind": "user_stated"
+  },
+  "GT-7": {
+   "kind": "recalled"
+  },
+  "GT-8": {
+   "kind": "recalled"
+  },
+  "GT-9": {
+   "kind": "recalled"
+  }
+ },
+ "provenance": {
+  "bad_stream_lines": 0,
+  "chains_without_block": 0,
+  "duplicate_blocks": 0,
+  "flag_crosstab": {
+   "flag_false|recalled": 2,
+   "flag_false|user_stated": 6,
+   "flag_true|recalled": 2
+  },
+  "gt_kinds": {
+   "read_at_source": 0,
+   "recalled": 4,
+   "user_stated": 6
+  },
+  "gt_line_missing": 0,
+  "ignored_blocks": 0,
+  "open_rivals": 0,
+  "steps_per_chain": {
+   "C1": 3,
+   "C2": 5,
+   "C3": 3,
+   "C4": 4,
+   "C5": 9
+  },
+  "unknown_assumption": []
+ },
+ "run_id": "easy-int-on-r1/car-fuel-decision"
+}

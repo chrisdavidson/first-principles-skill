@@ -1,0 +1,272 @@
+{
+ "chains": {
+  "C1": {
+   "cites": [
+    "GT-1",
+    "GT-2"
+   ],
+   "steps": [
+    {
+     "id": "C1.1",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C1.2",
+     "kind": "judged",
+     "rating": "DOES-NOT-SUPPORT"
+    },
+    {
+     "id": "C1.3",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C1.4",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    }
+   ]
+  },
+  "C2": {
+   "cites": [
+    "GT-4",
+    "GT-5",
+    "C1"
+   ],
+   "steps": [
+    {
+     "id": "C2.1",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C2.2",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C2.3",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C2.4",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    }
+   ]
+  },
+  "C3": {
+   "cites": [
+    "C1",
+    "GT-3",
+    "GT-4"
+   ],
+   "steps": [
+    {
+     "id": "C3.1",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C3.2",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C3.3",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C3.4",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C3.5",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    }
+   ]
+  },
+  "C4": {
+   "cites": [
+    "C3",
+    "C2",
+    "GT-6",
+    "A-6",
+    "A-8"
+   ],
+   "steps": [
+    {
+     "id": "C4.1",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C4.2",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C4.3",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C4.4",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C4.5",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    }
+   ]
+  },
+  "C5": {
+   "cites": [
+    "C4",
+    "GT-7"
+   ],
+   "steps": [
+    {
+     "id": "C5.1",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C5.2",
+     "kind": "judged",
+     "rating": "SUPPORTS"
+    },
+    {
+     "id": "C5.3",
+     "kind": "judged",
+     "rating": "DOES-NOT-SUPPORT"
+    },
+    {
+     "id": "C5.4",
+     "kind": "judged",
+     "rating": "DOES-NOT-SUPPORT"
+    },
+    {
+     "id": "C5.5",
+     "kind": "judged",
+     "rating": "UNDECIDABLE"
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "open_rivals": 0,
+  "rests_on": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5"
+  ]
+ },
+ "inputs": {
+  "A-1": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-2": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-3": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-4": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-5": {
+   "kind": "assumption",
+   "type": "physical law"
+  },
+  "A-6": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-7": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-8": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "GT-1": {
+   "kind": "read_at_source"
+  },
+  "GT-2": {
+   "kind": "read_at_source"
+  },
+  "GT-3": {
+   "kind": "user_stated"
+  },
+  "GT-4": {
+   "kind": "recalled"
+  },
+  "GT-5": {
+   "kind": "read_at_source"
+  },
+  "GT-6": {
+   "kind": "read_at_source"
+  },
+  "GT-7": {
+   "kind": "recalled"
+  }
+ },
+ "provenance": {
+  "bad_stream_lines": 0,
+  "chains_without_block": 0,
+  "duplicate_blocks": 0,
+  "flag_crosstab": {
+   "flag_false|read_at_source": 1,
+   "flag_false|recalled": 1,
+   "flag_false|user_stated": 1,
+   "flag_true|read_at_source": 3,
+   "flag_true|recalled": 1
+  },
+  "gt_kinds": {
+   "read_at_source": 4,
+   "recalled": 2,
+   "user_stated": 1
+  },
+  "gt_line_missing": 0,
+  "ignored_blocks": 0,
+  "open_rivals": 0,
+  "rater": {
+   "duplicate": 0,
+   "extra": 2,
+   "final": "ok",
+   "final_reason": null,
+   "missing": 0,
+   "steps": 23,
+   "unparseable": false,
+   "verdicts": {
+    "DOES-NOT-SUPPORT": 3,
+    "SUPPORTS": 19,
+    "UNDECIDABLE": 1
+   }
+  },
+  "steps_per_chain": {
+   "C1": 4,
+   "C2": 4,
+   "C3": 5,
+   "C4": 5,
+   "C5": 5
+  },
+  "unknown_assumption": []
+ },
+ "run_id": "rec6/marathon-pace"
+}

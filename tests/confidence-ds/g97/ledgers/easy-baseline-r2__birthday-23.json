@@ -1,0 +1,274 @@
+{
+ "chains": {
+  "C1": {
+   "cites": [
+    "GT-1",
+    "GT-2",
+    "GT-3",
+    "GT-7",
+    "A-8",
+    "A-9"
+   ],
+   "steps": [
+    {
+     "id": "C1.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.5",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.6",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.7",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C2": {
+   "cites": [
+    "GT-4",
+    "GT-5",
+    "C1",
+    "A-7"
+   ],
+   "steps": [
+    {
+     "id": "C2.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.4",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C3": {
+   "cites": [
+    "GT-8",
+    "GT-1",
+    "GT-6",
+    "GT-7",
+    "C1"
+   ],
+   "steps": [
+    {
+     "id": "C3.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.5",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C4": {
+   "cites": [
+    "GT-9",
+    "C1"
+   ],
+   "steps": [
+    {
+     "id": "C4.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C4.3",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C5": {
+   "cites": [
+    "GT-5",
+    "GT-10",
+    "C2"
+   ],
+   "steps": [
+    {
+     "id": "C5.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C5.4",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "open_rivals": 0,
+  "rests_on": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5"
+  ]
+ },
+ "inputs": {
+  "A-1": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-2": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-3": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-4": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-5": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-6": {
+   "kind": "assumption",
+   "type": "physical law"
+  },
+  "A-7": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-8": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-9": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "GT-1": {
+   "kind": "user_stated"
+  },
+  "GT-10": {
+   "kind": "recalled"
+  },
+  "GT-2": {
+   "kind": "user_stated"
+  },
+  "GT-3": {
+   "kind": "recalled"
+  },
+  "GT-4": {
+   "kind": "recalled"
+  },
+  "GT-5": {
+   "kind": "user_stated"
+  },
+  "GT-6": {
+   "kind": "recalled"
+  },
+  "GT-7": {
+   "kind": "read_at_source"
+  },
+  "GT-8": {
+   "kind": "read_at_source"
+  },
+  "GT-9": {
+   "kind": "recalled"
+  }
+ },
+ "provenance": {
+  "bad_stream_lines": 0,
+  "chains_without_block": 0,
+  "duplicate_blocks": 0,
+  "flag_crosstab": {
+   "flag_true|read_at_source": 2,
+   "flag_true|recalled": 5,
+   "flag_true|user_stated": 3
+  },
+  "gt_kinds": {
+   "read_at_source": 2,
+   "recalled": 5,
+   "user_stated": 3
+  },
+  "gt_line_missing": 0,
+  "ignored_blocks": 0,
+  "open_rivals": 0,
+  "steps_per_chain": {
+   "C1": 7,
+   "C2": 4,
+   "C3": 5,
+   "C4": 3,
+   "C5": 4
+  },
+  "unknown_assumption": []
+ },
+ "run_id": "easy-baseline-r2/birthday-23"
+}

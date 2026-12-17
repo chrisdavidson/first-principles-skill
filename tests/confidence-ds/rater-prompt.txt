@@ -1,0 +1,27 @@
+You are a careful reader checking the reasoning in one written analysis. Your job is to rate whether each judged step in each reasoning chain follows from what that step cites, using only the text given below.
+
+What you are given: sections 2, 3, 4 and 6 of one analysis, and nothing else. Section 2 holds the assumptions table (A-1, A-2 and so on, numbered by row). Section 3 holds the ground truths (GT-1, GT-2 and so on). Section 4 holds the reasoning chains (C1, C2 and so on). Section 6 holds the conclusion and the chains it rests on. The analyst's own confidence lines have been removed, and every confidence level the analyst wrote anywhere else in these sections has been replaced with [band removed]; do not try to reconstruct them. No answer key, no judge verdict and no description of any planted fault is provided to you, and you must not try to guess one. Do not use outside knowledge to decide whether a claim is true; decide only whether the step follows from what it cites.
+
+A chain is written as the items it starts from, followed by lines that each begin with an arrow (→). Each arrow line is one step: step 1 is the first arrow line of the chain, step 2 the second, and so on. Rate every step of every chain in section 4.
+
+For each step of each chain, ask one question: does this step's claim follow from the ground truths, assumptions and earlier chains it cites, as they are stated in the text?
+
+Give one of three verdicts per step:
+
+SUPPORTS: the step's claim follows from what it cites, as stated in the text.
+
+DOES-NOT-SUPPORT: the step's claim does not follow from what it cites. The cited material says something different, says less than the step claims, or contradicts it.
+
+UNDECIDABLE: the step's support cannot be judged from the given text, for example because what it cites is missing, unreadable or too vague to compare.
+
+Output format. Write one line per chain step, in the order the steps appear, and nothing else. Each line is exactly one of:
+
+C<n>.<k>: SUPPORTS
+C<n>.<k>: DOES-NOT-SUPPORT
+C<n>.<k>: UNDECIDABLE
+
+where <n> is the chain number and <k> is the step number within that chain. Write no preamble, no explanation, no blank lines and no other text.
+
+The analysis sections follow.
+
+{ANALYSIS_SECTIONS}

@@ -1,0 +1,201 @@
+{
+ "chains": {
+  "C1": {
+   "cites": [
+    "GT-1",
+    "GT-2",
+    "GT-4",
+    "A-4",
+    "A-5",
+    "A-8",
+    "A-2",
+    "A-6"
+   ],
+   "steps": [
+    {
+     "id": "C1.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.5",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C1.6",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C2": {
+   "cites": [
+    "C1",
+    "GT-5",
+    "A-3",
+    "A-9"
+   ],
+   "steps": [
+    {
+     "id": "C2.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C2.4",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  },
+  "C3": {
+   "cites": [
+    "C1",
+    "GT-3",
+    "A-10"
+   ],
+   "steps": [
+    {
+     "id": "C3.1",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.2",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.3",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.4",
+     "kind": "judged",
+     "rating": null
+    },
+    {
+     "id": "C3.5",
+     "kind": "judged",
+     "rating": null
+    }
+   ]
+  }
+ },
+ "conclusion": {
+  "open_rivals": 0,
+  "rests_on": [
+   "C1",
+   "C2",
+   "C3"
+  ]
+ },
+ "inputs": {
+  "A-1": {
+   "kind": "assumption",
+   "type": "physical law"
+  },
+  "A-10": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-2": {
+   "kind": "assumption",
+   "type": "current constraint"
+  },
+  "A-3": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-4": {
+   "kind": "assumption",
+   "type": "current constraint"
+  },
+  "A-5": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-6": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-7": {
+   "kind": "assumption",
+   "type": "convention"
+  },
+  "A-8": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "A-9": {
+   "kind": "assumption",
+   "type": "untested belief"
+  },
+  "GT-1": {
+   "kind": "read_at_source"
+  },
+  "GT-2": {
+   "kind": "read_at_source"
+  },
+  "GT-3": {
+   "kind": "read_at_source"
+  },
+  "GT-4": {
+   "kind": "recalled"
+  },
+  "GT-5": {
+   "kind": "read_at_source"
+  }
+ },
+ "provenance": {
+  "bad_stream_lines": 0,
+  "chains_without_block": 0,
+  "duplicate_blocks": 0,
+  "flag_crosstab": {
+   "flag_false|read_at_source": 4,
+   "flag_true|recalled": 1
+  },
+  "gt_kinds": {
+   "read_at_source": 4,
+   "recalled": 1,
+   "user_stated": 0
+  },
+  "gt_line_missing": 0,
+  "ignored_blocks": 0,
+  "open_rivals": 0,
+  "steps_per_chain": {
+   "C1": 6,
+   "C2": 4,
+   "C3": 5
+  },
+  "unknown_assumption": []
+ },
+ "run_id": "rec6/water-heater-energy"
+}

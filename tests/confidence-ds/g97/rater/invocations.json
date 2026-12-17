@@ -1,0 +1,186 @@
+{
+ "calls": [
+  {
+   "at": "2026-12-16T23:31:25Z",
+   "attempt": 1,
+   "run_id": "baseline/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:31:47Z",
+   "attempt": 1,
+   "run_id": "easy-baseline-r2/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:31:59Z",
+   "attempt": 1,
+   "run_id": "easy-baseline-r3/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:32:01Z",
+   "attempt": 1,
+   "run_id": "easy-int-off-r1/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:32:15Z",
+   "attempt": 1,
+   "run_id": "easy-int-off-r2/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:32:18Z",
+   "attempt": 1,
+   "run_id": "easy-int-off-r3/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:32:30Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r1/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:32:47Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r1/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:32:56Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r2/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:32:58Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r2/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:33:10Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r3/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:33:26Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r3/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:33:34Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r4/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:33:46Z",
+   "attempt": 1,
+   "run_id": "hard-baseline-r4/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:33:58Z",
+   "attempt": 1,
+   "run_id": "hard-int-off-r1/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:34:01Z",
+   "attempt": 1,
+   "run_id": "hard-int-off-r1/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:34:14Z",
+   "attempt": 1,
+   "run_id": "hard-int-off-r2/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:34:26Z",
+   "attempt": 1,
+   "run_id": "hard-int-off-r2/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:34:28Z",
+   "attempt": 1,
+   "run_id": "hard-int-off-r3/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:34:36Z",
+   "attempt": 1,
+   "run_id": "hard-int-off-r3/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:34:50Z",
+   "attempt": 1,
+   "run_id": "hard-int-on-r1/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:35:02Z",
+   "attempt": 1,
+   "run_id": "hard-int-on-r1/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:35:20Z",
+   "attempt": 1,
+   "run_id": "hard-int-on-r2/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:35:22Z",
+   "attempt": 1,
+   "run_id": "hard-int-on-r2/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:35:33Z",
+   "attempt": 1,
+   "run_id": "hard-int-on-r3/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:35:44Z",
+   "attempt": 1,
+   "run_id": "hard-int-on-r3/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:35:54Z",
+   "attempt": 1,
+   "run_id": "hard-rec2/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:36:07Z",
+   "attempt": 1,
+   "run_id": "hard-rec2/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:36:16Z",
+   "attempt": 1,
+   "run_id": "hard-rec6/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:36:25Z",
+   "attempt": 1,
+   "run_id": "hard-rec6/h-vendor-tco-table"
+  },
+  {
+   "at": "2026-12-16T23:36:33Z",
+   "attempt": 1,
+   "run_id": "rec2/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:36:48Z",
+   "attempt": 1,
+   "run_id": "rec3/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:36:59Z",
+   "attempt": 1,
+   "run_id": "rec6/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:37:01Z",
+   "attempt": 1,
+   "run_id": "rr-easy-int-on-r1/marathon-pace"
+  },
+  {
+   "at": "2026-12-16T23:37:23Z",
+   "attempt": 1,
+   "run_id": "rr-hard-rec3/h-coffee-cart"
+  },
+  {
+   "at": "2026-12-16T23:37:36Z",
+   "attempt": 1,
+   "run_id": "rr-hard-rec3/h-vendor-tco-table"
+  }
+ ],
+ "cap": 45,
+ "count": 36
+}
