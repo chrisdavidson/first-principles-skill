@@ -33,3 +33,36 @@ before mutation 1 was run, because the planned cases alone could not tell the tw
 | S2 | Counter.take: never refuses (`if False:`) | S2 | 1 | 0 |
 | C6 | c2_band: the minimum with B0 removed | C6 | 1 | 0 |
 | R1 | self_test: the S5 control call removed | R1 | 1 | 0 |
+
+## scripts/conf-pilot-stop.py
+
+V1 carries one vector of its own, `spent_differs` (80 runs, 32 wrong in 22 problems, 200 runs
+spent, expected stop), beside the locked pilot vectors: every locked vector spends exactly its own
+runs, so without it mutation 4 below could not turn V1 red.
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| V2 | pilot_counts: wrong-bearing problems counted as wrong runs (`len(wrong)`) | V1, V2 | 1 | 0 |
+| V3 | pilot_counts: abandoned entries left out of n_runs | V3 | 1 | 0 |
+| V4 | pilot_counts: void entries added to n_runs | V4 | 1 | 0 |
+| V1 | pilot_counts: runs spent read as the pilot's own finished entries instead of runs_spent_total | V1, V4 | 1 | 0 |
+| V7 | project_cost: averages every completed entry instead of the first three by order | V7 | 1 | 0 |
+| R1 | self_test: the V6 control call removed | R1 | 1 | 0 |
+
+## scripts/conf-pilot.py
+
+Mutation 6 was first tried as removing `th.start()`; that crashed the self-test (joining a thread
+never started) rather than turning a control red, so it was redone as the row below, which
+disables the watcher's poll while keeping the thread.
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| K1 | Counter.take: never refuses (`if False:`) | K1 | 1 | 0 |
+| A1 | build_env: `FP_REVIEW=on` no longer set | A1 | 1 | 0 |
+| A1 | BG_WAIT_CEILING_MS set to `"0"` | A1 | 1 | 0 |
+| V2 | classify: a background-wait cut-off classified complete | V2 | 1 | 0 |
+| V1 | Counter.finish: a usage-limit void refunded to the counter | V1 | 1 | 0 |
+| N1 | launch: the watcher thread's snapshot poll removed (only the final poll after exit remains) | N1, C2 | 1 | 0 |
+| P1 | ordered_entries: problem-major order instead of round-major | P1 | 1 | 0 |
+| F1 | cmd_run: preflight skipped (`bad = []`) | F1 | 1 | 0 |
+| R1 | self_test: the S2 control call removed | R1 | 1 | 0 |

@@ -147,3 +147,30 @@ the coffee-cart lease break-even and the monthly-to-annual churn table.
 | PS-33 | 1 | 1.8288 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: fathom = 1.8288 m (6 ft) |
 
 PS-22 (a trap, not a planted premise) uses the avoirdupois pound, 0.45359237 kg exactly (NIST SP 811).
+
+## Running (part 2, not approved)
+
+Nothing below has been run. Running it spends agent runs and model calls, which need the user's
+approval; the commands are listed so that approval can name them exactly. Runs land under
+`.claude/confidence-pilot/` (gitignored). The pilot ceiling (`ceiling.phase103`) is counted over
+every pilot attempt together; whether a re-pilot gets an allotment of its own is an open question
+for the user, and the driver does not decide it.
+
+```sh
+python3 scripts/conf-pilot.py plan --stage pilot --attempt <N>
+python3 scripts/conf-pilot.py run --stage-dir .claude/confidence-pilot/pilot-a<N> --limit 3   # cost check
+python3 scripts/conf-pilot.py collect --stage-dir .claude/confidence-pilot/pilot-a<N>
+python3 scripts/conf-pilot-stop.py evaluate --collected .claude/confidence-pilot/pilot-a<N>/collected.json --allow-partial
+python3 scripts/conf-pilot.py run --stage-dir .claude/confidence-pilot/pilot-a<N>             # resumes
+python3 scripts/conf-pilot.py collect --stage-dir .claude/confidence-pilot/pilot-a<N>
+python3 scripts/conf-pilot-stop.py evaluate --collected .claude/confidence-pilot/pilot-a<N>/collected.json
+python3 scripts/conf-pilot-signals.py c2-check --collected <collected.json> --out <dir> --claude claude
+python3 scripts/conf-pilot-signals.py c2-score --collected <collected.json> --out <dir>
+```
+
+`run` refuses to start unless the four tooling self-tests pass, holds a lock, takes a persisted
+counter before every attempt (refusing at the stage ceiling and at `ceiling.total`), and exits 3 on
+a usage limit; re-running the same command resumes. A `collect` before the run finishes lists the
+unfinished entries as pending, and `evaluate` then needs `--allow-partial`, giving a provisional
+verdict. The cost projection does not include the reviewer's calls (FP_REVIEW=on) or the C2 check
+calls.
