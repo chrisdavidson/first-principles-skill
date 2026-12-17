@@ -32,6 +32,9 @@ Controls:
       lock rewritten to match, and B1 or B2 must fail each time; a leaf edited without rewriting
       the lock must fail A1; a deleted binding row must fail B1.
   G1  With the Clopper-Pearson function replaced by a stub returning (0, 1), E1 fails.
+  L2  Amendment A-1: DRIVER_SHA256 and SELECTION_SHA256 equal scripts/conf-fault.py and
+      tests/confidence-fault/selection.json; a temp-copy leg edits a single byte of each and
+      requires L2 to fail.
   R1  The controls that ran equal a separately written roster lock.
 
 A pass proves the numbers, rules and named code are the committed ones and that the statistics
@@ -69,9 +72,10 @@ _CONTROL_IDS = (
     "E2-decision-vectors",
     "F1-locked-constant-mutation",
     "G1-stub-detected",
+    "L2-driver-and-selection-locked",
     "R1-roster-complete",
 )
-_ROSTER_LOCK = ("A1-prereg-json-sha", "L1-locked-files", "B1-tables-equal-json", "B2-prose-pins", "B3-no-unpinned-number", "K1-constants-agree", "E1-reference-vectors", "E2-decision-vectors", "F1-locked-constant-mutation", "G1-stub-detected", "R1-roster-complete")  # fmt: skip
+_ROSTER_LOCK = ("A1-prereg-json-sha", "L1-locked-files", "B1-tables-equal-json", "B2-prose-pins", "B3-no-unpinned-number", "K1-constants-agree", "E1-reference-vectors", "E2-decision-vectors", "F1-locked-constant-mutation", "G1-stub-detected", "L2-driver-and-selection-locked", "R1-roster-complete")  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -83,6 +87,8 @@ class Paths:
     guard: Path = REPO_ROOT / "first-principles" / "hooks" / "delivery-guard.py"
     c2_prompt: Path = REPO_ROOT / "tests" / "confidence-independent" / "c2-check-prompt.txt"
     indep_doc: Path = REPO_ROOT / "docs" / "confidence-independent-preregistration.md"
+    driver: Path = REPO_ROOT / "scripts" / "conf-fault.py"
+    selection: Path = REPO_ROOT / "tests" / "confidence-fault" / "selection.json"
 
 
 # ---------------------------------------------------------------------------
@@ -533,7 +539,7 @@ def check_e2(p: Paths, rule=verdict) -> list[str]:
 
 def _copy_all(p: Paths, tmp: Path) -> Paths:
     out = {}
-    for f in ("doc", "prereg", "injector", "verifier", "guard", "c2_prompt", "indep_doc"):
+    for f in ("doc", "prereg", "injector", "verifier", "guard", "c2_prompt", "indep_doc", "driver", "selection"):
         src = Path(getattr(p, f))
         dst = tmp / f / src.name
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -599,6 +605,30 @@ def check_f1(p: Paths) -> list[str]:
         tp.doc.write_text("\n".join(lines), encoding="utf-8")
         if not check_b1(tp):
             probs.append("deleting the pass.detection_min binding row was not caught by B1")
+    return probs
+
+
+def check_l2(p: Paths) -> list[str]:
+    """Amendment A-1: the driver and the selection hash to their locked values."""
+    lv = locked_values(Path(p.doc).read_text(encoding="utf-8"))
+    probs = []
+    for key, path in (("DRIVER_SHA256", p.driver), ("SELECTION_SHA256", p.selection)):
+        if lv.get(key) != sha256_file(path):
+            probs.append(f"{key} does not match {Path(path).name}")
+    return probs
+
+
+def check_l2_legs(p: Paths) -> list[str]:
+    probs = []
+    with tempfile.TemporaryDirectory() as td:
+        for f in ("driver", "selection"):
+            tp = _copy_all(p, Path(td) / f)
+            path = Path(getattr(tp, f))
+            data = bytearray(path.read_bytes())
+            data[len(data) // 2] = (data[len(data) // 2] + 1) % 256 or 1
+            path.write_bytes(bytes(data))
+            if not check_l2(tp):
+                probs.append(f"a one-byte edit of {f} was not caught by L2")
     return probs
 
 
@@ -677,6 +707,7 @@ def self_test(p: Paths = Paths()) -> int:
     check("E2-decision-vectors", check_e2(p))
     check("F1-locked-constant-mutation", check_f1(p))
     check("G1-stub-detected", [] if check_e1(p, cp=lambda x, n, lvl: (Fraction(0), Fraction(1))) else ["a stub Clopper-Pearson passed E1"])
+    check("L2-driver-and-selection-locked", check_l2(p) + check_l2_legs(p))
     check("R1-roster-complete", [] if tuple(ran) + ("R1-roster-complete",) == _ROSTER_LOCK and _CONTROL_IDS == _ROSTER_LOCK else [f"ran {ran}"])
     if tuple(ran) != _ROSTER_LOCK:
         print(f"FAIL R1-roster-complete: the controls that ran, {ran}, differ from the roster lock")
@@ -686,7 +717,15 @@ def self_test(p: Paths = Paths()) -> int:
 
 
 def describe() -> dict:
-    return {"script": "scripts/check-confidence-fault-prereg.py", "gate": "CONF-PREREG3", "control_ids": list(_CONTROL_IDS), "control_count": len(_CONTROL_IDS)}
+    return {
+        "control_ids": list(_CONTROL_IDS),
+        "control_count": len(_CONTROL_IDS),
+        "registered_surfaces": ["docs/confidence-fault-preregistration.md", "tests/confidence-fault/prereg.json"],
+        "disclosed_bounds_anchors": [
+            "it makes no model call",
+            "a pass proves the numbers, rules and named code are the committed ones, not that any checker detects a fault",
+        ],
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

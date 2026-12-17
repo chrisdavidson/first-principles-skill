@@ -99,9 +99,10 @@ _CONTROL_IDS = (
     "V2-decision-vectors",
     "V3-evaluate",
     "X1-stub-only",
+    "X2-companion-self-tests",
     "R1-roster-complete",
 )
-_ROSTER_LOCK = ("S1-selection-rule", "S2-selection-stops", "B1-item-ids-and-order", "B2-smoke-pairs", "L1-leak-control", "W1-flag-rule", "W2-review-votes", "W3-json-argv-and-cost", "W4-c3-model", "W5-c2-item", "E1-run-counts-resume", "E2-cap-refuses", "E3-lock-refuses", "E4-usage-limit", "E5-main-gate", "E6-preflight", "E7-smoke-report", "E8-c2-run", "V1-reference-vectors", "V2-decision-vectors", "V3-evaluate", "X1-stub-only", "R1-roster-complete")  # fmt: skip
+_ROSTER_LOCK = ("S1-selection-rule", "S2-selection-stops", "B1-item-ids-and-order", "B2-smoke-pairs", "L1-leak-control", "W1-flag-rule", "W2-review-votes", "W3-json-argv-and-cost", "W4-c3-model", "W5-c2-item", "E1-run-counts-resume", "E2-cap-refuses", "E3-lock-refuses", "E4-usage-limit", "E5-main-gate", "E6-preflight", "E7-smoke-report", "E8-c2-run", "V1-reference-vectors", "V2-decision-vectors", "V3-evaluate", "X1-stub-only", "X2-companion-self-tests", "R1-roster-complete")  # fmt: skip
 
 
 def _sha(s: str) -> str:
@@ -1649,6 +1650,14 @@ def self_test() -> int:
         check("X1-stub-only", probs)
     os.environ.pop("STUB_LOG", None)
     os.environ.pop("STUB_MODE", None)
+
+    # X2: the injector's and the verifier's own self-tests, so this one gate covers all three scripts.
+    probs = []
+    for path in (INJ_PATH, VER_PATH):
+        p = subprocess.run([sys.executable, str(path), "--self-test"], capture_output=True, text=True, check=False)
+        if p.returncode != 0:
+            probs.append(f"{path.name} --self-test exited {p.returncode}")
+    check("X2-companion-self-tests", probs)
 
     check("R1-roster-complete", [] if tuple(ran) + ("R1-roster-complete",) == _ROSTER_LOCK and _CONTROL_IDS == _ROSTER_LOCK else [f"ran {ran}"])
     if tuple(ran) != _ROSTER_LOCK:

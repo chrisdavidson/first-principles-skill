@@ -58,3 +58,13 @@ Each mutation edits `scripts/conf-fault.py` in place, runs `python3 scripts/conf
 | 6 | `scripts/conf-fault.py` | clause 4 switched to reading (a) | V2-decision-vectors | 1 | 0 | identical |
 | 7 | `scripts/conf-fault.py` | dropped pairs counted as not flagged instead of dropped | V3-evaluate | 1 | 0 | identical |
 | 8 | `scripts/conf-fault.py` | the stub argv[0] assertion removed | X1-stub-only | 1 | 0 | identical |
+
+## Amendment A-1 (plan 104-07)
+
+Row 1 edits the injector and runs `python3 scripts/conf-fault.py --self-test` (CONF-FAULT runs the injector and verifier self-tests as control X2); rows 2 and 3 edit the checker and run `python3 scripts/check-confidence-fault-prereg.py --self-test`. Each file is restored from a copy and the self-test re-run.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `scripts/conf-fault-inject.py` | an injector control made to fail (clean_copy appends a space); read through CONF-FAULT | E6-preflight, X2-companion-self-tests | 1 | 0 | identical |
+| 2 | `scripts/check-confidence-fault-prereg.py` | L2's comparison made `if False:` | L2-driver-and-selection-locked | 1 | 0 | identical |
+| 3 | `scripts/check-confidence-fault-prereg.py` | the L2 call removed | R1-roster-complete | 1 | 0 | identical |

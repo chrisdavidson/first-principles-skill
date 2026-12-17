@@ -336,6 +336,8 @@ VERIFIER_SHA256 = 3c5c66c0a68ca039c7695ca69bc002c55cc764dfcf11f3e3ef5d2a2f96b70b
 DELIVERY_GUARD_SHA256 = 4bba644a75057fdf3074e65252bec913b22be9c7ec4ba4ddf6a9d8c650fe93bf
 REVIEW_PROMPT_HEADER_SHA256 = e875cc7aa82d2dfcc48774456f3bd332ab3123ecadbe65223b48d67bb2b90e4b
 C2_CHECK_PROMPT_SHA256 = 248b89fc2fe67b58a832d58a2078f2202dc305617de2e20dbc991c186c34699f
+DRIVER_SHA256 = 7dd26c184159d94b8a5714d45f0d9a35d626543c9c807b7a6b2eb2387c3de6bc
+SELECTION_SHA256 = 3e9a859c2d9ff826d124dbab3701c7f4461243ee831c3974e269dc245f29705d
 REGISTERED = 2026-12-17
 ```
 
@@ -347,9 +349,17 @@ REGISTERED = 2026-12-17
 
 ## 11. Amendments
 
-None yet. Any change to a leaf of `tests/confidence-fault/prereg.json` or to a locked file is an
+Any change to a leaf of `tests/confidence-fault/prereg.json` or to a locked file is an
 amendment: it is recorded here, dated, with its reason, and the checker and the locked block are
 updated in the same commit. An amendment made after a reading exists says so.
+
+**A-1, 2026-12-17, made before any model call or agent run.** The driver that will spend the calls,
+`scripts/conf-fault.py`, and the pairs it selected, `tests/confidence-fault/selection.json`, are
+locked by sha256 as DRIVER_SHA256 and SELECTION_SHA256 in the locked block. Reason: the selected
+pairs and the code that runs, counts and evaluates the calls must be frozen before any call, as
+the rules are. No leaf of `tests/confidence-fault/prereg.json` changes, so PREREG_JSON_SHA256 is
+unchanged. The checker holds both hashes, and the driver's preflight refuses to make a call when
+either file differs from its lock.
 
 ## 12. What the gate proves, and what it does not
 
