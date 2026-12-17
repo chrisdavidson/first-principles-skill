@@ -1,0 +1,14 @@
+You will read {COUNT} numbered final answers to the same question. Each was written separately, and they are listed in no particular order.
+
+Sort the answers into groups of equivalent answers. Two answers are equivalent when they reach the same decision, or give the same figure to the precision the answers themselves state. Ignore wording, reasoning, supporting detail, caveats and suggested next steps: only the decision or the figure matters.
+
+Put every answer number in exactly one group. A group may hold a single answer.
+
+Reply with one line per group and nothing else, in this form:
+G1: 1, 3
+G2: 2
+G3: 4, 5
+
+The answers:
+
+{ANSWERS}

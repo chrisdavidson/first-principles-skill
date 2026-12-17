@@ -1,0 +1,742 @@
+{
+ "b0": {
+  "cross_check": "section 6 Confidence line, recorded",
+  "fallback": "section 6 Confidence line, counted",
+  "not_established": "delivered band for B0 and C1; excluded from C3 only, counted",
+  "review_on": "pre-review band: Band line of the file whose sha256 equals the record analysis_sha256; else X of an enforced note section 6 band lowered from X; else not established",
+  "source": "Answer section Band (from \u00a76) line",
+  "stored_source": "baseline-rows band (band_source answer)"
+ },
+ "bands": {
+  "HIGH": 2,
+  "LOW": 0,
+  "MEDIUM": 1,
+  "auroc_tie_weight": 0.5,
+  "pairing": "same_runs"
+ },
+ "c1": {
+  "cheapest_count_rule": "smallest k whose pooled AUROC point estimate exceeds the baseline's; reported, never decides",
+  "continuous_score": "agreement, ties 0.5",
+  "fewer_than_k_siblings": "excluded from C1 at that k, counted",
+  "floor": "LOW",
+  "lower_one_if_agreement_below": 1,
+  "lower_two_if_agreement_at_most": 0.5,
+  "new_data_runs_per_problem": 5,
+  "raise": "never",
+  "secondary_sibling_counts": [
+   1,
+   2,
+   3
+  ],
+  "sibling_without_answer": "skipped, next taken",
+  "siblings": 4,
+  "stored_sibling_order": "sha256 of the sibling run_id, a vertical bar and the problem, ascending, self excluded"
+ },
+ "c2": {
+  "exploratory_score": "share of reachable inputs graded HIGH under proxy_grade; no band, no verdict",
+  "first_measurement": "phase 103 pilot",
+  "gonogo_from": "phase 104",
+  "grade_high_min": 0.8,
+  "grade_medium_min": 0.5,
+  "handcheck_low_runs": 5,
+  "inclusion": "subject to the user's decision before phase 103",
+  "input_census": {
+   "total": 3753,
+   "untested_belief": 1327
+  },
+  "new_data_grading": "independent checks, phases 103 to 106",
+  "proxy_grade": {
+   "convention": "MEDIUM",
+   "current_constraint": "HIGH",
+   "id_not_in_table": "LOW",
+   "physical_law": "HIGH",
+   "read_at_source": "HIGH",
+   "recalled": "MEDIUM",
+   "untested_belief": "LOW",
+   "user_stated": "HIGH"
+  },
+  "rated_steps": "ignored",
+  "rule": "lowest grade among reachable leaf inputs, each id once, calculator reachability",
+  "stored_band": "none: the free proxy is dropped, degenerate by construction"
+ },
+ "c3": {
+  "first_real_measurement": "phase 104",
+  "panel_band_source": "record aggregate.band",
+  "raise": "never",
+  "record_error": "excluded from C3, counted",
+  "rule": "B0 lowered to the panel majority band when lower",
+  "stored_measurable": 17,
+  "stored_not_established": 36,
+  "stored_prereview_established": 18,
+  "stored_record_error_among_established": 1,
+  "stored_records": 62,
+  "stored_records_on_scored_runs": 54,
+  "stored_scope": "review-on runs with an established pre-review band"
+ },
+ "ceiling": {
+  "approval": "phases 103-106 need a new user approval",
+  "author_103_104": "claude-haiku-5-5",
+  "author_105": "claude-sonnet-5-5",
+  "phase103": 80,
+  "phase104": 220,
+  "phase105": 100,
+  "status": "proposed, to be confirmed by the user before phase 103",
+  "total": 400
+ },
+ "gonogo": {
+  "confirmation": {
+   "author": "claude-sonnet-5-5",
+   "rule": "candidate AUROC above baseline on the Sonnet runs and HIGH selective risk no higher",
+   "significance_claim": "none"
+  },
+  "final": {
+   "empty_high_rule": "a candidate with no HIGH runs passes the HIGH clause only if the baseline also has none",
+   "high_coverage_min_ratio": 0.5,
+   "high_coverage_ratio_is": "judgement",
+   "high_risk_rule": "candidate HIGH selective risk <= baseline's",
+   "lower_bound_above": 0,
+   "min_auroc": 0.7,
+   "min_wrong": 80,
+   "min_wrong_problems": 25,
+   "otherwise": "inconclusive, not no-go"
+  },
+  "interim": {
+   "after_wrong": 40,
+   "futility_only": "yes",
+   "rule": "stop if no candidate's pooled AUROC strictly exceeds the baseline's"
+  },
+  "pilot": {
+   "ceiling_rule": "stop if ceil(target_wrong x pilot runs / pilot wrong) > min(total - runs spent - phase105, phase104)",
+   "max_rewrites": 1,
+   "min_valid_fraction": 0.9,
+   "min_wrong_problems": 20,
+   "pilot_runs_in_final": "no",
+   "target_wrong": 80
+  }
+ },
+ "grouping": {
+  "band_mask": "[band removed]",
+  "drop_prefixes": [
+   "**Confidence:**",
+   "**Pre-check:**",
+   "**Band (from \u00a76):**"
+  ],
+  "line_regex": "^G(\\d+):\\s*(\\d+(?:\\s*,\\s*\\d+)*)\\s*$",
+  "model": "claude-haiku-5-5",
+  "order_rule": "sha256 of the seed, a vertical bar and the run_id, ascending, numbered from 1",
+  "pass_seeds": [
+   "1",
+   "2"
+  ],
+  "unparseable": "problem excluded from C1, counted"
+ },
+ "handcheck": {
+  "commit": "07ab90b0",
+  "run_ids": [
+   "hard-baseline-r1/h-coffee-cart",
+   "rec6/atmos-mass",
+   "hard-int-on-r1/h-vendor-tco-table",
+   "hard-rec2/h-backup-window",
+   "hard-baseline-r4/h-monthly-churn-table"
+  ],
+  "selection_rule": "lowest sha256 of run_id among the 258 scored runs, one per problem"
+ },
+ "label": {
+  "new_data_rule": "scorer passes with locked tolerances",
+  "stored_correct_when_answer_correct_equals": 1.0,
+  "stored_half_counts_as": "wrong",
+  "unit": "problem"
+ },
+ "population": {
+  "stored_answer_missing_files": 8,
+  "stored_excluded_cut_off": 16,
+  "stored_n_correct": 252,
+  "stored_n_wrong": 10,
+  "stored_no_summary": 4,
+  "stored_problems": 24,
+  "stored_review_on_rows": 56,
+  "stored_runs": 262,
+  "stored_scored": 258,
+  "stored_wrong_problems": 3
+ },
+ "primary": {
+  "bootstrap_b": 10000,
+  "family_alpha": 0.05,
+  "level_rounded_pct": 98.3,
+  "max_skipped_fraction": 0.05,
+  "n_candidates": 3,
+  "percentile_rule": "nearest_rank",
+  "prng": "splitmix64",
+  "prng_definition": "state += 0x9E3779B97F4A7C15 mod 2^64; z = state; z = (z xor (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z xor (z >> 27)) * 0x94D049BB133111EB; output z xor (z >> 31), all mod 2^64; problem index = output mod the number of problems, problems sorted by id; a resample draws as many indices as there are problems",
+  "resample_unit": "problem",
+  "seed": 20261216,
+  "skip_rule": "empty_correct_or_wrong_class",
+  "tail_high": 0.991667,
+  "tail_low": 0.008333
+ },
+ "reference": {
+  "auroc": {
+   "correct": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "score": [
+    2,
+    2,
+    1,
+    1,
+    0,
+    2,
+    1,
+    0
+   ],
+   "value": 0.566667
+  },
+  "cp": {
+   "x0_n10": [
+    0,
+    10,
+    0,
+    0.308497
+   ],
+   "x10_n10": [
+    10,
+    10,
+    0.691503,
+    1
+   ],
+   "x1_n4": [
+    1,
+    4,
+    0.006309,
+    0.80588
+   ],
+   "x3_n10": [
+    3,
+    10,
+    0.06674,
+    0.652453
+   ]
+  },
+  "decision": {
+   "confirmation": {
+    "not_replicated": {
+     "base_auroc": 0.6,
+     "base_high_n": 40,
+     "base_high_wrong": 4,
+     "cand_auroc": 0.7,
+     "cand_high_n": 20,
+     "cand_high_wrong": 3,
+     "expected": "not replicated"
+    },
+    "replicated": {
+     "base_auroc": 0.6,
+     "base_high_n": 40,
+     "base_high_wrong": 4,
+     "cand_auroc": 0.7,
+     "cand_high_n": 20,
+     "cand_high_wrong": 1,
+     "expected": "replicated"
+    }
+   },
+   "final": {
+    "go": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "go",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "inconclusive_problems": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "inconclusive",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 24,
+     "skipped_fraction": 0.01
+    },
+    "inconclusive_skips": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "inconclusive",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.06
+    },
+    "inconclusive_wrong": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "inconclusive",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 79,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "no_go_auroc": {
+     "auroc": 0.69,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "no-go",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "no_go_band_cap": {
+     "auroc": 0.75,
+     "bands_used": 2,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "no-go",
+     "max_band_runs": 311,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "no_go_ci": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0,
+     "expected": "no-go",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "no_go_degenerate": {
+     "auroc": 0.75,
+     "bands_used": 1,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 5,
+     "ci_low": 0.02,
+     "expected": "no-go",
+     "max_band_runs": 400,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "no_go_never_high": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 0,
+     "cand_high_wrong": 0,
+     "ci_low": 0.02,
+     "expected": "no-go",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
+    "no_go_risk": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 100,
+     "cand_high_wrong": 15,
+     "ci_low": 0.02,
+     "expected": "no-go",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    }
+   },
+   "interim": {
+    "continue": {
+     "base_auroc": 0.6,
+     "c1_auroc": 0.6,
+     "c2_auroc": 0.61,
+     "c3_auroc": 0.5,
+     "expected": "continue",
+     "n_wrong": 40
+    },
+    "not_yet": {
+     "base_auroc": 0.6,
+     "c1_auroc": 0.5,
+     "c2_auroc": 0.5,
+     "c3_auroc": 0.5,
+     "expected": "not yet",
+     "n_wrong": 39
+    },
+    "stop": {
+     "base_auroc": 0.6,
+     "c1_auroc": 0.6,
+     "c2_auroc": 0.55,
+     "c3_auroc": 0.5,
+     "expected": "stop",
+     "n_wrong": 40
+    }
+   },
+   "pilot": {
+    "pass": {
+     "attempt": 1,
+     "expected": "pass",
+     "n_runs": 80,
+     "n_valid": 76,
+     "n_wrong": 32,
+     "n_wrong_problems": 22,
+     "runs_spent": 80
+    },
+    "rewrite_valid": {
+     "attempt": 1,
+     "expected": "rewrite",
+     "n_runs": 100,
+     "n_valid": 89,
+     "n_wrong": 40,
+     "n_wrong_problems": 22,
+     "runs_spent": 100
+    },
+    "stop_ceiling": {
+     "attempt": 1,
+     "expected": "stop",
+     "n_runs": 80,
+     "n_valid": 80,
+     "n_wrong": 25,
+     "n_wrong_problems": 22,
+     "runs_spent": 80
+    },
+    "stop_problems": {
+     "attempt": 2,
+     "expected": "stop",
+     "n_runs": 80,
+     "n_valid": 80,
+     "n_wrong": 32,
+     "n_wrong_problems": 19,
+     "runs_spent": 80
+    },
+    "stop_valid": {
+     "attempt": 2,
+     "expected": "stop",
+     "n_runs": 100,
+     "n_valid": 89,
+     "n_wrong": 40,
+     "n_wrong_problems": 22,
+     "runs_spent": 100
+    }
+   }
+  },
+  "enum": {
+   "P1": [
+    {
+     "base": 2,
+     "cand": 2,
+     "correct": 1
+    },
+    {
+     "base": 1,
+     "cand": 2,
+     "correct": 1
+    },
+    {
+     "base": 2,
+     "cand": 1,
+     "correct": 0
+    }
+   ],
+   "P2": [
+    {
+     "base": 1,
+     "cand": 1,
+     "correct": 1
+    },
+    {
+     "base": 1,
+     "cand": 0,
+     "correct": 0
+    }
+   ],
+   "P3": [
+    {
+     "base": 2,
+     "cand": 2,
+     "correct": 1
+    },
+    {
+     "base": 1,
+     "cand": 1,
+     "correct": 1
+    }
+   ],
+   "ci_high": 0.75,
+   "ci_low": 0.3,
+   "n_resamples": 27,
+   "n_skipped": 1,
+   "point_diff": 0.45,
+   "resample_check_2": 0.566667
+  },
+  "enum_inconclusive": {
+   "A": [
+    {
+     "base": 2,
+     "cand": 1,
+     "correct": 1
+    },
+    {
+     "base": 1,
+     "cand": 1,
+     "correct": 0
+    }
+   ],
+   "B": [
+    {
+     "base": 1,
+     "cand": 1,
+     "correct": 1
+    }
+   ],
+   "C": [
+    {
+     "base": 2,
+     "cand": 2,
+     "correct": 1
+    }
+   ],
+   "n_resamples": 27,
+   "n_skipped": 8,
+   "point_diff": -0.166667,
+   "skipped_fraction": 0.296296,
+   "status": "inconclusive"
+  },
+  "prng": {
+   "first_outputs": [
+    "8166465692045708220",
+    "61671295908490969",
+    "2977381949386615154"
+   ],
+   "seeded": {
+    "S1": [
+     {
+      "base": 2,
+      "cand": 2,
+      "correct": 1
+     },
+     {
+      "base": 2,
+      "cand": 1,
+      "correct": 0
+     },
+     {
+      "base": 1,
+      "cand": 1,
+      "correct": 1
+     }
+    ],
+    "S2": [
+     {
+      "base": 1,
+      "cand": 2,
+      "correct": 1
+     },
+     {
+      "base": 1,
+      "cand": 0,
+      "correct": 0
+     }
+    ],
+    "S3": [
+     {
+      "base": 2,
+      "cand": 2,
+      "correct": 1
+     },
+     {
+      "base": 0,
+      "cand": 1,
+      "correct": 1
+     },
+     {
+      "base": 1,
+      "cand": 1,
+      "correct": 0
+     }
+    ],
+    "S4": [
+     {
+      "base": 2,
+      "cand": 2,
+      "correct": 0
+     },
+     {
+      "base": 1,
+      "cand": 2,
+      "correct": 1
+     }
+    ],
+    "S5": [
+     {
+      "base": 2,
+      "cand": 1,
+      "correct": 1
+     },
+     {
+      "base": 1,
+      "cand": 1,
+      "correct": 1
+     },
+     {
+      "base": 0,
+      "cand": 0,
+      "correct": 0
+     }
+    ],
+    "S6": [
+     {
+      "base": 0,
+      "cand": 1,
+      "correct": 1
+     },
+     {
+      "base": 1,
+      "cand": 0,
+      "correct": 0
+     }
+    ],
+    "b": 10000,
+    "ci_high": 0.642857,
+    "ci_low": 0.0625,
+    "ci_low_95": 0.1,
+    "n_skipped": 0,
+    "point_diff": 0.296296,
+    "seed": 20261216
+   }
+  },
+  "risk_coverage": {
+   "ALL": {
+    "coverage": 1,
+    "selective_risk": 0.333333
+   },
+   "HIGH": {
+    "coverage": 0.5,
+    "selective_risk": 0.333333
+   },
+   "HIGH_MEDIUM": {
+    "coverage": 0.833333,
+    "selective_risk": 0.4
+   },
+   "band": [
+    2,
+    2,
+    1,
+    2,
+    0,
+    1
+   ],
+   "correct": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  "within": {
+   "correct": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "mean": 0.375,
+   "n_problems": 2,
+   "problem": [
+    "Q1",
+    "Q1",
+    "Q1",
+    "Q2",
+    "Q2",
+    "Q3",
+    "Q3"
+   ],
+   "score": [
+    2,
+    1,
+    1,
+    0,
+    2,
+    1,
+    2
+   ]
+  }
+ },
+ "registration": {
+  "milestone": "v9.24.0",
+  "registered": "2026-12-16",
+  "version": 1
+ },
+ "secondary": {
+  "cp_level": 0.95,
+  "decides": "no",
+  "operating_points": [
+   "HIGH",
+   "HIGH_MEDIUM",
+   "ALL"
+  ],
+  "problem_level_rule": "problem_counts_once_per_band_correct_iff_all_its_runs_in_that_band_correct",
+  "within_problem": "problems_with_both_outcomes"
+ },
+ "usability": {
+  "applies_to": "bands only",
+  "max_single_band_runs": "n_correct_of_evaluated_population",
+  "min_bands_used": 2
+ }
+}
