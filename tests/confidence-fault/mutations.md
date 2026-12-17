@@ -30,3 +30,16 @@ Each mutation edits the checker (or, for row 8, prereg.json) in place, runs `pyt
 | 6 | `scripts/check-confidence-fault-prereg.py` | the pass rule uses reading (a) for clause 4 | E2-decision-vectors | 1 | 0 | identical |
 | 7 | `scripts/check-confidence-fault-prereg.py` | the R1 call removed | R1-roster-complete | 1 | 0 | identical |
 | 8 | `tests/confidence-fault/prereg.json` | one byte of prereg.json edited in place | A1-prereg-json-sha, B1-tables-equal-json, B2-prose-pins | 1 | 0 | identical |
+
+## Selection and wrappers (plan 104-05)
+
+Each mutation edits `scripts/conf-fault.py` in place, runs `python3 scripts/conf-fault.py --self-test`, restores the file from a copy, runs it again and compares the bytes. Every checker call in the self-test goes to a Python stub; no binary is launched.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `scripts/conf-fault.py` | reviewer_flag ignores BAND | W1-flag-rule | 1 | 0 | identical |
+| 2 | `scripts/conf-fault.py` | ARITHMETIC WRONG no longer flags (ruling O-1) | W1-flag-rule, W2-review-votes | 1 | 0 | identical |
+| 3 | `scripts/conf-fault.py` | review_item counts a missing vote as a flag | W2-review-votes | 1 | 0 | identical |
+| 4 | `scripts/conf-fault.py` | select stops minimising the same-problem count | S1-selection-rule | 1 | 0 | identical |
+| 5 | `scripts/conf-fault.py` | leak_problems skips the review prompt | L1-leak-control | 1 | 0 | identical |
+| 6 | `scripts/conf-fault.py` | the R1 call removed | R1-roster-complete | 1 | 0 | identical |
