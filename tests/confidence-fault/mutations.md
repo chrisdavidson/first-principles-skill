@@ -88,3 +88,21 @@ Rows 1 and 2 edit `tests/confidence-fault/prereg.json` in place and run `python3
 | 2 | `tests/confidence-fault/prereg.json` | C3's limit loosened from 6 to 7 | A1-prereg-json-sha, B1-tables-equal-json, B2-prose-pins, E2-decision-vectors | 1 | 0 | identical |
 | 3 | `scripts/conf-fault.py` | verdict applies C3's limit to every checker | E6-preflight, V2-decision-vectors | 1 | 0 | identical |
 | 4 | `scripts/check-confidence-fault-prereg.py` | verdict applies C3's limit to every checker | E2-decision-vectors | 1 | 0 | identical |
+
+## Amendment A-3 (v9.25.2)
+
+Rows 1 to 8 edit `scripts/conf-fault.py` in place and run `python3 scripts/conf-fault.py --self-test`; rows 9 to 11 edit `scripts/check-confidence-fault-prereg.py` and run its own self-test. Each file is restored from a copy and the self-test re-run. E6 fails in rows 1 to 8 as well because the driver's own hash no longer matches its lock; the named V and E5 controls are the ones that catch the mutation itself. Every call in the self-tests goes to a Python stub.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `scripts/conf-fault.py` | the pair-detected comparison flipped to at-least (ties count as detected) in pair_outcome | E6-preflight, V1-reference-vectors, V3-evaluate | 1 | 0 | identical |
+| 2 | `scripts/conf-fault.py` | evaluate counts ties as detected | E6-preflight, V3-evaluate | 1 | 0 | identical |
+| 3 | `scripts/conf-fault.py` | verdict swaps detected and reversed in the reversed-rate clause | E6-preflight, V2-decision-vectors | 1 | 0 | identical |
+| 4 | `scripts/conf-fault.py` | evaluate computes the reversed rate from the detected count | E6-preflight, V3-evaluate | 1 | 0 | identical |
+| 5 | `scripts/conf-fault.py` | the Haiku-difference clause dropped from the pass rule | E6-preflight, V2-decision-vectors | 1 | 0 | identical |
+| 6 | `scripts/conf-fault.py` | the superseded absolute pass rule restored as the verdict | E6-preflight, V2-decision-vectors | 1 | 0 | identical |
+| 7 | `scripts/conf-fault.py` | the main gate accepts without the smoke-accepted leaf | E5-main-gate, E6-preflight | 1 | 0 | identical |
+| 8 | `scripts/conf-fault.py` | the main gate accepts with the ceiling unset | E5-main-gate, E6-preflight | 1 | 0 | identical |
+| 9 | `scripts/check-confidence-fault-prereg.py` | the checker classifies ties as detected | E1-reference-vectors | 1 | 0 | identical |
+| 10 | `scripts/check-confidence-fault-prereg.py` | the checker restores the absolute pass rule as the verdict | E2-decision-vectors | 1 | 0 | identical |
+| 11 | `scripts/check-confidence-fault-prereg.py` | the checker drops the Haiku-difference clause | E2-decision-vectors | 1 | 0 | identical |

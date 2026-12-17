@@ -24,11 +24,14 @@ Controls:
   K1  The injector's FAULT_CONSTANTS and the verifier's VERIFY_TABLES equal prereg.json's faults
       leaves; a temp-copy leg edits the injector's table in a copy and requires K1 to fail.
   E1  This checker's own exact-fraction Clopper-Pearson, paired separation, fully enumerated
-      bootstrap with nearest rank, McNemar exact test and detection difference reproduce every
-      reference vector.
-  E2  This checker's own reading of the pass rule (§7: locked reading (b)) reproduces every
-      decision vector's verdict, and its reading (a) reproduces expect_reading_a.
-  F1  In temp copies, each pass, spend, measures, selection and faults leaf is edited with the
+      bootstrap with nearest rank, McNemar exact test, detection difference, pair classification
+      and one-sided exact sign test reproduce every reference vector.
+  E2  This checker's own reading of the pass rule (§7 as amended by A-3: the paired rule)
+      reproduces every decision vector's verdict, recomputes each vector's statistics from its
+      counts, and reproduces expect_absolute from the superseded absolute rule, which must
+      disagree with the paired rule on at least one vector. The thresholds, drop limits, main-stage
+      checkers, ceiling and the recorded smoke acceptance are pinned beside their leaves.
+  F1  In temp copies, each pass, spend, smoke, measures, selection and faults leaf is edited with the
       lock rewritten to match, and B1 or B2 must fail each time; a leaf edited without rewriting
       the lock must fail A1; a deleted binding row must fail B1.
   G1  With the Clopper-Pearson function replaced by a stub returning (0, 1), E1 fails.
@@ -205,11 +208,15 @@ _PROSE_PINS = (
     ("none when it is lower and 0.5 on a tie", (("measures.tie_weight", "0.5"),)),
     ("B = 10000 resamples with seed 104202612", (("measures.b", "10000"), ("measures.seed", "104202612"))),
     ("nearest rank at 2.5% and 97.5%", (("measures.tail_low", "2.5%"), ("measures.tail_high", "97.5%"))),
-    ("detection of at least 0.60, false alarms of at most 0.10, a separation lower bound above 0.5", (("pass.detection_min", "0.60"), ("pass.false_alarm_max", "0.10"), ("pass.separation_lower_gt", "0.5"))),
-    ("lower bound of the paired 95% bootstrap interval of the checker's detection minus the baseline's detection, over the pairs complete for both, is above 0", (("measures.level", "95%"), ("pass.comparison_lower_gt", "0"))),
-    ("more than 10 pairs are dropped for C2, more than 6 for C3", (("pass.max_dropped_pairs.c2", "10"), ("pass.max_dropped_pairs.c3", "6"))),
+    ("paired detection of at least 0.40", (("pass.paired_detection_min", "0.40"),)),
+    ("a paired-detection lower bound above 0.20", (("pass.paired_lower_gt", "0.20"),)),
+    ("a reversed rate of at most 0.10", (("pass.reversed_max", "0.10"),)),
+    ("lower bound of the paired 95% bootstrap interval of paired detection(C3) minus paired detection(Haiku reviewer (baseline)), over the pairs read for both, is above 0", (("measures.level", "95%"), ("pass.diff_lower_gt", "0"))),
+    ("when the paired-detection upper bound is below 0.40", (("pass.fail_upper_lt", "0.40"),)),
+    ("sign test for reversals has p at most 0.05", (("pass.sign_alpha", "0.05"),)),
+    ("more than 6 pairs are dropped for C3", (("pass.max_dropped_pairs.c3", "6"),)),
     ("more than 6 pairs are dropped for the Haiku reviewer (baseline)", (("pass.max_dropped_pairs.haiku", "6"),)),
-    ("capped at 36 Opus reviewer calls for C3, 36 Haiku calls for the Haiku reviewer (baseline) and 72 Haiku calls for C2; the main test at 360, 360 and 720", (("spend.smoke.c3", "36"), ("spend.smoke.haiku", "36"), ("spend.smoke.c2", "72"), ("spend.main.c3", "360"), ("spend.main.haiku", "360"), ("spend.main.c2", "720"))),
+    ("capped at 36 Opus reviewer calls for C3, 36 Haiku calls for the Haiku reviewer (baseline) and 72 Haiku calls for C2; the main test at 360 and 360", (("spend.smoke.c3", "36"), ("spend.smoke.haiku", "36"), ("spend.smoke.c2", "72"), ("spend.main.c3", "360"), ("spend.main.haiku", "360"))),
     ("Both make 0 agent runs", (("spend.agent_runs", "0"),)),
 )
 
@@ -473,6 +480,21 @@ def mcnemar(b: int, c: int) -> Fraction:
     return min(Fraction(1), 2 * sum((Fraction(math.comb(n, k)) for k in range(min(b, c) + 1)), Fraction(0)) / 2**n)
 
 
+def sign_one_sided(k: int, n: int) -> Fraction:
+    """P(X >= k) for X binomial(n, 1/2), exactly; 1 with nothing to test."""
+    if n == 0:
+        return Fraction(1)
+    return sum((Fraction(math.comb(n, i)) for i in range(k, n + 1)), Fraction(0)) / 2**n
+
+
+def classify(pairs) -> dict:
+    """Detected when the faulted strength is above the clean one, reversed when below, else tied."""
+    out = {"detected": 0, "reversed": 0, "tied": 0}
+    for f, c in pairs:
+        out["detected" if f > c else ("reversed" if f < c else "tied")] += 1
+    return out
+
+
 def check_e1(p: Paths, cp=cp_exact) -> list[str]:
     pre = json.loads(Path(p.prereg).read_text(encoding="utf-8"))
     ref, ms = pre["reference"], pre["measures"]
@@ -497,6 +519,11 @@ def check_e1(p: Paths, cp=cp_exact) -> list[str]:
     for v in ref["mcnemar"]:
         if abs(float(mcnemar(v["b"], v["c"])) - v["p"]) > 1e-12:
             probs.append(f"McNemar({v['b']}, {v['c']}) differs")
+    for v in ref["sign"]:
+        if abs(float(sign_one_sided(v["k"], v["n"])) - v["p"]) > 1e-12:
+            probs.append(f"sign test ({v['k']}, {v['n']}) differs")
+    if classify(s0["pairs"]) != ref["classify"]:
+        probs.append(f"the six-pair classification {classify(s0['pairs'])} differs from the locked {ref['classify']}")
     for v in ref["difference"]:
         d = [Fraction(a - b) for a, b in zip(v["checker"], v["baseline"])]
         vals = enumerated(d)
@@ -508,43 +535,95 @@ def check_e1(p: Paths, cp=cp_exact) -> list[str]:
     return probs
 
 
-def verdict(v: dict, ps: dict, reading: str = "b", ck: str = "c3") -> str:
-    """§7: baseline rows get the word baseline; more dropped pairs than allowed for the checker
-    (its own limit, amendment A-2) or for the baseline is INCONCLUSIVE; otherwise every clause
-    must hold to pass. The decision vectors carry no checker and are read as c3."""
+def verdict(v: dict, ps: dict, ck: str = "c3") -> str:
+    """§7 as amended by A-3 (the paired rule). Baseline rows get the word baseline; more dropped
+    pairs than allowed for the checker (its own limit) or for the baseline is INCONCLUSIVE. Pass:
+    all four clauses. Fail: the paired-detection upper bound below fail_upper_lt, or the reversed
+    rate above reversed_max with the one-sided sign test for reversals at or below sign_alpha.
+    Otherwise inconclusive. The decision vectors carry no checker and are read as c3."""
     if v["role"] == "baseline":
         return "baseline"
     limits = ps["max_dropped_pairs"]
     if v["dropped"] > limits[ck] or v["dropped_baseline"] > limits[ps["baseline"]]:
         return "inconclusive"
-    clause4 = v["comparison_lower"] > ps["comparison_lower_gt"] if reading == "b" else v["detection_lower"] > v["baseline_detection"]
-    ok = v["detection"] >= ps["detection_min"] and v["false_alarm"] <= ps["false_alarm_max"] and v["separation_lower"] > ps["separation_lower_gt"] and clause4
+    if (
+        v["paired_detection"] >= ps["paired_detection_min"]
+        and v["paired_lower"] > ps["paired_lower_gt"]
+        and v["reversed_rate"] <= ps["reversed_max"]
+        and v["diff_lower"] > ps["diff_lower_gt"]
+    ):
+        return "pass"
+    if v["paired_upper"] < ps["fail_upper_lt"] or (v["reversed_rate"] > ps["reversed_max"] and v["sign_p_reversed"] <= ps["sign_alpha"]):
+        return "fail"
+    return "inconclusive"
+
+
+def absolute_verdict(v: dict, ps: dict, ck: str = "c3") -> str:
+    """The superseded absolute rule, read from pass.absolute_superseded; it decides nothing and is
+    here to show where it and the paired rule part."""
+    if v["role"] == "baseline":
+        return "baseline"
+    old = ps["absolute_superseded"]
+    limits = ps["max_dropped_pairs"]
+    if v["dropped"] > limits[ck] or v["dropped_baseline"] > limits[ps["baseline"]]:
+        return "inconclusive"
+    ok = v["abs_detection"] >= old["detection_min"] and v["abs_false_alarm"] <= old["false_alarm_max"] and v["abs_separation_lower"] > old["separation_lower_gt"] and v["abs_comparison_lower"] > old["comparison_lower_gt"]
     return "pass" if ok else "fail"
 
 
 def check_e2(p: Paths, rule=verdict) -> list[str]:
     pre = json.loads(Path(p.prereg).read_text(encoding="utf-8"))
+    ps = pre["pass"]
     probs = []
     for v in pre["reference"]["decision"]:
-        got = rule(v, pre["pass"])
+        got = rule(v, ps)
         if got != v["expect"]:
             probs.append(f"{v['name']}: verdict {got}, locked {v['expect']}")
-        got_a = rule(v, pre["pass"], "a")
-        if got_a != v["expect_reading_a"]:
-            probs.append(f"{v['name']}: reading (a) gives {got_a}, locked {v['expect_reading_a']}")
-    # Amendment A-2: C2's limit is 10, C3's and the baseline's stay 6. The limits are pinned here
-    # beside the leaf, so reverting C2 to 6 or loosening C3 fails this control.
-    lim = pre["pass"]["max_dropped_pairs"]
-    if lim != {"c2": 10, "c3": 6, "haiku": 6}:
-        probs.append(f"per-checker drop limits are {lim}, not c2 10, c3 6, haiku 6")
+        if absolute_verdict(v, ps) != v["expect_absolute"]:
+            probs.append(f"{v['name']}: the superseded absolute rule gives {absolute_verdict(v, ps)}, locked {v['expect_absolute']}")
+        lo, hi = cp_exact(v["detected"], v["pairs"], Fraction(str(pre["measures"]["level"])))
+        nn = v["detected"] + v["reversed"]
+        for got_x, want, what in (
+            (float(lo), v["paired_lower"], "paired_lower"),
+            (float(hi), v["paired_upper"], "paired_upper"),
+            (v["detected"] / v["pairs"], v["paired_detection"], "paired_detection"),
+            (v["reversed"] / v["pairs"], v["reversed_rate"], "reversed_rate"),
+            (float(sign_one_sided(v["reversed"], nn)), v["sign_p_reversed"], "sign_p_reversed"),
+        ):
+            if abs(got_x - want) > 5e-7:
+                probs.append(f"{v['name']}: {what} {want} does not follow from its counts ({got_x:.6f})")
+    if not any(rule(v, ps) != absolute_verdict(v, ps) for v in pre["reference"]["decision"]):
+        probs.append("no decision vector separates the paired rule from the superseded absolute rule")
+    # Amendment A-3: the paired thresholds, drop limits, main-stage checkers, ceiling and the recorded
+    # smoke acceptance are pinned here beside the leaves, so reverting or loosening any of them fails.
+    want_pass = {"paired_detection_min": 0.4, "paired_lower_gt": 0.2, "reversed_max": 0.1, "fail_upper_lt": 0.4, "sign_alpha": 0.05, "diff_lower_gt": 0}
+    if {k: ps.get(k) for k in want_pass} != want_pass:
+        probs.append(f"paired-rule thresholds are { {k: ps.get(k) for k in want_pass} }, not {want_pass}")
+    if ps["max_dropped_pairs"] != {"c3": 6, "haiku": 6} or ps["baseline"] != "haiku" or ps["verdict_checkers"] != ["c3"]:
+        probs.append(f"drop limits, baseline or verdict checkers differ: {ps['max_dropped_pairs']} {ps['baseline']} {ps['verdict_checkers']}")
+    if pre["checkers"]["main_stage"] != ["c3", "haiku"] or pre["checkers"]["c2"].get("dropped") is not True:
+        probs.append("the main-stage checkers are not c3 and haiku, or C2 is not recorded as dropped")
+    if set(pre["spend"]["main"]) != {"c3", "haiku"} or pre["spend"]["main"] != {"c3": 360, "haiku": 360}:
+        probs.append(f"main-stage caps are {pre['spend']['main']}, not c3 360 and haiku 360")
+    ceiling = pre["spend"]["user_ceiling_usd"]
+    if isinstance(ceiling, bool) or not isinstance(ceiling, (int, float)) or ceiling != 55:
+        probs.append(f"spend.user_ceiling_usd is {ceiling!r}, not the number 55")
+    sm = pre["smoke"]
+    if sm["reviewed_and_accepted_by_user"] is not True or sm["accepted_on"] != "2026-12-17" or not sm["accepted_reasons"]:
+        probs.append("the recorded smoke acceptance (leaf true, date, reasons) is not as amended")
+    # The document says the paired-lower-bound clause rarely decides alone: with 54 to 60 pairs read
+    # every paired detection of at least the minimum already has a lower bound above the floor.
+    for n in range(60 - ps["max_dropped_pairs"]["c3"], 61):
+        for x in range(math.ceil(Fraction(str(ps["paired_detection_min"])) * n), n + 1):
+            if float(cp_exact(x, n, Fraction(str(pre["measures"]["level"])))[0]) <= ps["paired_lower_gt"]:
+                probs.append(f"{x} of {n} detected has a lower bound at or below {ps['paired_lower_gt']}, so the clause can decide alone")
     base = next(v for v in pre["reference"]["decision"] if v["name"] == "pass")
-    for ck, n, want in (("c2", 10, "pass"), ("c2", 11, "inconclusive"), ("c3", 6, "pass"), ("c3", 7, "inconclusive")):
-        got = rule({**base, "dropped": n}, pre["pass"], "b", ck)
+    for ck, n, want in (("c3", 6, "pass"), ("c3", 7, "inconclusive")):
+        got = rule({**base, "dropped": n}, ps, ck)
         if got != want:
             probs.append(f"{ck} with {n} dropped pairs: verdict {got}, expected {want}")
-    for ck in ("c2", "c3"):
-        if rule({**base, "dropped_baseline": 7}, pre["pass"], "b", ck) != "inconclusive":
-            probs.append(f"{ck} with 7 baseline pairs dropped is not inconclusive")
+    if rule({**base, "dropped_baseline": 7}, ps, "c3") != "inconclusive":
+        probs.append("c3 with 7 baseline pairs dropped is not inconclusive")
     return probs
 
 
@@ -595,7 +674,7 @@ def _set_path(obj, path: str, value) -> None:
 
 def check_f1(p: Paths) -> list[str]:
     pre = json.loads(Path(p.prereg).read_text(encoding="utf-8"))
-    groups = ("pass.", "spend.", "measures.", "selection.", "faults.")
+    groups = ("pass.", "spend.", "smoke.", "measures.", "selection.", "faults.")
     leaves = [k for k in flatten(pre) if k.startswith(groups)]
     probs = []
     with tempfile.TemporaryDirectory() as td:
@@ -610,17 +689,17 @@ def check_f1(p: Paths) -> list[str]:
             shutil.rmtree(Path(td) / "c")
         tp = _copy_all(p, Path(td) / "nolock")
         data = copy.deepcopy(pre)
-        _set_path(data, "pass.detection_min", _mutated(_get_path(data, "pass.detection_min")))
+        _set_path(data, "pass.paired_detection_min", _mutated(_get_path(data, "pass.paired_detection_min")))
         tp.prereg.write_text(json.dumps(data, sort_keys=True, indent=1) + "\n", encoding="utf-8")
         if not check_a1(tp):
-            probs.append("editing pass.detection_min without rewriting the lock was not caught by A1")
+            probs.append("editing pass.paired_detection_min without rewriting the lock was not caught by A1")
         tp = _copy_all(p, Path(td) / "row")
         lines = tp.doc.read_text(encoding="utf-8").split("\n")
-        k = next(i for i, ln in enumerate(lines) if ln.startswith("| `pass.detection_min`"))
+        k = next(i for i, ln in enumerate(lines) if ln.startswith("| `pass.paired_detection_min`"))
         del lines[k]
         tp.doc.write_text("\n".join(lines), encoding="utf-8")
         if not check_b1(tp):
-            probs.append("deleting the pass.detection_min binding row was not caught by B1")
+            probs.append("deleting the pass.paired_detection_min binding row was not caught by B1")
     return probs
 
 

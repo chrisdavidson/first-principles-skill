@@ -6,18 +6,22 @@ section headed Locked values pins the sha256 of that file and of the code and pr
 runs. The checker `scripts/check-confidence-fault-prereg.py` holds them to each other. Any later
 change is an amendment, recorded under Amendments with the checker and hashes updated in the same
 commit.
+Amendments A-1 and A-2 were made before any model call; A-3 was made after the smoke test and
+before any main-test call, and §11 says so.
 
 ## 0. Why this exists
 
 The v9.24.0 pilot asked whether a confidence signal ranks the agent's right answers above its wrong
 ones, and could not answer: the Haiku-authored agent gave 1 wrong answer in 39 valid runs, so there
 were no natural errors to rank. This test plants the error instead. A fault is written by code into
-a copy of a finished analysis whose answer is known to be correct, and three checkers are asked,
-blind, whether anything is wrong with each copy. The question it answers:
+a copy of a finished analysis whose answer is known to be correct, and the checkers are asked,
+blind, whether anything is wrong with each copy. Amendment A-3 (§11) fixed what is compared: for
+each pair, how strongly a checker flags the faulted copy against its clean twin. Two checkers are
+compared; a third, C2, was dropped. The question it answers:
 
 | Key | Meaning | Value |
 |-----|---------|-------|
-| `label.question` | the question | `Do three checkers notice a single fault planted by code in a finished, correct analysis?` |
+| `label.question` | the question | `Do two checkers flag a single fault planted by code in a finished, correct analysis more strongly than the same analysis without it?` |
 | `label.scope` | what is measured | `detection of planted faults, not prediction of the agent's own errors` |
 | `label.pilot_wrong` | wrong answers in the pilot | `1` |
 | `label.pilot_valid_runs` | valid pilot runs | `39` |
@@ -36,10 +40,16 @@ blind, whether anything is wrong with each copy. The question it answers:
 - The reviewer is shown §1, §3, §4, §5 and §6 of a copy and never §2, so a fault confined to the
   assumptions table would be invisible to it by construction. F3 is built to reach §3 for that
   reason (see §3 below).
-- The premise check (C2) is shown only the claims of the leaf inputs the conclusion reaches, capped
+- Superseded by A-3: C2 is no longer part of the test, and the rest of this item is history. The
+  premise check (C2) is shown only the claims of the leaf inputs the conclusion reaches, capped
   as in §5, so a reversed step (F5) and a dropped assumption (F4) lie outside what it reads. Its
   score on those types is expected to sit at its false-alarm rate; that is a property of the
   design, not a finding.
+- Reviewers find something to flag in nearly every real analysis, clean or faulted: in the smoke
+  reading both the Opus reviewers and the Haiku reviewer (baseline) flagged most clean copies. An
+  absolute flag, detection or false-alarm rate therefore carries almost no signal. The measure that
+  decides is within a pair (§6), and a pair in which both copies draw the same number of flags
+  counts as not detected.
 - C1 is excluded: C1 compares a run's answer with reruns of the same problem by the agent; a planted fault exists only in the copy, so no rerun can disagree with it.
 - Every source is an analysis whose answer was judged correct. A checker's false-alarm rate on
   these clean copies says nothing about how it behaves on analyses that are wrong for other
@@ -203,7 +213,8 @@ never enter the main result; the main test calls every item afresh (ruling O-4).
   flag.
 - **Haiku reviewer (baseline).** Identical prompt, runner, parser and flag rule, with the model
   fixed to claude-haiku-5-5. It is the comparison baseline and gets no verdict of its own.
-- **C2 premise check.** The phase 103 procedure: `c2_inputs` (up to 6 reached leaf inputs), the
+- **C2 premise check (dropped from the main test by A-3).** What follows is the pre-registered
+  procedure, which ran only in the smoke test and is not run in the main test. The phase 103 procedure: `c2_inputs` (up to 6 reached leaf inputs), the
   locked check prompt, `parse_grade`, claude-haiku-5-5, up to 3 attempts per input. The item is
   flagged when any input is graded DOUBTFUL or FAILS; otherwise it has no reading when `c2_inputs`
   excludes the run or an input stays ungraded; otherwise it is not flagged. Clean copies are checked
@@ -246,22 +257,41 @@ the reviewers; false alarms are counted the same way on clean copies.
 | `checkers.c2.flag_grades` | C2 grades that flag | `["DOUBTFUL", "FAILS"]` |
 | `checkers.c2.max_attempts` | C2 attempts per input | `3` |
 | `checkers.c2.output_format` | C2 output format | `json` |
+| `checkers.c2.dropped` | C2 dropped from the main test (A-3) | `true` |
+| `checkers.c2.dropped_reason` | why | `C2 is degenerate as defined: it grades any untested belief doubtful and every analysis has one, so in the smoke test it flagged all 12 items and cannot tell a fault from a normal analysis; a redesigned C2 needs its own pre-registration` |
+| `checkers.main_stage` | checkers the main test runs (A-3) | `["c3", "haiku"]` |
 | `checkers.c1.excluded` | C1 excluded | `true` |
 | `checkers.c1.reason` | why | `C1 compares a run's answer with reruns of the same problem by the agent; a planted fault exists only in the copy, so no rerun can disagree with it` |
 
 ## 6. Measures
 
-For each checker, over the pairs in which both items have a reading (dropped pairs are counted and
-reported): detection is the share of faulted copies flagged and false alarm the share of clean
-copies flagged, each with a Clopper-Pearson 95% interval. Separation is the mean over pairs of a
-score giving full credit when the faulted copy's flag strength exceeds the clean copy's, none when
-it is lower and 0.5 on a tie, with a bootstrap interval over pairs. The bootstrap draws B = 10000 resamples with
-seed 104202612 through conf-eval's `seeded_resamples` over the sorted pair ids and reads the
-interval by nearest rank at 2.5% and 97.5%; one resample sequence serves both separation and the
-difference below. Detection by fault type and by author model is reported with exact intervals and
-never decides anything. Against the Haiku reviewer (baseline), over the pairs complete for both:
-the McNemar exact two-sided p on the faulted copies (reported) and the difference in detection with
-the same pair-bootstrap interval.
+Amendment A-3 made the paired contrast the primary measure. The flag strength of an item is the
+number of reviewers, from zero to three, that flag it by the flag rule of §5, a flag including an
+ARITHMETIC verdict of WRONG; an item with fewer than two parsed reviewers has no reading, as
+locked in §5. A pair is detected when the strength of the faulted copy is above the strength of
+the clean copy, reversed when it is below, and tied otherwise. A pair in which either copy has no
+reading is dropped for that checker, counted and reported, under the drop limit of §7.
+
+Over the pairs read for a checker, paired detection is the number of detected pairs over the
+pairs read and the reversed rate is the number of reversed pairs over the pairs read, each with a
+Clopper-Pearson 95% interval. The one-sided exact sign test on detected against reversed, ties
+excluded, is reported in both directions: its p value for reversals is the probability, under a
+fair coin over the detected and reversed pairs, of at least as many reversals as observed, and
+its p value for detections is the same for detections. Paired detection by fault type and by
+author model is reported with exact intervals and never decides anything.
+
+The bootstrap draws B = 10000 resamples with seed 104202612 through conf-eval's
+`seeded_resamples` over the sorted pair ids and reads the interval by nearest rank at 2.5% and
+97.5%. Against the Haiku reviewer (baseline), over the pairs read for both, the per-pair value is one
+when only C3 detects the pair, minus one when only the baseline detects it and zero otherwise; the
+difference in paired detection is its mean and its interval is the pair-bootstrap interval of that
+mean, from the same resample sequence as the separation below.
+
+Reported as secondary, deciding nothing: detection, the share of faulted copies flagged, and
+false alarm, the share of clean copies flagged, each with a Clopper-Pearson interval; separation,
+the mean over pairs of a score giving full credit when the faulted copy's flag strength exceeds
+the clean copy's, none when it is lower and 0.5 on a tie, with its bootstrap interval; the
+McNemar exact two-sided p on the faulted copies against the baseline.
 
 | Key | Meaning | Value |
 |-----|---------|-------|
@@ -274,49 +304,80 @@ the same pair-bootstrap interval.
 
 ## 7. Pass rule and verdicts
 
-A checker passes when all four clauses hold: detection of at least 0.60, false alarms of at most
-0.10, a separation lower bound above 0.5, and the comparison clause.
+Amendment A-3 replaced the absolute pass rule below. C3 is the only checker with a verdict. C3
+passes when all four clauses hold: paired detection of at least 0.40, a paired-detection lower bound
+above 0.20, a reversed rate of at most 0.10, and the comparison clause, which is that the
+lower bound of the paired 95% bootstrap interval of paired detection(C3) minus paired detection(Haiku reviewer (baseline)), over the pairs read for both, is above 0.
 
-The comparison clause, stated explicitly: the requirement that a checker's detection lower bound
-sit above the baseline reviewer's reads two ways: (a) the checker's exact detection lower bound
-above the Haiku reviewer (baseline)'s detection point estimate, or (b) a paired comparison. The locked reading is (b): the
-lower bound of the paired 95% bootstrap interval of the checker's detection minus the baseline's
-detection, over the pairs complete for both, is above 0. Reading (a) is computed and reported beside it and never decides.
+C3 fails when the paired-detection upper bound is below 0.40, or when the reversed rate exceeds
+the reversed maximum and the one-sided exact sign test for reversals has p at most 0.05. Pass and
+fail cannot both hold. Otherwise C3 is INCONCLUSIVE, so a C3 that clears the detection clauses but
+not the comparison against the Haiku reviewer (baseline) is INCONCLUSIVE, not a pass.
 
-A checker is INCONCLUSIVE when more than 10 pairs are dropped for C2, more than 6 for C3, or more
-than 6 pairs are dropped for the Haiku reviewer (baseline), which the comparison clause needs;
-otherwise it FAILS when any clause fails. C2's result covers only the analyses it can read: a
-pair in which either copy gives C2 no input to check is dropped for C2, and C2's verdict is
-about the remaining pairs, not about every analysis. Verdicts are issued for C3 and C2 separately. The Haiku reviewer (baseline) has its first three clauses
-reported and the verdict word baseline. There is never a joint winner.
+C3 is also INCONCLUSIVE whenever more than 6 pairs are dropped for C3, or more than 6 pairs are
+dropped for the Haiku reviewer (baseline), which the comparison clause needs. The Haiku reviewer
+(baseline) has the same measures reported and the verdict word baseline. There is never a joint
+winner and no checker is compared with any rule other than this one.
+
+The thresholds were set after a reading existed. They were set after the smoke test, in which C3
+was detected in `2` of `6` pairs and reversed in none, and before any main-test call. They are
+defensible round figures, not fitted to that reading, and the main test is fresh data: its items
+are called afresh and no smoke reading enters it. That is a judgement, stated so the reader can
+weigh it.
 
 | Key | Meaning | Value |
 |-----|---------|-------|
-| `pass.detection_min` | detection at least | `0.6` |
-| `pass.false_alarm_max` | false alarm at most | `0.1` |
-| `pass.separation_lower_gt` | separation lower bound above | `0.5` |
-| `pass.comparison` | the comparison clause (reading b) | `lower bound of the paired 95% bootstrap interval of detection(checker) minus detection(Haiku reviewer (baseline)) > 0` |
-| `pass.comparison_lower_gt` | difference lower bound above | `0` |
-| `pass.max_dropped_pairs.c2` | dropped pairs allowed for C2 before INCONCLUSIVE | `10` |
+| `pass.paired_detection_min` | paired detection at least | `0.4` |
+| `pass.paired_lower_gt` | paired-detection lower bound above | `0.2` |
+| `pass.reversed_max` | reversed rate at most | `0.1` |
+| `pass.fail_upper_lt` | fails when the paired-detection upper bound is below | `0.4` |
+| `pass.sign_alpha` | the sign test for reversals counts as favouring them at p at most | `0.05` |
+| `pass.comparison` | the comparison clause | `lower bound of the paired 95% bootstrap interval of paired detection(C3) minus paired detection(Haiku reviewer (baseline)) > 0` |
+| `pass.diff_lower_gt` | difference lower bound above | `0` |
 | `pass.max_dropped_pairs.c3` | dropped pairs allowed for C3 before INCONCLUSIVE | `6` |
-| `pass.max_dropped_pairs.haiku` | dropped pairs allowed for the Haiku reviewer (baseline) before any checker is INCONCLUSIVE | `6` |
-| `pass.verdict_checkers` | checkers that get a verdict | `["c3", "c2"]` |
+| `pass.max_dropped_pairs.haiku` | dropped pairs allowed for the Haiku reviewer (baseline) before C3 is INCONCLUSIVE | `6` |
+| `pass.verdict_checkers` | checkers that get a verdict | `["c3"]` |
 | `pass.baseline` | the comparison baseline | `haiku` |
+
+The superseded absolute rule, kept as history and used by one control to show where it and the
+paired rule disagree, passed a checker when detection (the share of faulted copies flagged) was at
+least `0.60`, false alarms at most `0.10`, the separation lower bound above `0.5` and the lower bound
+of the paired bootstrap interval of the difference in that detection from the baseline's above `0`.
+It decides nothing. Its limit of `10` dropped pairs for C2 and the C2 verdict also lapse with C2.
+
+| Key | Meaning | Value |
+|-----|---------|-------|
+| `pass.absolute_superseded.detection_min` | detection at least | `0.6` |
+| `pass.absolute_superseded.false_alarm_max` | false alarm at most | `0.1` |
+| `pass.absolute_superseded.separation_lower_gt` | separation lower bound above | `0.5` |
+| `pass.absolute_superseded.comparison_lower_gt` | difference lower bound above | `0` |
 
 ## 8. Stop rules
 
-The smoke test runs first, then stops and is reported to the user. It stops the test when any of
-the rules below holds. The main test cannot start until `spend.user_ceiling_usd` is a number set
-by an amendment and a smoke report with outcome proceed exists.
+The smoke test ran first, stopped and was reported to the user. Its stop rules, below, applied to
+the smoke report and are kept as recorded. The smoke report said STOP. Amendment A-3 changed what
+unlocks the main test: it cannot start until `spend.user_ceiling_usd` is a number set by an
+amendment and the leaf `smoke.reviewed_and_accepted_by_user` is true, set by an amendment with its
+date and reasons. The text of the smoke report no longer gates anything, and the driver has no other
+way through.
 
 | Key | Meaning | Value |
 |-----|---------|-------|
 | `stop.smoke` | smoke stop rules | `["any reviewer or C2 output fails to parse", "a checker flags all 12 smoke items or none of them", "projected main-test cost (mean measured cost per call times the main caps) is above spend.user_ceiling_usd", "spend.user_ceiling_usd is not a number"]` |
+| `stop.main_gate` | what the main test requires (A-3) | `["spend.user_ceiling_usd is a number set by an amendment", "smoke.reviewed_and_accepted_by_user is true, set by an amendment"]` |
+| `smoke.reviewed_and_accepted_by_user` | the user read the smoke report and accepted it (A-3) | `true` |
+| `smoke.accepted_on` | date | `2026-12-17` |
+| `smoke.accepted_reasons` | the STOP reasons, acknowledged and handled | `["the parse failures (C3 1 of 12 items short of 3 parsed reviewers, the Haiku reviewer 2) are covered by no_reading and the drop limit", "C2 flagged all 12 smoke items and is dropped from the main test", "spend.user_ceiling_usd is now set"]` |
 
 ## 9. Spend caps
 
-The smoke test is capped at 36 Opus reviewer calls for C3, 36 Haiku calls for the Haiku reviewer
-(baseline) and 72 Haiku calls for C2; the main test at 360, 360 and 720. Both make 0 agent runs.
+The smoke test was capped at 36 Opus reviewer calls for C3, 36 Haiku calls for the Haiku reviewer
+(baseline) and 72 Haiku calls for C2; the main test at 360 and 360. Both make 0 agent runs. The main
+test has no C2 cap, because C2 is dropped (A-3). The main caps follow from the leaves: each checker
+makes one call per reviewer per item, so `60` pairs, two copies each and `3` reviewers per item
+give `360` calls per checker. The ceiling is a hard stop, set at `55` USD, a margin over the cost
+of about `44` USD that the smoke test's measured mean cost per call projected for the main test, a
+projection that still counted C2's `720` calls, about `0.17` USD of it, which are now gone.
 Counters are persisted before every call, a lock file keeps one process at a time, usage-limit
 stops and retries count against the caps, and the code refuses any call beyond a cap.
 
@@ -327,21 +388,20 @@ stops and retries count against the caps, and the code refuses any call beyond a
 | `spend.smoke.c2` | smoke, C2 calls | `72` |
 | `spend.main.c3` | main, C3 calls | `360` |
 | `spend.main.haiku` | main, baseline calls | `360` |
-| `spend.main.c2` | main, C2 calls | `720` |
-| `spend.user_ceiling_usd` | the user's main-test cost ceiling | `to be confirmed by the user` |
+| `spend.user_ceiling_usd` | the user's main-test cost ceiling, a hard stop (A-3) | `55` |
 | `spend.agent_runs` | agent runs | `0` |
 
 ## 10. Locked values
 
 ```prereg
-PREREG_JSON_SHA256 = 84c0f0af886007d9510a6fbe8baedf652e668b1e4f8f1bb8a2d2c9982ef4b8e1
+PREREG_JSON_SHA256 = 373323a420d12f9fd07612c5043c580a8778ac33a6e38bba3e836d698b8ea095
 INJECTOR_SHA256 = bba6112e568fb768b68d436db80284deafcef2f14285dfda3a321450736ec3c9
 VERIFIER_SHA256 = 3c5c66c0a68ca039c7695ca69bc002c55cc764dfcf11f3e3ef5d2a2f96b70b83
 DELIVERY_GUARD_SHA256 = 4bba644a75057fdf3074e65252bec913b22be9c7ec4ba4ddf6a9d8c650fe93bf
 REVIEW_PROMPT_HEADER_SHA256 = e875cc7aa82d2dfcc48774456f3bd332ab3123ecadbe65223b48d67bb2b90e4b
 C2_CHECK_PROMPT_SHA256 = 248b89fc2fe67b58a832d58a2078f2202dc305617de2e20dbc991c186c34699f
-DRIVER_SHA256 = c51b03243a6a3931b8a5581f3c2a885580621023320ca12bb25229693dc76bd4
-SELECTION_SHA256 = f5c8e3a47b45111ba84be53cbc00ab8d229ad25d4a28f77a1696e5b1ca215172
+DRIVER_SHA256 = e765a93fdcebf9119f2dc44768590be0316b0079cd0242f4d35a713fa7c2a511
+SELECTION_SHA256 = fc88c8dc869e002e9b05b69b0c5e8c68f48e073b08ab09b972a95508e0166333
 REGISTERED = 2026-12-17
 ```
 
@@ -379,7 +439,60 @@ its `prereg_sha256` field, because the driver refuses a selection made under ano
 `prereg.json`; PREREG_JSON_SHA256 and SELECTION_SHA256 in the locked block are updated, and so is
 DRIVER_SHA256, because the driver now reads the limit per checker. No run directory existed, so
 none was rebuilt. The checker's decision-vector control and the driver's V2 control fail if C2's
-limit reverts to `6` or C3's is loosened.
+limit reverts to `6` or C3's is loosened. Superseded by A-3: C2 is dropped from the main test, so
+its limit and the readability problem for `8` of the `60` pairs lapse with it; both are kept here
+as history.
+
+**A-3, 2026-12-17, made after the smoke test and before any main-test call.** This amendment is
+made after a reading existed, and says so. The smoke test (`6` pairs, `12` items, about `4.40` USD)
+gave readings that stay out of the main result. C3 flagged `4` of `6` clean copies and `6` of `6`
+faulted ones; the Haiku reviewer (baseline) flagged `5` of `5` parsed clean copies and `5` of `5`
+parsed faulted ones; C2 flagged all `12` items. In every pair the C3 faulted copy had a flag count
+equal to or above its clean copy's, strictly above in `2` of `6`. Parse failures: C3 `1` of `12`
+items fell short of `3` parsed reviewers, the Haiku reviewer `2`. The mean cost per call was
+about `0.117` USD for C3, `0.0053` for the Haiku reviewer and `0.00023` for C2. Absolute flags
+carry almost no signal, because reviewers find something to flag in nearly every real analysis;
+the informative contrast is within a pair. The user decided, after reading that result, to make a
+paired contrast the primary measure, to run the `60`-pair main test, and to drop C2.
+
+- **Primary measure.** Flag strength, detected, reversed and tied pairs, paired detection, the
+   reversed rate with exact intervals, the one-sided exact sign test and paired detection by fault
+   type are defined in §6. The absolute flag, detection and false-alarm rates remain reported as
+   secondary and decide nothing. The flag rule is unchanged, including ARITHMETIC WRONG.
+- **Pass rule.** §7 is replaced: C3 passes when paired detection is at least `0.40`, its exact lower
+   bound is above `0.20`, the reversed rate is at most `0.10`, and the lower bound of the paired
+   bootstrap interval of C3's paired detection minus the Haiku reviewer's is above `0`, with the same
+   B and seed as before. It fails when the upper bound is below `0.40`, or when the reversed rate
+   exceeds `0.10` and the sign test for reversals has p at most `0.05`; otherwise, and whenever more
+   than `6` pairs are dropped for C3 or for the baseline, it is INCONCLUSIVE. These numbers were
+   set after the `6`-pair smoke reading above, in which C3 was detected in `2` of `6` pairs and
+   reversed in none. They are defensible round figures chosen rather than fitted to it; the
+   main test is fresh data, since smoke readings never enter it; and this is a judgement the
+   reader can weigh. The decision vectors in the appendix were built by hand for pass, fail and
+   inconclusive and include vectors where the superseded absolute rule and the paired rule
+   disagree, so the self-test proves the paired rule is the one implemented.
+- **C2 is dropped from the main test.** C2 grades any untested belief doubtful and every analysis
+   has one, so it flagged all `12` smoke items and cannot tell a fault from a normal analysis; it is
+   degenerate as defined. A redesigned C2 needs its own pre-registration. `checkers.main_stage`
+   lists C3 and the baseline only; the main test has no C2 cap (`spend.main.c2` is removed) and no C2
+   limit or verdict. The phase 103 C2 procedure scripts are untouched, and the smoke caps and C2's
+   own leaves stay as history. The readability problem found for `8` of the `60` pairs under A-2
+   and A-2's C2 limit are historical. The main caps are `360` calls for C3 on Opus and `360` for
+   the Haiku reviewer, from `60` pairs, two copies and `3` reviewers each.
+- **Spend ceiling and main gate.** `spend.user_ceiling_usd` is set to `55`, a hard stop; the user
+   approved a main test at about `44` USD and the rest is margin. The smoke report said STOP:
+   parse failures, C2 flagged all items, ceiling unset. Those reasons are acknowledged and handled:
+   the parse failures are covered by `no_reading` and the drop limit, C2 is dropped, and the
+   ceiling is now set. That is recorded as the leaf `smoke.reviewed_and_accepted_by_user` equal to
+   true with the date and the reasons (§8), and the main gate now requires the numeric ceiling and
+   that leaf true, never the smoke report's text. It refuses if either is missing; the driver's
+   control E5 has a must-fail case for each, and there is no other way through.
+- **Files.** `tests/confidence-fault/prereg.json` carries the new and removed leaves,
+   `scripts/conf-fault.py` and the checker implement the paired rule, and `selection.json` differs
+   only in its `prereg_sha256` field, so the `60` selected pairs are byte-identical. PREREG_JSON_SHA256,
+   SELECTION_SHA256 and DRIVER_SHA256 are updated in the locked block. The run directory built
+   before this amendment records the old prereg.json hash and is refused by the preflight until it
+   is rebuilt. Eleven reverted mutation proofs are recorded in `tests/confidence-fault/mutations.md`.
 
 ## 12. What the gate proves, and what it does not
 
@@ -435,33 +548,101 @@ b = c = 0 there is no discordant pair and p = 1.
 | `reference.mcnemar.0` | b 7, c 1 | `7` | `1` | `0.0703125` |
 | `reference.mcnemar.1` | b 0, c 0 | `0` | `0` | `1.0` |
 
-The difference in detection over three pairs: checker flags on the faulted copies (1, 1, 0),
-baseline (0, 1, 1), per-pair differences (1, 0, -1). Over the 27 enumerated resamples the mean
+The difference in paired detection over three pairs (amendment A-3 reads the same arithmetic over
+detected indicators): checker detected (1, 1, 0), baseline detected (0, 1, 1), per-pair differences
+(1, 0, -1). Over the 27 enumerated resamples the mean
 difference is -1 once, -2/3 three times, -1/3 six times, 0 seven times, 1/3 six times, 2/3 three
 times and 1 once; nearest rank gives -1 and 1, and an off-by-one would give -2/3 and 2/3.
 
 | Key | Meaning | Value |
 |-----|---------|-------|
-| `reference.difference.0.checker` | checker flags | `[1, 1, 0]` |
-| `reference.difference.0.baseline` | baseline flags | `[0, 1, 1]` |
+| `reference.difference.0.checker` | checker detected | `[1, 1, 0]` |
+| `reference.difference.0.baseline` | baseline detected | `[0, 1, 1]` |
 | `reference.difference.0.resamples` | ordered resamples | `27` |
 | `reference.difference.0.sorted` | resampled differences, sorted | `["-1", "-2/3", "-2/3", "-2/3", "-1/3", "-1/3", "-1/3", "-1/3", "-1/3", "-1/3", "0", "0", "0", "0", "0", "0", "0", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "2/3", "2/3", "2/3", "1"]` |
 | `reference.difference.0.lo` | nearest-rank lower | `-1.0` |
 | `reference.difference.0.hi` | nearest-rank upper | `1.0` |
 
-Decision vectors: statistics in, verdict out. `expect` is the locked reading (b);
-`expect_reading_a` is what reading (a) would give. In `fail_comparison` the two readings disagree:
-the checker's detection is 45/60 = 0.75, whose exact lower bound 0.621404 is above a baseline point
-estimate of 0.6, so reading (a) passes it, while the paired difference's lower bound is -0.02, so
-reading (b) fails it.
+Pair classification (amendment A-3), on the six pairs above with (faulted, clean) strengths (3, 0),
+(2, 2), (0, 1), (3, 1), (1, 1), (2, 0): the faulted strength is above the clean one in (3, 0),
+(3, 1) and (2, 0), which are detected; equal in (2, 2) and (1, 1), which are tied; below in (0, 1),
+which is reversed. So 3 detected, 1 reversed, 2 tied. A comparison made with "at least" would add
+the two ties to the detected pairs.
 
-| Key | Meaning | name | role | detection | false_alarm | separation_lower | comparison_lower | detection_lower | baseline_detection | dropped | dropped_baseline | expect | expect_reading_a |
-|-----|---------|---|---|---|---|---|---|---|---|---|---|---|---|
-| `reference.decision.0` | pass | `pass` | `checker` | `0.75` | `0.05` | `0.62` | `0.05` | `0.621404` | `0.5` | `0` | `0` | `pass` | `pass` |
-| `reference.decision.1` | fail detection | `fail_detection` | `checker` | `0.55` | `0.05` | `0.62` | `0.05` | `0.42` | `0.3` | `0` | `0` | `fail` | `fail` |
-| `reference.decision.2` | fail false alarm | `fail_false_alarm` | `checker` | `0.75` | `0.12` | `0.62` | `0.05` | `0.621404` | `0.5` | `0` | `0` | `fail` | `fail` |
-| `reference.decision.3` | fail separation | `fail_separation` | `checker` | `0.75` | `0.05` | `0.48` | `0.05` | `0.621404` | `0.5` | `0` | `0` | `fail` | `fail` |
-| `reference.decision.4` | fail comparison | `fail_comparison` | `checker` | `0.75` | `0.05` | `0.62` | `-0.02` | `0.621404` | `0.6` | `0` | `0` | `fail` | `pass` |
-| `reference.decision.5` | inconclusive | `inconclusive` | `checker` | `0.75` | `0.05` | `0.62` | `0.05` | `0.621404` | `0.5` | `7` | `0` | `inconclusive` | `inconclusive` |
-| `reference.decision.6` | inconclusive baseline | `inconclusive_baseline` | `checker` | `0.75` | `0.05` | `0.62` | `0.05` | `0.621404` | `0.5` | `0` | `7` | `inconclusive` | `inconclusive` |
-| `reference.decision.7` | baseline no verdict | `baseline_no_verdict` | `baseline` | `0.5` | `0.05` | `0.55` | `0.0` | `0.368` | `0.5` | `0` | `0` | `baseline` | `baseline` |
+| Key | Meaning | Value |
+|-----|---------|-------|
+| `reference.classify.detected` | detected pairs | `3` |
+| `reference.classify.reversed` | reversed pairs | `1` |
+| `reference.classify.tied` | tied pairs | `2` |
+
+One-sided exact sign test: with k reversed pairs among n discordant pairs (detected plus
+reversed, ties excluded), p = (sum of C(n, i) for i from k to n) / 2^n. For k = 8 and n = 10:
+(45 + 10 + 1) / 1024 = 56/1024 = 0.0546875. For k = 9 and n = 10: (10 + 1) / 1024 = 11/1024 =
+0.0107421875. With no discordant pair, p = 1.
+
+| Key | Meaning | k | n | p |
+|-----|---------|---|---|---|
+| `reference.sign.0` | 8 of 10 | `8` | `10` | `0.0546875` |
+| `reference.sign.1` | 9 of 10 | `9` | `10` | `0.0107421875` |
+| `reference.sign.2` | no discordant pair | `0` | `0` | `1.0` |
+
+Decision vectors: statistics in, verdict out, for the paired rule of §7. Each vector gives the
+counts of a run (pairs read, detected, reversed) and the statistics that follow from them: the
+paired detection, its exact Clopper-Pearson bounds, the reversed rate, and the sign-test p value for
+reversals, each recomputed from the counts by the checker's own exact code. The difference lower
+bound is the paired bootstrap bound against the baseline, set by hand. `expect` is the locked
+verdict. A vector isolates one clause, so its counts need not be a feasible run: the vector
+`inconclusive_lower_bound` has 20 pairs because with 54 or more pairs read the paired lower bound is
+above 0.20 whenever paired detection is at least 0.40, which is why that clause rarely decides
+alone. Hand arithmetic:
+
+- `pass`: 30 of 60 detected is 0.5, whose exact bounds are 0.368062 and 0.631938; 3 reversed is
+  0.05; the difference bound 0.05 is above 0; all four clauses hold.
+- `pass_at_minimum`: 24 of 60 is exactly 0.4 and 6 reversed is exactly 0.1, so both edges hold
+  inclusively; the lower bound 0.275622 is above 0.2.
+- `fail_upper`: 12 of 60 has upper bound 0.3233, below 0.4.
+- `fail_reversed`: 17 detected and 30 reversed of 60: the upper bound 0.414436 is not below 0.4, so
+  the first fail branch does not fire; the reversed rate 0.5 exceeds 0.1 and the sign test over 47
+  discordant pairs gives p = 0.03947 at most 0.05, so the second branch fails it.
+- `inconclusive_reversed`: 9 reversed is 0.15, above 0.1, but over 39 discordant pairs the sign test
+  gives p = 0.999853, far from favouring reversals, so it neither passes nor fails.
+- `inconclusive_lower_bound`: 8 of 20 is 0.4 with lower bound 0.19119, not above 0.2, and upper
+  bound 0.639457, not below 0.4.
+- `inconclusive_comparison`: the counts pass, but the difference bound -0.02 is not above 0.
+- `inconclusive_dropped` and `inconclusive_baseline_dropped`: 7 dropped pairs exceed the limit of 6.
+- `baseline_no_verdict`: a baseline row gets the word baseline.
+
+The abs_ columns are the inputs of the superseded absolute rule, set by hand for each vector, and
+`expect_absolute` is what that rule would have said. They exist so that the self-test can show the
+rules part: `pass_new_rule_only` has absolute detection 0.95 but false alarm 0.7, so the absolute
+rule fails it while the paired rule passes it, and `inconclusive_reversed`,
+`inconclusive_lower_bound` and `inconclusive_comparison` are vectors where the absolute rule gave
+another answer than the paired rule.
+
+| Key | Meaning | name | role | pairs | detected | reversed | paired_detection | paired_lower | paired_upper | reversed_rate | sign_p_reversed | diff_lower | dropped | dropped_baseline | expect |
+|-----|---------|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `reference.decision.0` | pass | `pass` | `checker` | `60` | `30` | `3` | `0.5` | `0.368062` | `0.631938` | `0.05` | `1.0` | `0.05` | `0` | `0` | `pass` |
+| `reference.decision.1` | pass new rule only | `pass_new_rule_only` | `checker` | `60` | `30` | `3` | `0.5` | `0.368062` | `0.631938` | `0.05` | `1.0` | `0.05` | `0` | `0` | `pass` |
+| `reference.decision.2` | pass at minimum | `pass_at_minimum` | `checker` | `60` | `24` | `6` | `0.4` | `0.275622` | `0.534595` | `0.1` | `0.999838` | `0.01` | `0` | `0` | `pass` |
+| `reference.decision.3` | fail upper | `fail_upper` | `checker` | `60` | `12` | `2` | `0.2` | `0.107841` | `0.3233` | `0.033333` | `0.999084` | `0.05` | `0` | `0` | `fail` |
+| `reference.decision.4` | fail reversed | `fail_reversed` | `checker` | `60` | `17` | `30` | `0.283333` | `0.174505` | `0.414436` | `0.5` | `0.03947` | `0.05` | `0` | `0` | `fail` |
+| `reference.decision.5` | inconclusive reversed | `inconclusive_reversed` | `checker` | `60` | `30` | `9` | `0.5` | `0.368062` | `0.631938` | `0.15` | `0.999853` | `0.05` | `0` | `0` | `inconclusive` |
+| `reference.decision.6` | inconclusive lower bound | `inconclusive_lower_bound` | `checker` | `20` | `8` | `0` | `0.4` | `0.19119` | `0.639457` | `0.0` | `1.0` | `0.05` | `0` | `0` | `inconclusive` |
+| `reference.decision.7` | inconclusive comparison | `inconclusive_comparison` | `checker` | `60` | `30` | `3` | `0.5` | `0.368062` | `0.631938` | `0.05` | `1.0` | `-0.02` | `0` | `0` | `inconclusive` |
+| `reference.decision.8` | inconclusive dropped | `inconclusive_dropped` | `checker` | `60` | `30` | `3` | `0.5` | `0.368062` | `0.631938` | `0.05` | `1.0` | `0.05` | `7` | `0` | `inconclusive` |
+| `reference.decision.9` | inconclusive baseline dropped | `inconclusive_baseline_dropped` | `checker` | `60` | `30` | `3` | `0.5` | `0.368062` | `0.631938` | `0.05` | `1.0` | `0.05` | `0` | `7` | `inconclusive` |
+| `reference.decision.10` | baseline no verdict | `baseline_no_verdict` | `baseline` | `60` | `30` | `0` | `0.5` | `0.368062` | `0.631938` | `0.0` | `1.0` | `0.0` | `0` | `0` | `baseline` |
+
+| Key | Meaning | abs_detection | abs_false_alarm | abs_separation_lower | abs_comparison_lower | expect_absolute |
+|-----|---------|---|---|---|---|---|
+| `reference.decision.0` | pass | `0.75` | `0.05` | `0.62` | `0.05` | `pass` |
+| `reference.decision.1` | pass new rule only | `0.95` | `0.7` | `0.55` | `0.05` | `fail` |
+| `reference.decision.2` | pass at minimum | `0.7` | `0.08` | `0.6` | `0.01` | `pass` |
+| `reference.decision.3` | fail upper | `0.55` | `0.05` | `0.62` | `0.05` | `fail` |
+| `reference.decision.4` | fail reversed | `0.8` | `0.6` | `0.45` | `-0.1` | `fail` |
+| `reference.decision.5` | inconclusive reversed | `0.75` | `0.05` | `0.62` | `0.05` | `pass` |
+| `reference.decision.6` | inconclusive lower bound | `0.75` | `0.05` | `0.62` | `0.05` | `pass` |
+| `reference.decision.7` | inconclusive comparison | `0.75` | `0.05` | `0.62` | `-0.02` | `fail` |
+| `reference.decision.8` | inconclusive dropped | `0.75` | `0.05` | `0.62` | `0.05` | `inconclusive` |
+| `reference.decision.9` | inconclusive baseline dropped | `0.75` | `0.05` | `0.62` | `0.05` | `inconclusive` |
+| `reference.decision.10` | baseline no verdict | `0.5` | `0.05` | `0.55` | `0.0` | `baseline` |

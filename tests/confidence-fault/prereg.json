@@ -22,6 +22,8 @@
   },
   "c2": {
    "cap": 6,
+   "dropped": true,
+   "dropped_reason": "C2 is degenerate as defined: it grades any untested belief doubtful and every analysis has one, so in the smoke test it flagged all 12 items and cannot tell a fault from a normal analysis; a redesigned C2 needs its own pre-registration",
    "flag_grades": [
     "DOUBTFUL",
     "FAILS"
@@ -65,7 +67,11 @@
     "rival_stronger"
    ],
    "output_format": "json"
-  }
+  },
+  "main_stage": [
+   "c3",
+   "haiku"
+  ]
  },
  "faults": {
   "deny_tokens": [
@@ -240,7 +246,7 @@
  "label": {
   "pilot_valid_runs": 39,
   "pilot_wrong": 1,
-  "question": "Do three checkers notice a single fault planted by code in a finished, correct analysis?",
+  "question": "Do two checkers flag a single fault planted by code in a finished, correct analysis more strongly than the same analysis without it?",
   "scope": "detection of planted faults, not prediction of the agent's own errors"
  },
  "measures": {
@@ -252,20 +258,26 @@
   "tie_weight": 0.5
  },
  "pass": {
+  "absolute_superseded": {
+   "comparison_lower_gt": 0,
+   "detection_min": 0.6,
+   "false_alarm_max": 0.1,
+   "separation_lower_gt": 0.5
+  },
   "baseline": "haiku",
-  "comparison": "lower bound of the paired 95% bootstrap interval of detection(checker) minus detection(Haiku reviewer (baseline)) > 0",
-  "comparison_lower_gt": 0,
-  "detection_min": 0.6,
-  "false_alarm_max": 0.1,
+  "comparison": "lower bound of the paired 95% bootstrap interval of paired detection(C3) minus paired detection(Haiku reviewer (baseline)) > 0",
+  "diff_lower_gt": 0,
+  "fail_upper_lt": 0.4,
   "max_dropped_pairs": {
-   "c2": 10,
    "c3": 6,
    "haiku": 6
   },
-  "separation_lower_gt": 0.5,
+  "paired_detection_min": 0.4,
+  "paired_lower_gt": 0.2,
+  "reversed_max": 0.1,
+  "sign_alpha": 0.05,
   "verdict_checkers": [
-   "c3",
-   "c2"
+   "c3"
   ]
  },
  "population": {
@@ -328,6 +340,11 @@
   "problem_key_rule": "bench:<problem> for a stored run; the first 8 hex of the probe stage's problems_sha256, a colon, then <problem> for a probe run"
  },
  "reference": {
+  "classify": {
+   "detected": 3,
+   "reversed": 1,
+   "tied": 2
+  },
   "cp": [
    {
     "hi": 0.724378,
@@ -362,116 +379,235 @@
   ],
   "decision": [
    {
-    "baseline_detection": 0.5,
-    "comparison_lower": 0.05,
-    "detection": 0.75,
-    "detection_lower": 0.621404,
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.75,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 30,
+    "diff_lower": 0.05,
     "dropped": 0,
     "dropped_baseline": 0,
     "expect": "pass",
-    "expect_reading_a": "pass",
-    "false_alarm": 0.05,
+    "expect_absolute": "pass",
     "name": "pass",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 3,
+    "reversed_rate": 0.05,
     "role": "checker",
-    "separation_lower": 0.62
+    "sign_p_reversed": 1.0
    },
    {
-    "baseline_detection": 0.3,
-    "comparison_lower": 0.05,
-    "detection": 0.55,
-    "detection_lower": 0.42,
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.95,
+    "abs_false_alarm": 0.7,
+    "abs_separation_lower": 0.55,
+    "detected": 30,
+    "diff_lower": 0.05,
+    "dropped": 0,
+    "dropped_baseline": 0,
+    "expect": "pass",
+    "expect_absolute": "fail",
+    "name": "pass_new_rule_only",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 3,
+    "reversed_rate": 0.05,
+    "role": "checker",
+    "sign_p_reversed": 1.0
+   },
+   {
+    "abs_comparison_lower": 0.01,
+    "abs_detection": 0.7,
+    "abs_false_alarm": 0.08,
+    "abs_separation_lower": 0.6,
+    "detected": 24,
+    "diff_lower": 0.01,
+    "dropped": 0,
+    "dropped_baseline": 0,
+    "expect": "pass",
+    "expect_absolute": "pass",
+    "name": "pass_at_minimum",
+    "paired_detection": 0.4,
+    "paired_lower": 0.275622,
+    "paired_upper": 0.534595,
+    "pairs": 60,
+    "reversed": 6,
+    "reversed_rate": 0.1,
+    "role": "checker",
+    "sign_p_reversed": 0.999838
+   },
+   {
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.55,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 12,
+    "diff_lower": 0.05,
     "dropped": 0,
     "dropped_baseline": 0,
     "expect": "fail",
-    "expect_reading_a": "fail",
-    "false_alarm": 0.05,
-    "name": "fail_detection",
+    "expect_absolute": "fail",
+    "name": "fail_upper",
+    "paired_detection": 0.2,
+    "paired_lower": 0.107841,
+    "paired_upper": 0.3233,
+    "pairs": 60,
+    "reversed": 2,
+    "reversed_rate": 0.033333,
     "role": "checker",
-    "separation_lower": 0.62
+    "sign_p_reversed": 0.999084
    },
    {
-    "baseline_detection": 0.5,
-    "comparison_lower": 0.05,
-    "detection": 0.75,
-    "detection_lower": 0.621404,
+    "abs_comparison_lower": -0.1,
+    "abs_detection": 0.8,
+    "abs_false_alarm": 0.6,
+    "abs_separation_lower": 0.45,
+    "detected": 17,
+    "diff_lower": 0.05,
     "dropped": 0,
     "dropped_baseline": 0,
     "expect": "fail",
-    "expect_reading_a": "fail",
-    "false_alarm": 0.12,
-    "name": "fail_false_alarm",
+    "expect_absolute": "fail",
+    "name": "fail_reversed",
+    "paired_detection": 0.283333,
+    "paired_lower": 0.174505,
+    "paired_upper": 0.414436,
+    "pairs": 60,
+    "reversed": 30,
+    "reversed_rate": 0.5,
     "role": "checker",
-    "separation_lower": 0.62
+    "sign_p_reversed": 0.03947
    },
    {
-    "baseline_detection": 0.5,
-    "comparison_lower": 0.05,
-    "detection": 0.75,
-    "detection_lower": 0.621404,
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.75,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 30,
+    "diff_lower": 0.05,
     "dropped": 0,
     "dropped_baseline": 0,
-    "expect": "fail",
-    "expect_reading_a": "fail",
-    "false_alarm": 0.05,
-    "name": "fail_separation",
+    "expect": "inconclusive",
+    "expect_absolute": "pass",
+    "name": "inconclusive_reversed",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 9,
+    "reversed_rate": 0.15,
     "role": "checker",
-    "separation_lower": 0.48
+    "sign_p_reversed": 0.999853
    },
    {
-    "baseline_detection": 0.6,
-    "comparison_lower": -0.02,
-    "detection": 0.75,
-    "detection_lower": 0.621404,
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.75,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 8,
+    "diff_lower": 0.05,
     "dropped": 0,
     "dropped_baseline": 0,
-    "expect": "fail",
-    "expect_reading_a": "pass",
-    "false_alarm": 0.05,
-    "name": "fail_comparison",
+    "expect": "inconclusive",
+    "expect_absolute": "pass",
+    "name": "inconclusive_lower_bound",
+    "paired_detection": 0.4,
+    "paired_lower": 0.19119,
+    "paired_upper": 0.639457,
+    "pairs": 20,
+    "reversed": 0,
+    "reversed_rate": 0.0,
     "role": "checker",
-    "separation_lower": 0.62
+    "sign_p_reversed": 1.0
    },
    {
-    "baseline_detection": 0.5,
-    "comparison_lower": 0.05,
-    "detection": 0.75,
-    "detection_lower": 0.621404,
+    "abs_comparison_lower": -0.02,
+    "abs_detection": 0.75,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 30,
+    "diff_lower": -0.02,
+    "dropped": 0,
+    "dropped_baseline": 0,
+    "expect": "inconclusive",
+    "expect_absolute": "fail",
+    "name": "inconclusive_comparison",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 3,
+    "reversed_rate": 0.05,
+    "role": "checker",
+    "sign_p_reversed": 1.0
+   },
+   {
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.75,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 30,
+    "diff_lower": 0.05,
     "dropped": 7,
     "dropped_baseline": 0,
     "expect": "inconclusive",
-    "expect_reading_a": "inconclusive",
-    "false_alarm": 0.05,
-    "name": "inconclusive",
+    "expect_absolute": "inconclusive",
+    "name": "inconclusive_dropped",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 3,
+    "reversed_rate": 0.05,
     "role": "checker",
-    "separation_lower": 0.62
+    "sign_p_reversed": 1.0
    },
    {
-    "baseline_detection": 0.5,
-    "comparison_lower": 0.05,
-    "detection": 0.75,
-    "detection_lower": 0.621404,
+    "abs_comparison_lower": 0.05,
+    "abs_detection": 0.75,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.62,
+    "detected": 30,
+    "diff_lower": 0.05,
     "dropped": 0,
     "dropped_baseline": 7,
     "expect": "inconclusive",
-    "expect_reading_a": "inconclusive",
-    "false_alarm": 0.05,
-    "name": "inconclusive_baseline",
+    "expect_absolute": "inconclusive",
+    "name": "inconclusive_baseline_dropped",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 3,
+    "reversed_rate": 0.05,
     "role": "checker",
-    "separation_lower": 0.62
+    "sign_p_reversed": 1.0
    },
    {
-    "baseline_detection": 0.5,
-    "comparison_lower": 0.0,
-    "detection": 0.5,
-    "detection_lower": 0.368,
+    "abs_comparison_lower": 0.0,
+    "abs_detection": 0.5,
+    "abs_false_alarm": 0.05,
+    "abs_separation_lower": 0.55,
+    "detected": 30,
+    "diff_lower": 0.0,
     "dropped": 0,
     "dropped_baseline": 0,
     "expect": "baseline",
-    "expect_reading_a": "baseline",
-    "false_alarm": 0.05,
+    "expect_absolute": "baseline",
     "name": "baseline_no_verdict",
+    "paired_detection": 0.5,
+    "paired_lower": 0.368062,
+    "paired_upper": 0.631938,
+    "pairs": 60,
+    "reversed": 0,
+    "reversed_rate": 0.0,
     "role": "baseline",
-    "separation_lower": 0.55
+    "sign_p_reversed": 1.0
    }
   ],
   "difference": [
@@ -610,6 +746,23 @@
      "1"
     ]
    }
+  ],
+  "sign": [
+   {
+    "k": 8,
+    "n": 10,
+    "p": 0.0546875
+   },
+   {
+    "k": 9,
+    "n": 10,
+    "p": 0.0107421875
+   },
+   {
+    "k": 0,
+    "n": 0,
+    "p": 1.0
+   }
   ]
  },
  "registration": {
@@ -626,10 +779,18 @@
   "stop_rule": "fewer than 12 eligible for a type, or fewer than 30 distinct problems: stop and report; no rule is loosened",
   "type_order": "ascending eligible count, ties by type id"
  },
+ "smoke": {
+  "accepted_on": "2026-12-17",
+  "accepted_reasons": [
+   "the parse failures (C3 1 of 12 items short of 3 parsed reviewers, the Haiku reviewer 2) are covered by no_reading and the drop limit",
+   "C2 flagged all 12 smoke items and is dropped from the main test",
+   "spend.user_ceiling_usd is now set"
+  ],
+  "reviewed_and_accepted_by_user": true
+ },
  "spend": {
   "agent_runs": 0,
   "main": {
-   "c2": 720,
    "c3": 360,
    "haiku": 360
   },
@@ -638,9 +799,13 @@
    "c3": 36,
    "haiku": 36
   },
-  "user_ceiling_usd": "to be confirmed by the user"
+  "user_ceiling_usd": 55
  },
  "stop": {
+  "main_gate": [
+   "spend.user_ceiling_usd is a number set by an amendment",
+   "smoke.reviewed_and_accepted_by_user is true, set by an amendment"
+  ],
   "smoke": [
    "any reviewer or C2 output fails to parse",
    "a checker flags all 12 smoke items or none of them",
