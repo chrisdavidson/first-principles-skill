@@ -850,6 +850,20 @@ gate "CONF-PILOT-SET" \
     "conf-pilot-score.py --self-test" \
     "python3 scripts/conf-pilot-score.py --self-test"
 
+# CONF-PREREG3 — the fault-injection pre-registration is binding: locked hashes,
+#                binding tables, prose pins, fault tables and an independent
+#                recomputation of every reference and decision vector. No model call.
+gate "CONF-PREREG3" \
+    "check-confidence-fault-prereg.py --self-test" \
+    "python3 scripts/check-confidence-fault-prereg.py --self-test"
+
+# CONF-FAULT — the fault-injection driver, injector and verifier behave as locked
+#              against stubs: selection, blinding, wrappers, capped runner and
+#              evaluation. It never calls a model.
+gate "CONF-FAULT" \
+    "conf-fault.py --self-test" \
+    "python3 scripts/conf-fault.py --self-test"
+
 # ---------------------------------------------------------------------------
 # Invariant re-confirm (D-07) — byte-frozen constants in _battery_core.py.
 #

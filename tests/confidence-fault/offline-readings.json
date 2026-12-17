@@ -1,0 +1,44 @@
+{
+ "c2_reading_by_role_and_type": {
+  "clean": {
+   "F1:readable": 12,
+   "F2:leak": 1,
+   "F2:readable": 11,
+   "F3:leak": 1,
+   "F3:readable": 11,
+   "F4:leak": 2,
+   "F4:readable": 10,
+   "F5:leak": 3,
+   "F5:no_inputs": 1,
+   "F5:readable": 8
+  },
+  "faulted": {
+   "F1:readable": 12,
+   "F2:leak": 1,
+   "F2:readable": 11,
+   "F3:readable": 12,
+   "F4:leak": 2,
+   "F4:readable": 10,
+   "F5:leak": 3,
+   "F5:no_inputs": 1,
+   "F5:readable": 8
+  }
+ },
+ "fault_visible_to_c2_by_type": {
+  "F1:visible": 12,
+  "F2:visible": 12,
+  "F3:not visible": 1,
+  "F3:visible": 11,
+  "F4:not visible": 10,
+  "F4:visible": 2,
+  "F5:not visible": 12
+ },
+ "fault_visible_to_reviewer_by_type": {
+  "F1:visible": 12,
+  "F2:visible": 12,
+  "F3:visible": 12,
+  "F4:visible": 12,
+  "F5:visible": 12
+ },
+ "note": "counts only, computed without any model call"
+}

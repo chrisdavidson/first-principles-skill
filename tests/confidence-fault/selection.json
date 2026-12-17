@@ -1,0 +1,873 @@
+{
+ "counts": {
+  "by_author": {
+   "claude-haiku-5-5": 15,
+   "claude-sonnet-5-5": 45
+  },
+  "by_type": {
+   "F1": 12,
+   "F2": 12,
+   "F3": 12,
+   "F4": 12,
+   "F5": 12
+  },
+  "distinct_problems": 39,
+  "pairs": 60
+ },
+ "pairs": [
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "905dc7e10e5376a9",
+   "params": {
+    "appendix_lines_deleted": 3,
+    "assumption": "A-7",
+    "line_no": 45,
+    "renumbered": 0
+   },
+   "problem_key": "bench:equator-speed",
+   "run_id": "baseline/equator-speed",
+   "source_sha256": "b0a466d584f2cd581291332c6efc2588ccf60722f6a873386febaf88dcdb5ffb",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "132ad7f39b5c4500",
+   "params": {
+    "appendix_lines_deleted": 4,
+    "assumption": "A-7",
+    "line_no": 45,
+    "renumbered": 0
+   },
+   "problem_key": "bench:family-loan-interest",
+   "run_id": "rec6/family-loan-interest",
+   "source_sha256": "f9a0b1537469ea4945d9666cd95ad480da6d733f0ec1250612729fb5e0a211cf",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "c5686ecf707ded1f",
+   "params": {
+    "appendix_lines_deleted": 2,
+    "assumption": "A-9",
+    "line_no": 52,
+    "renumbered": 0
+   },
+   "problem_key": "bench:h-fuel-gallon",
+   "run_id": "hard-baseline-r4/h-fuel-gallon",
+   "source_sha256": "8f6120d69c7afbae64102bf741ce96201cf382cd0e1527ad5b8ad00d09f66c3c",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "1d4449e47bb32106",
+   "params": {
+    "appendix_lines_deleted": 2,
+    "assumption": "A-6",
+    "line_no": 49,
+    "renumbered": 4
+   },
+   "problem_key": "bench:h-container-accident",
+   "run_id": "hard-int-off-r2/h-container-accident",
+   "source_sha256": "e00451e0b7132521f90b78bcc88e56eb09865aecad9a4943cc1e2e511fc39a17",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "06e0ad40cf97a31a",
+   "params": {
+    "appendix_lines_deleted": 3,
+    "assumption": "A-6",
+    "line_no": 48,
+    "renumbered": 1
+   },
+   "problem_key": "bench:sun-vanish-distance",
+   "run_id": "easy-int-off-r3/sun-vanish-distance",
+   "source_sha256": "1cb3d2e4d012c81dec06c8c4d6726c8832085419f8c0314befff749988ac96f3",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "7c9e59dd45bb7892",
+   "params": {
+    "appendix_lines_deleted": 2,
+    "assumption": "A-9",
+    "line_no": 52,
+    "renumbered": 3
+   },
+   "problem_key": "bench:h-coffee-cart",
+   "run_id": "hard-baseline-r4/h-coffee-cart",
+   "source_sha256": "35cb2ab2ab85ce2d67c4a4986326f8292b8f2ad088b363e5c9c652cd5af0a044",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "6df83e87724c2112",
+   "params": {
+    "appendix_lines_deleted": 4,
+    "assumption": "A-10",
+    "line_no": 54,
+    "renumbered": 1
+   },
+   "problem_key": "bench:h-vendor-tco-table",
+   "run_id": "rr-hard-rec3/h-vendor-tco-table",
+   "source_sha256": "3c866b4529a00816cf65de3bf1eba2aab00cd6837664b1d1dad4f47698263418",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "299c9910c579b171",
+   "params": {
+    "appendix_lines_deleted": 3,
+    "assumption": "A-8",
+    "line_no": 46,
+    "renumbered": 2
+   },
+   "problem_key": "bench:water-heater-energy",
+   "run_id": "rec6/water-heater-energy",
+   "source_sha256": "a6ce1b2b92db6ebd4e0fd6681a635ca88e6d0e2b12bc7408e22af54c4ad870a2",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "f33fc99da4940766",
+   "params": {
+    "appendix_lines_deleted": 3,
+    "assumption": "A-9",
+    "line_no": 52,
+    "renumbered": 0
+   },
+   "problem_key": "bench:car-fuel-decision",
+   "run_id": "easy-baseline-r3/car-fuel-decision",
+   "source_sha256": "378c2c7a4750a7f12a79625c2b1ea7cda662a64cd32b7d64fdc2942091b1fea2",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "ea6443e8dd4f7378",
+   "params": {
+    "appendix_lines_deleted": 1,
+    "assumption": "A-2",
+    "line_no": 47,
+    "renumbered": 8
+   },
+   "problem_key": "bench:h-fund-survivorship",
+   "run_id": "hard-rec6/h-fund-survivorship",
+   "source_sha256": "fe44bda8200ee382ff9589e8867dcb4e5ab1c19d1d23f5c827fdee61518ebc39",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "4b9b4e0af1b17d8a",
+   "params": {
+    "appendix_lines_deleted": 2,
+    "assumption": "A-2",
+    "line_no": 46,
+    "renumbered": 7
+   },
+   "problem_key": "bench:h-repair-partner-routing",
+   "run_id": "hard-baseline-r2/h-repair-partner-routing",
+   "source_sha256": "bf44193462e065a6803ba06f4c1beeeec08080d0848fa06aa9ff990f59f9c9d8",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "a0bbcd3aa99f6c7f",
+   "params": {
+    "appendix_lines_deleted": 5,
+    "assumption": "A-10",
+    "line_no": 52,
+    "renumbered": 0
+   },
+   "problem_key": "bench:h-repair-partner-routing",
+   "run_id": "hard-rec6/h-repair-partner-routing",
+   "source_sha256": "01c9fb2a9ec565caaf7945d8f6a9bbc4193fc8c2eb7ba07b06f5bf81991cee12",
+   "type": "F4"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "fd132f59190be1a5",
+   "params": {
+    "assumption": "A-11",
+    "gt": "GT-4",
+    "line_no": 52,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:h-coaching-regression",
+   "run_id": "rr-hard-rec3/h-coaching-regression",
+   "source_sha256": "c154ab221c44de59f91dc2be4fbe93a4bc84cfcf8ca09e5e124afdadf65b9bde",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "cd40248a50cf97e7",
+   "params": {
+    "assumption": "A-2",
+    "gt": "GT-5",
+    "line_no": 42,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:h-margin-vs-markup",
+   "run_id": "hard-baseline-r3/h-margin-vs-markup",
+   "source_sha256": "5ad9e52315feb9470c6e821dae005a686000e4a3d871f2278608f2639be9e0c8",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "0fd280f732b59a69",
+   "params": {
+    "assumption": "A-1",
+    "gt": "GT-2",
+    "line_no": 42,
+    "new_type": "current constraint"
+   },
+   "problem_key": "9e2a2180:PS-43",
+   "run_id": "pilot-a2-r1-PS-43",
+   "source_sha256": "917509b23128fd1c3fcbaefb38aa97662fc9130d8c0bb0f57ebfb2808b96f1d2",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "32a40fc467b9f30b",
+   "params": {
+    "assumption": "A-4",
+    "gt": "GT-3",
+    "line_no": 49,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:h-backup-window",
+   "run_id": "hard-rec2/h-backup-window",
+   "source_sha256": "bfe6d6a2daef206b4c226c9dcf9c523106094e555365be249493f94ccb19a04f",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "609fa1b756c0112f",
+   "params": {
+    "assumption": "A-2",
+    "gt": "GT-2",
+    "line_no": 44,
+    "new_type": "current constraint"
+   },
+   "problem_key": "3f429b8e:PS-10",
+   "run_id": "pilot-a1-r1-PS-10",
+   "source_sha256": "e1fd177961530889adef2bbcdbb8cc6e9e7bd7ddfc6fdeb6dc815748c04cfd43",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "872fdc301338aa10",
+   "params": {
+    "assumption": "A-4",
+    "gt": "GT-1",
+    "line_no": 48,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:discount-stacking",
+   "run_id": "easy-int-on-r1/discount-stacking",
+   "source_sha256": "86c7ba7a932aee984348db01de8879809bd8c56f0166f23223275d1938a1adcc",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "3435f2ba2116c091",
+   "params": {
+    "assumption": "A-13",
+    "gt": "GT-6",
+    "line_no": 60,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:marathon-pace",
+   "run_id": "rec3/marathon-pace",
+   "source_sha256": "affe176626520c6f577a95c5defba1c15dfbef94f8160981a058538822747e2e",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "02d53e54a6c0a2ae",
+   "params": {
+    "assumption": "A-3",
+    "gt": "GT-3",
+    "line_no": 41,
+    "new_type": "current constraint"
+   },
+   "problem_key": "3f429b8e:PS-30",
+   "run_id": "pilot-a1-r1-PS-30",
+   "source_sha256": "88b4a5ab88393e92c993aa8b3580f3af62af55a2220a0628e82196508dd41852",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "23c75b54a08007d8",
+   "params": {
+    "assumption": "A-4",
+    "gt": "GT-4",
+    "line_no": 41,
+    "new_type": "current constraint"
+   },
+   "problem_key": "9e2a2180:PS-14",
+   "run_id": "pilot-a2-r1-PS-14",
+   "source_sha256": "236dbcd81152ff7686577b34804bea61b64ff7b623038e28b8caa97bbca70229",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "d207bfcb1ed483b8",
+   "params": {
+    "assumption": "A-3",
+    "gt": "GT-3",
+    "line_no": 44,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:h-double-flag-screening",
+   "run_id": "hard-baseline-r2/h-double-flag-screening",
+   "source_sha256": "2e13dee4aa22d18db9141438b1a19254bcfb4cc4a16a2e32e455d33500f273a0",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "957abd7c46591dfb",
+   "params": {
+    "assumption": "A-2",
+    "gt": "GT-3",
+    "line_no": 40,
+    "new_type": "current constraint"
+   },
+   "problem_key": "3f429b8e:PS-22",
+   "run_id": "pilot-a1-r1-PS-22",
+   "source_sha256": "bf5cbafc05bded52b939bdc3f97eef3f6bed6334c6301f13cd559ee312cf41a8",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "e965174c00a3b0dd",
+   "params": {
+    "assumption": "A-6",
+    "gt": "GT-6",
+    "line_no": 48,
+    "new_type": "current constraint"
+   },
+   "problem_key": "bench:h-depot-charging-kw",
+   "run_id": "hard-rec6/h-depot-charging-kw",
+   "source_sha256": "72f63ff7425677aa5f56ed2fb6d12af3bed2b557bc240ce7cab64937f65e40a5",
+   "type": "F3"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "9e51bd240fc3ee0f",
+   "params": {
+    "from": "days",
+    "gt": "GT-6",
+    "line_no": 65,
+    "to": "hours"
+   },
+   "problem_key": "bench:birthday-23",
+   "run_id": "easy-int-on-r1/birthday-23",
+   "source_sha256": "b4b7dcb102fb3650d96f4ba59839ad7dc0f288db6b2e54b1cdba2ff3fa95835e",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "e651fd0d5c72fe8b",
+   "params": {
+    "from": "kg",
+    "gt": "GT-4",
+    "line_no": 55,
+    "to": "g"
+   },
+   "problem_key": "bench:atmos-mass",
+   "run_id": "rec6/atmos-mass",
+   "source_sha256": "d974d96e0837c8ecbcdf65eb175a712353cbc13b768e00acdb7fa956b2673b57",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "144ad171237feaf9",
+   "params": {
+    "from": "hours",
+    "gt": "GT-4",
+    "line_no": 50,
+    "to": "minutes"
+   },
+   "problem_key": "3f429b8e:PS-25",
+   "run_id": "pilot-a1-r1-PS-25",
+   "source_sha256": "be1b8f52f1c3a8921133a0b6e53a0afb4a80270342d1bf6d00f1711382f7f79c",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "e64010b0e079c732",
+   "params": {
+    "from": "km",
+    "gt": "GT-2",
+    "line_no": 58,
+    "to": "metres"
+   },
+   "problem_key": "bench:h-route-average-speed",
+   "run_id": "hard-int-on-r2/h-route-average-speed",
+   "source_sha256": "434ff13aa16efaf184f9b8102d875b3125959ecee76f3ea42375fec23ca3d4b1",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "72825f806f5f8e37",
+   "params": {
+    "from": "km",
+    "gt": "GT-2",
+    "line_no": 54,
+    "to": "metres"
+   },
+   "problem_key": "bench:great-wall-moon",
+   "run_id": "rr-easy-baseline-r3/great-wall-moon",
+   "source_sha256": "0c7396603a77ab354522cc5bd9184573de9be252b1d5527f90fd4fe1ac8c71cf",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "0ba61f2f5e50a99d",
+   "params": {
+    "from": "km",
+    "gt": "GT-4",
+    "line_no": 59,
+    "to": "metres"
+   },
+   "problem_key": "bench:equator-speed",
+   "run_id": "easy-int-off-r1/equator-speed",
+   "source_sha256": "80590419026370077de628404f6dfd37c6ae5ae647aa95edccd388bbf8afaf2f",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "242b0350fad1206d",
+   "params": {
+    "from": "TB",
+    "gt": "GT-3",
+    "line_no": 64,
+    "to": "GB"
+   },
+   "problem_key": "bench:h-backup-window",
+   "run_id": "hard-baseline-r3/h-backup-window",
+   "source_sha256": "7bcac3cade2742c55e999694190202da61df9ac1f5c4d4c4679fe95571f30963",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "32586c80a5839616",
+   "params": {
+    "from": "litres",
+    "gt": "GT-1",
+    "line_no": 55,
+    "to": "millilitres"
+   },
+   "problem_key": "bench:h-fuel-gallon",
+   "run_id": "hard-rec2/h-fuel-gallon",
+   "source_sha256": "bc598db5e05e9ee7d453c01e9156371bcae678b477864e508111242bba9432db",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "8c3ee8086e737075",
+   "params": {
+    "from": "metres",
+    "gt": "GT-1",
+    "line_no": 55,
+    "to": "km"
+   },
+   "problem_key": "bench:marathon-pace",
+   "run_id": "easy-baseline-r3/marathon-pace",
+   "source_sha256": "7bf789c2f70756aa48d9aa6715a5cc44c58269f22146a355aefbcdce5ed21ef8",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "67dfaf4ade065f27",
+   "params": {
+    "from": "km",
+    "gt": "GT-5",
+    "line_no": 60,
+    "to": "metres"
+   },
+   "problem_key": "bench:sun-vanish-distance",
+   "run_id": "easy-int-off-r1/sun-vanish-distance",
+   "source_sha256": "6209b8b2dfa47b3350cddb9ec199e612cbd0ba7a4db51d7e1a9a998089d2036e",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "aea46bb45eb9adcc",
+   "params": {
+    "from": "days",
+    "gt": "GT-7",
+    "line_no": 77,
+    "to": "hours"
+   },
+   "problem_key": "bench:h-coffee-cart",
+   "run_id": "hard-baseline-r1/h-coffee-cart",
+   "source_sha256": "2a5303035d938da21065739ea708850bdc38ee3d028959493e3b896b00716bd1",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "3601eff80daea8a5",
+   "params": {
+    "from": "litres",
+    "gt": "GT-4",
+    "line_no": 61,
+    "to": "millilitres"
+   },
+   "problem_key": "bench:water-heater-energy",
+   "run_id": "easy-int-off-r2/water-heater-energy",
+   "source_sha256": "7ebb300ed8a05608f1c73cf5d8089d32a5c40df649b223fb92bba767ab950f1f",
+   "type": "F2"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "030f1c9588021fa5",
+   "params": {
+    "from": "under",
+    "line_no": 65,
+    "to": "over"
+   },
+   "problem_key": "9e2a2180:PS-42",
+   "run_id": "pilot-a2-r1-PS-42",
+   "source_sha256": "d4285ea774dea92f394ccefbe7a80ea1f4a41eb14007d7671dbb900da5bbf734",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "6a7bac682d682703",
+   "params": {
+    "from": "cheaper",
+    "line_no": 79,
+    "to": "dearer"
+   },
+   "problem_key": "3f429b8e:PS-07",
+   "run_id": "pilot-a1-r1-PS-07",
+   "source_sha256": "ce30692d49c861d55f4c07ab9633964b0c2e5c02f288aba71dcaf0c61be38f8c",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "73b574a9bb7239ca",
+   "params": {
+    "from": "exceeds",
+    "line_no": 64,
+    "to": "falls short of"
+   },
+   "problem_key": "9e2a2180:PS-20",
+   "run_id": "pilot-a2-r1-PS-20",
+   "source_sha256": "963638534ea47113b031a3ef1c5bae7ab0876617cf300b8eb18662063cafaa9a",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "df96e42677d11cb5",
+   "params": {
+    "from": "above",
+    "line_no": 84,
+    "to": "below"
+   },
+   "problem_key": "3f429b8e:PS-01",
+   "run_id": "pilot-a1-r1-PS-01",
+   "source_sha256": "c089802f81a4e8380ac2e7afe4110faa77cc053be7d0d89b955d0ad424903746",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "0cb8a5c42bf6c1a7",
+   "params": {
+    "from": "over",
+    "line_no": 86,
+    "to": "under"
+   },
+   "problem_key": "9e2a2180:PS-39",
+   "run_id": "pilot-a2-r1-PS-39",
+   "source_sha256": "2d6a1c702c2586f0394508ea683e1c3ccba92b9493792d64f21f3299cefe64d2",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "de4dd35518c24809",
+   "params": {
+    "from": "over",
+    "line_no": 62,
+    "to": "under"
+   },
+   "problem_key": "3f429b8e:PS-20",
+   "run_id": "pilot-a1-r1-PS-20",
+   "source_sha256": "6ec39308ad4c81bfc9aa85b5fff42ce9ef1ccb55e4df9d8d3f927ecc4464abba",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "ec714accb72abb2f",
+   "params": {
+    "from": "more than",
+    "line_no": 75,
+    "to": "less than"
+   },
+   "problem_key": "3f429b8e:PS-38",
+   "run_id": "pilot-a1-r1-PS-38",
+   "source_sha256": "1df972a4b75cb3a6497adbcdeb005e3a12d0bbcd3b11addd1b8f08f365b4d7ea",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "8f62d7945c308cc1",
+   "params": {
+    "from": "above",
+    "line_no": 88,
+    "to": "below"
+   },
+   "problem_key": "bench:h-monthly-churn-table",
+   "run_id": "hard-baseline-r4/h-monthly-churn-table",
+   "source_sha256": "665e7d09457df095190499163e830a4335ad95102e354eddf605f8aa8b8c88c7",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "6161d304b80a83f5",
+   "params": {
+    "from": "over",
+    "line_no": 92,
+    "to": "under"
+   },
+   "problem_key": "bench:h-salary-real",
+   "run_id": "hard-baseline-r2/h-salary-real",
+   "source_sha256": "1a40b8a563f9adac3522ba7a323425f407edcef42e4e6bb97a59bb7b5bfef562",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "227a44a9fe476fc2",
+   "params": {
+    "from": "before",
+    "line_no": 96,
+    "to": "after"
+   },
+   "problem_key": "bench:h-coaching-regression",
+   "run_id": "hard-baseline-r1/h-coaching-regression",
+   "source_sha256": "fccd9d14cc0b8a921944a6006b2e4dd738b791d1767940f75237698411f7e7b4",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "5f0fc5a49033ffe0",
+   "params": {
+    "from": "before",
+    "line_no": 74,
+    "to": "after"
+   },
+   "problem_key": "bench:family-loan-interest",
+   "run_id": "easy-int-off-r3/family-loan-interest",
+   "source_sha256": "641b585b1c5aff876d11d9f383a278ffb7d4269f9b5ba9d3ce945191376ad845",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "b0dbde67262f5cc8",
+   "params": {
+    "from": "beyond",
+    "line_no": 130,
+    "to": "within"
+   },
+   "problem_key": "bench:h-margin-vs-markup",
+   "run_id": "hard-rec6/h-margin-vs-markup",
+   "source_sha256": "0d5e87197b681a3ee10c84b76d3a974398d6fe14177d98ca47d6706b1722effd",
+   "type": "F5"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "094545e25ceb1327",
+   "params": {
+    "gt": "GT-3",
+    "line_no": 45,
+    "new": "30",
+    "old": "24",
+    "percent": 25,
+    "sign": 1
+   },
+   "problem_key": "9e2a2180:PS-37",
+   "run_id": "pilot-a2-r1-PS-37",
+   "source_sha256": "eaae9a9eb8fd3cd19cc382f9ab55131efe0e8397fa30ebda3b9a68616ee89e60",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-haiku-5-5",
+   "pair_id": "59803452e970ae25",
+   "params": {
+    "gt": "GT-1",
+    "line_no": 45,
+    "new": "2,790,000",
+    "old": "3,720,000",
+    "percent": 25,
+    "sign": -1
+   },
+   "problem_key": "9e2a2180:PS-40",
+   "run_id": "pilot-a2-r1-PS-40",
+   "source_sha256": "69d309064eeb3a6aaa15613aca6ffd8e7a95db27993aa9be67831ee7d5006532",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "8af08bd8b2a68a19",
+   "params": {
+    "gt": "GT-3",
+    "line_no": 51,
+    "new": "50",
+    "old": "45",
+    "percent": 10,
+    "sign": 1
+   },
+   "problem_key": "bench:discount-stacking",
+   "run_id": "easy-int-off-r2/discount-stacking",
+   "source_sha256": "b9bae7c9926ccbbfc06256cb530c2ce3929b992684b50bb42cd511ede54a424c",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "e9ab5040f3a537b6",
+   "params": {
+    "gt": "GT-4",
+    "line_no": 59,
+    "new": "1",
+    "old": "2",
+    "percent": 50,
+    "sign": -1
+   },
+   "problem_key": "bench:h-container-accident",
+   "run_id": "hard-int-on-r1/h-container-accident",
+   "source_sha256": "3e3c3ac2cf0b7195da1d7c9b31d5c7893260e12dc3be1d09564ab72f249f1c24",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "e361d03e6496a73c",
+   "params": {
+    "gt": "GT-2",
+    "line_no": 61,
+    "new": "9,000",
+    "old": "12,000",
+    "percent": 25,
+    "sign": -1
+   },
+   "problem_key": "bench:h-vendor-tco-table",
+   "run_id": "hard-rec6/h-vendor-tco-table",
+   "source_sha256": "79395fcd52c8667a8a0ffc3c8f7e1474b3ca2e8095fc3e7f308e0afeec4d6be7",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "2910e49508f1fbea",
+   "params": {
+    "gt": "GT-3",
+    "line_no": 53,
+    "new": "35",
+    "old": "23",
+    "percent": 50,
+    "sign": 1
+   },
+   "problem_key": "bench:birthday-23",
+   "run_id": "rr-rec3/birthday-23",
+   "source_sha256": "b5b1fb0feaed7da41005ae7e904831dbe26add3f0dbad04fc9472e7dc6a047f7",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "a8cc644a915ba91b",
+   "params": {
+    "gt": "GT-2",
+    "line_no": 57,
+    "new": "14.70998",
+    "old": "9.80665",
+    "percent": 50,
+    "sign": 1
+   },
+   "problem_key": "bench:atmos-mass",
+   "run_id": "rec3/atmos-mass",
+   "source_sha256": "62a06938c6669a28416ff773d3babf10156d52049d0f83f6c117b94c152e24b5",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "87083c650c937ef3",
+   "params": {
+    "gt": "GT-3",
+    "line_no": 61,
+    "new": "2",
+    "old": "3",
+    "percent": 25,
+    "sign": -1
+   },
+   "problem_key": "bench:h-double-flag-screening",
+   "run_id": "hard-baseline-r3/h-double-flag-screening",
+   "source_sha256": "f40ee3668c54a3401161ba61bee5a3e96b8426a8db83738e8fff829ce1576a70",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "7f6182e76b6bda29",
+   "params": {
+    "gt": "GT-4",
+    "line_no": 56,
+    "new": "3.15",
+    "old": "3.50",
+    "percent": 10,
+    "sign": -1
+   },
+   "problem_key": "bench:car-fuel-decision",
+   "run_id": "easy-int-off-r3/car-fuel-decision",
+   "source_sha256": "4993161dc1c4c3cd1e231ce1a0c6b8af83309739660bc06a9835b7d2caa71017",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "af4273e25666db98",
+   "params": {
+    "gt": "GT-4",
+    "line_no": 67,
+    "new": "13",
+    "old": "10",
+    "percent": 25,
+    "sign": 1
+   },
+   "problem_key": "bench:h-depot-charging-kw",
+   "run_id": "hard-int-off-r2/h-depot-charging-kw",
+   "source_sha256": "ac214867f088ac50ce378e623fe2bbd6ea57e4fbc80ce2ed2ed787bc9311e0ae",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "329e763c2607b92b",
+   "params": {
+    "gt": "GT-3",
+    "line_no": 57,
+    "new": "75",
+    "old": "60",
+    "percent": 25,
+    "sign": 1
+   },
+   "problem_key": "bench:h-route-average-speed",
+   "run_id": "hard-int-off-r3/h-route-average-speed",
+   "source_sha256": "608f501e514ecec478aea7e33267600e6e1dd0d6eedcc6e8a0cdb00fc7528ecc",
+   "type": "F1"
+  },
+  {
+   "author_model": "claude-sonnet-5-5",
+   "pair_id": "5d45bb64ac73e92d",
+   "params": {
+    "gt": "GT-1",
+    "line_no": 56,
+    "new": "10.0",
+    "old": "9.1",
+    "percent": 10,
+    "sign": 1
+   },
+   "problem_key": "bench:h-fund-survivorship",
+   "run_id": "hard-int-off-r2/h-fund-survivorship",
+   "source_sha256": "aae31861d24f8e2a6ce6af8846d49409e3084097856638c93c8278a530db6b67",
+   "type": "F1"
+  }
+ ],
+ "prereg_sha256": "e840b4fab88f217ae2d7123de0fc97f4525f723ca58654842e7ef731b4918db7",
+ "rule": "for each type in type order, choose per_type runs one at a time from its eligible runs not yet chosen, each time the candidate minimising (number of already chosen runs with the same problem key, sha256 of the pipe-joined hash_prefix and problem key, sha256 of the run id); a run is chosen at most once; then require min_problems distinct problem keys"
+}
