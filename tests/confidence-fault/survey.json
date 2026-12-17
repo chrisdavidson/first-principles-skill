@@ -1,0 +1,69 @@
+{
+ "distinct_problems_any": 39,
+ "distinct_problems_by_type": {
+  "F1": 36,
+  "F2": 15,
+  "F3": 26,
+  "F4": 11,
+  "F5": 35
+ },
+ "eligible_by_type": {
+  "F1": 258,
+  "F2": 116,
+  "F3": 107,
+  "F4": 12,
+  "F5": 249
+ },
+ "eligible_by_type_and_author": {
+  "F1": {
+   "claude-haiku-5-5": 12,
+   "claude-sonnet-5-5": 246
+  },
+  "F2": {
+   "claude-haiku-5-5": 3,
+   "claude-sonnet-5-5": 113
+  },
+  "F3": {
+   "claude-haiku-5-5": 6,
+   "claude-sonnet-5-5": 101
+  },
+  "F4": {
+   "claude-sonnet-5-5": 12
+  },
+  "F5": {
+   "claude-haiku-5-5": 11,
+   "claude-sonnet-5-5": 238
+  }
+ },
+ "excluded_by_reason": {
+  "file missing": 0,
+  "no single summary block": 8,
+  "review prompt does not build": 4,
+  "review record in prompt": 0,
+  "summary not list-shaped": 11,
+  "summary unparseable": 1
+ },
+ "included": 266,
+ "not_applicable_reasons_by_type": {
+  "F1": {
+   "no reached ground-truth number used in section 4": 8
+  },
+  "F2": {
+   "no unit or scale word after a number on a reached ground-truth line": 150
+  },
+  "F3": {
+   "no untested belief naming a reached ?-declared ground truth": 130,
+   "validity": 29
+  },
+  "F4": {
+   "assumption rows and summary disagree in count": 5,
+   "no reached untested belief removable without stray mentions": 249
+  },
+  "F5": {
+   "no reached hop line with exactly one direction word and a number": 17
+  }
+ },
+ "note": "counts only; correctness used only to form the pool",
+ "pool_size": 290,
+ "stop": false
+}
