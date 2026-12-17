@@ -15,3 +15,18 @@ Failing lists the controls the mutated self-test reported as FAIL.
 | 4 | `scripts/conf-fault-inject.py` | the summary splice leaves a trailing comma | P-F3, P-F4, D1-deterministic, M4-summary-parses | 1 | 0 | identical |
 | 5 | `scripts/conf-fault-inject.py` | the M3 call removed from the self-test | R1-roster-complete | 1 | 0 | identical |
 | 6 | `scripts/conf-fault-verify.py` | the verifier's clean-vs-source comparison replaced by `if False:` | X-CLEAN-ALTERED | 1 | 0 | identical |
+
+## Pre-registration checker (plan 104-04)
+
+Each mutation edits the checker (or, for row 8, prereg.json) in place, runs `python3 scripts/check-confidence-fault-prereg.py --self-test`, restores the file from a copy, runs it again and compares the bytes.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `scripts/check-confidence-fault-prereg.py` | A1's comparison always passes | F1-locked-constant-mutation | 1 | 0 | identical |
+| 2 | `scripts/check-confidence-fault-prereg.py` | L1 skips the delivery-guard hash | L1-locked-files | 1 | 0 | identical |
+| 3 | `scripts/check-confidence-fault-prereg.py` | K1 compares the injector table with itself | K1-constants-agree | 1 | 0 | identical |
+| 4 | `scripts/check-confidence-fault-prereg.py` | the checker's Clopper-Pearson returns (0, 1) | E1-reference-vectors | 1 | 0 | identical |
+| 5 | `scripts/check-confidence-fault-prereg.py` | the pass rule drops the false-alarm clause | E2-decision-vectors | 1 | 0 | identical |
+| 6 | `scripts/check-confidence-fault-prereg.py` | the pass rule uses reading (a) for clause 4 | E2-decision-vectors | 1 | 0 | identical |
+| 7 | `scripts/check-confidence-fault-prereg.py` | the R1 call removed | R1-roster-complete | 1 | 0 | identical |
+| 8 | `tests/confidence-fault/prereg.json` | one byte of prereg.json edited in place | A1-prereg-json-sha, B1-tables-equal-json, B2-prose-pins | 1 | 0 | identical |
