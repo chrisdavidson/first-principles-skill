@@ -1,0 +1,15 @@
+{
+ "1": "hard-baseline-r2/h-vendor-tco-table",
+ "10": "hard-baseline-r1/h-vendor-tco-table",
+ "11": "hard-int-on-r3/h-vendor-tco-table",
+ "12": "hard-baseline-r4/h-vendor-tco-table",
+ "13": "hard-int-off-r1/h-vendor-tco-table",
+ "2": "hard-int-on-r1/h-vendor-tco-table",
+ "3": "hard-rec6/h-vendor-tco-table",
+ "4": "rr-hard-rec3/h-vendor-tco-table",
+ "5": "hard-int-off-r2/h-vendor-tco-table",
+ "6": "hard-baseline-r3/h-vendor-tco-table",
+ "7": "hard-int-on-r2/h-vendor-tco-table",
+ "8": "hard-rec2/h-vendor-tco-table",
+ "9": "hard-int-off-r3/h-vendor-tco-table"
+}

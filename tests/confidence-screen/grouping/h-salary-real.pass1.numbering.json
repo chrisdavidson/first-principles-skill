@@ -1,0 +1,13 @@
+{
+ "1": "hard-baseline-r1/h-salary-real",
+ "10": "hard-int-off-r1/h-salary-real",
+ "11": "hard-baseline-r2/h-salary-real",
+ "2": "hard-int-on-r1/h-salary-real",
+ "3": "hard-int-off-r2/h-salary-real",
+ "4": "hard-int-off-r3/h-salary-real",
+ "5": "hard-rec2/h-salary-real",
+ "6": "hard-baseline-r3/h-salary-real",
+ "7": "hard-rec3/h-salary-real",
+ "8": "hard-rec6/h-salary-real",
+ "9": "hard-baseline-r4/h-salary-real"
+}

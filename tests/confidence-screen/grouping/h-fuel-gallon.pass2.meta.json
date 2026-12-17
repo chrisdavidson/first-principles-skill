@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T05:01:23Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "656058123a43615939d0f958696e009c1fd5bdafec6d156c62d2ae6516a65c81",
+   "started": "2026-12-17T05:01:12Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 11,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "h-fuel-gallon",
+ "prompt_sha256": "656058123a43615939d0f958696e009c1fd5bdafec6d156c62d2ae6516a65c81",
+ "waits": []
+}

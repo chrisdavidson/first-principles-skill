@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T05:00:11Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "15248b4a58c9aac35c89b72f51474a1b4fc3f16e955a0614e817ea499c348701",
+   "started": "2026-12-17T04:59:55Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 6, 7, 10, 11\nG2: 4\nG3: 5, 8, 9\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 11,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "h-coaching-regression",
+ "prompt_sha256": "15248b4a58c9aac35c89b72f51474a1b4fc3f16e955a0614e817ea499c348701",
+ "waits": []
+}

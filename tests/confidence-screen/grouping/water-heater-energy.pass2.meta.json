@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T05:03:26Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "afbdadd431ab5c4ea4a2f86f10205fe65758bd4111e3d7b2d0d13650d898d0f4",
+   "started": "2026-12-17T05:03:20Z",
+   "stderr": "",
+   "stdout": "G1: 1, 4, 7\nG2: 2, 3, 6\nG3: 5, 8\nG4: 9, 10\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 10,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "water-heater-energy",
+ "prompt_sha256": "afbdadd431ab5c4ea4a2f86f10205fe65758bd4111e3d7b2d0d13650d898d0f4",
+ "waits": []
+}

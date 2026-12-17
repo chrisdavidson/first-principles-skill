@@ -1,0 +1,12 @@
+{
+ "1": "easy-baseline-r2/water-heater-energy",
+ "10": "rr-easy-int-on-r1/water-heater-energy",
+ "2": "rec3/water-heater-energy",
+ "3": "rec2/water-heater-energy",
+ "4": "easy-int-off-r3/water-heater-energy",
+ "5": "easy-baseline-r3/water-heater-energy",
+ "6": "easy-int-off-r2/water-heater-energy",
+ "7": "baseline/water-heater-energy",
+ "8": "easy-int-off-r1/water-heater-energy",
+ "9": "rec6/water-heater-energy"
+}

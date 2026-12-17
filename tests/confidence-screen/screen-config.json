@@ -1,0 +1,13 @@
+{
+ "isolation_min_len": 12,
+ "limit_phrases_source": "tests/confidence-ds/prereg.json dryrun.rater.limit_phrases",
+ "max_attempts": 3,
+ "max_calls": 60,
+ "model_source": "tests/confidence-independent/prereg.json grouping.model",
+ "retry_waits_s": [
+  60,
+  300,
+  1200
+ ],
+ "timeout_s": 600
+}

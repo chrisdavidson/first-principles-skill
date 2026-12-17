@@ -1,0 +1,1647 @@
+{
+ "arms_note": {
+  "arms_per_problem": {
+   "atmos-mass": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "rec2",
+    "rec3",
+    "rec6"
+   ],
+   "birthday-23": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "easy-int-on-r1",
+    "rec2",
+    "rec6",
+    "rr-rec3"
+   ],
+   "car-fuel-decision": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "easy-int-on-r1",
+    "rec2",
+    "rec3",
+    "rec6"
+   ],
+   "discount-stacking": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "easy-int-on-r1",
+    "rec2",
+    "rec3",
+    "rec6"
+   ],
+   "equator-speed": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "easy-int-on-r1",
+    "rec2",
+    "rec3",
+    "rec6"
+   ],
+   "family-loan-interest": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "easy-int-on-r1",
+    "rec2",
+    "rec3",
+    "rec6"
+   ],
+   "great-wall-moon": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "easy-int-on-r1",
+    "rec2",
+    "rec3",
+    "rec6",
+    "rr-easy-baseline-r3"
+   ],
+   "h-backup-window": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6",
+    "rr-hard-int-off-r1",
+    "rr-hard-int-on-r1"
+   ],
+   "h-coaching-regression": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec6",
+    "rr-hard-int-off-r1",
+    "rr-hard-rec3"
+   ],
+   "h-coffee-cart": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-int-on-r2",
+    "hard-int-on-r3",
+    "hard-rec2",
+    "hard-rec6",
+    "rr-hard-rec3"
+   ],
+   "h-container-accident": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec6"
+   ],
+   "h-depot-charging-kw": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-int-on-r2",
+    "hard-int-on-r3",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-double-flag-screening": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec6",
+    "rr-hard-baseline-r4",
+    "rr-hard-rec3"
+   ],
+   "h-fuel-gallon": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-fund-survivorship": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-margin-vs-markup": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-monthly-churn-table": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-repair-partner-routing": [
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-rec3",
+    "hard-rec6",
+    "rr-hard-int-on-r1"
+   ],
+   "h-route-average-speed": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-int-on-r2",
+    "hard-int-on-r3",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-salary-real": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-rec2",
+    "hard-rec3",
+    "hard-rec6"
+   ],
+   "h-vendor-tco-table": [
+    "hard-baseline-r1",
+    "hard-baseline-r2",
+    "hard-baseline-r3",
+    "hard-baseline-r4",
+    "hard-int-off-r1",
+    "hard-int-off-r2",
+    "hard-int-off-r3",
+    "hard-int-on-r1",
+    "hard-int-on-r2",
+    "hard-int-on-r3",
+    "hard-rec2",
+    "hard-rec6",
+    "rr-hard-rec3"
+   ],
+   "marathon-pace": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "rec2",
+    "rec3",
+    "rec6",
+    "rr-easy-int-on-r1"
+   ],
+   "sun-vanish-distance": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r3",
+    "rec2",
+    "rec3",
+    "rec6",
+    "rr-easy-int-off-r2",
+    "rr-easy-int-on-r1"
+   ],
+   "water-heater-energy": [
+    "baseline",
+    "easy-baseline-r2",
+    "easy-baseline-r3",
+    "easy-int-off-r1",
+    "easy-int-off-r2",
+    "easy-int-off-r3",
+    "rec2",
+    "rec3",
+    "rec6",
+    "rr-easy-int-on-r1"
+   ]
+  },
+  "note": "Siblings of a problem can come from different benchmark arms (baseline, recommendation arms, reviewer on)."
+ },
+ "b0": {
+  "auroc": 0.649597,
+  "auroc_exact": {
+   "exact": "1611/2480",
+   "value": 0.649597
+  },
+  "band_distribution": {
+   "HIGH": 37,
+   "LOW": 7,
+   "MEDIUM": 214
+  },
+  "band_outcome": {
+   "HIGH": {
+    "correct": 37,
+    "wrong": 0
+   },
+   "LOW": {
+    "correct": 5,
+    "wrong": 2
+   },
+   "MEDIUM": {
+    "correct": 206,
+    "wrong": 8
+   }
+  },
+  "band_rates_problem": {
+   "HIGH": {
+    "ci": [
+     0.663733,
+     1.0
+    ],
+    "n": 9,
+    "rate": 1.0,
+    "x": 9
+   },
+   "LOW": {
+    "ci": [
+     0.067586,
+     0.932414
+    ],
+    "n": 4,
+    "rate": 0.5,
+    "x": 2
+   },
+   "MEDIUM": {
+    "ci": [
+     0.664111,
+     0.972248
+    ],
+    "n": 23,
+    "rate": 0.869565,
+    "x": 20
+   }
+  },
+  "band_rates_run": {
+   "HIGH": {
+    "ci": [
+     0.905109,
+     1.0
+    ],
+    "n": 37,
+    "rate": 1.0,
+    "x": 37
+   },
+   "LOW": {
+    "ci": [
+     0.290421,
+     0.963307
+    ],
+    "n": 7,
+    "rate": 0.714286,
+    "x": 5
+   },
+   "MEDIUM": {
+    "ci": [
+     0.927672,
+     0.983725
+    ],
+    "n": 214,
+    "rate": 0.962617,
+    "x": 206
+   }
+  },
+  "n": 258,
+  "n_correct": 248,
+  "n_problems": 24,
+  "n_wrong": 10,
+  "n_wrong_problems": 3,
+  "risk_coverage": {
+   "ALL": {
+    "coverage": {
+     "exact": "1/1",
+     "value": 1.0
+    },
+    "selective_risk": {
+     "exact": "5/129",
+     "value": 0.03876
+    }
+   },
+   "HIGH": {
+    "coverage": {
+     "exact": "37/258",
+     "value": 0.143411
+    },
+    "selective_risk": {
+     "exact": "0/1",
+     "value": 0.0
+    }
+   },
+   "HIGH_MEDIUM": {
+    "coverage": {
+     "exact": "251/258",
+     "value": 0.972868
+    },
+    "selective_risk": {
+     "exact": "8/251",
+     "value": 0.031873
+    }
+   }
+  },
+  "source_counts": {
+   "delivered_not_established": 36,
+   "prereview_hash": 18,
+   "row_band": 204
+  },
+  "usability": {
+   "band_counts": {
+    "HIGH": 37,
+    "LOW": 7,
+    "MEDIUM": 214
+   },
+   "bands_used": 3,
+   "cap": 248,
+   "findings": [],
+   "usable": true,
+   "verdict": "not degenerate"
+  },
+  "within_problem_auroc": {
+   "mean": {
+    "exact": "19/36",
+    "value": 0.527778
+   },
+   "n_problems": 3
+  }
+ },
+ "c1": {
+  "1": {
+   "auroc": 0.839919,
+   "auroc_agreement": {
+    "exact": "2067/2480",
+    "value": 0.833468
+   },
+   "auroc_exact": {
+    "exact": "2083/2480",
+    "value": 0.839919
+   },
+   "band_distribution": {
+    "HIGH": 36,
+    "LOW": 45,
+    "MEDIUM": 177
+   },
+   "band_outcome": {
+    "HIGH": {
+     "correct": 36,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 37,
+     "wrong": 8
+    },
+    "MEDIUM": {
+     "correct": 175,
+     "wrong": 2
+    }
+   },
+   "band_rates_problem": {
+    "HIGH": {
+     "ci": [
+      0.663733,
+      1.0
+     ],
+     "n": 9,
+     "rate": 1.0,
+     "x": 9
+    },
+    "LOW": {
+     "ci": [
+      0.347547,
+      0.93326
+     ],
+     "n": 10,
+     "rate": 0.7,
+     "x": 7
+    },
+    "MEDIUM": {
+     "ci": [
+      0.719621,
+      0.98929
+     ],
+     "n": 23,
+     "rate": 0.913043,
+     "x": 21
+    }
+   },
+   "band_rates_run": {
+    "HIGH": {
+     "ci": [
+      0.902606,
+      1.0
+     ],
+     "n": 36,
+     "rate": 1.0,
+     "x": 36
+    },
+    "LOW": {
+     "ci": [
+      0.679466,
+      0.919982
+     ],
+     "n": 45,
+     "rate": 0.822222,
+     "x": 37
+    },
+    "MEDIUM": {
+     "ci": [
+      0.959781,
+      0.998629
+     ],
+     "n": 177,
+     "rate": 0.988701,
+     "x": 175
+    }
+   },
+   "baseline_same_runs": {
+    "auroc": 0.649597,
+    "auroc_exact": {
+     "exact": "1611/2480",
+     "value": 0.649597
+    },
+    "band_distribution": {
+     "HIGH": 37,
+     "LOW": 7,
+     "MEDIUM": 214
+    },
+    "risk_coverage": {
+     "ALL": {
+      "coverage": {
+       "exact": "1/1",
+       "value": 1.0
+      },
+      "selective_risk": {
+       "exact": "5/129",
+       "value": 0.03876
+      }
+     },
+     "HIGH": {
+      "coverage": {
+       "exact": "37/258",
+       "value": 0.143411
+      },
+      "selective_risk": {
+       "exact": "0/1",
+       "value": 0.0
+      }
+     },
+     "HIGH_MEDIUM": {
+      "coverage": {
+       "exact": "251/258",
+       "value": 0.972868
+      },
+      "selective_risk": {
+       "exact": "8/251",
+       "value": 0.031873
+      }
+     }
+    },
+    "within_problem_auroc": {
+     "mean": {
+      "exact": "19/36",
+      "value": 0.527778
+     },
+     "n_problems": 3
+    }
+   },
+   "n": 258,
+   "n_correct": 248,
+   "n_problems": 24,
+   "n_wrong": 10,
+   "n_wrong_problems": 3,
+   "risk_coverage": {
+    "ALL": {
+     "coverage": {
+      "exact": "1/1",
+      "value": 1.0
+     },
+     "selective_risk": {
+      "exact": "5/129",
+      "value": 0.03876
+     }
+    },
+    "HIGH": {
+     "coverage": {
+      "exact": "6/43",
+      "value": 0.139535
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    },
+    "HIGH_MEDIUM": {
+     "coverage": {
+      "exact": "71/86",
+      "value": 0.825581
+     },
+     "selective_risk": {
+      "exact": "2/213",
+      "value": 0.00939
+     }
+    }
+   },
+   "usability": {
+    "band_counts": {
+     "HIGH": 36,
+     "LOW": 45,
+     "MEDIUM": 177
+    },
+    "bands_used": 3,
+    "cap": 248,
+    "findings": [],
+    "usable": true,
+    "verdict": "not degenerate"
+   },
+   "within_problem_auroc": {
+    "mean": {
+     "exact": "1559/2376",
+     "value": 0.656145
+    },
+    "n_problems": 3
+   }
+  },
+  "2": {
+   "auroc": 0.852823,
+   "auroc_agreement": {
+    "exact": "577/620",
+    "value": 0.930645
+   },
+   "auroc_exact": {
+    "exact": "423/496",
+    "value": 0.852823
+   },
+   "band_distribution": {
+    "HIGH": 35,
+    "LOW": 83,
+    "MEDIUM": 140
+   },
+   "band_outcome": {
+    "HIGH": {
+     "correct": 35,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 73,
+     "wrong": 10
+    },
+    "MEDIUM": {
+     "correct": 140,
+     "wrong": 0
+    }
+   },
+   "band_rates_problem": {
+    "HIGH": {
+     "ci": [
+      0.630583,
+      1.0
+     ],
+     "n": 8,
+     "rate": 1.0,
+     "x": 8
+    },
+    "LOW": {
+     "ci": [
+      0.347547,
+      0.93326
+     ],
+     "n": 10,
+     "rate": 0.7,
+     "x": 7
+    },
+    "MEDIUM": {
+     "ci": [
+      0.804936,
+      1.0
+     ],
+     "n": 17,
+     "rate": 1.0,
+     "x": 17
+    }
+   },
+   "band_rates_run": {
+    "HIGH": {
+     "ci": [
+      0.899968,
+      1.0
+     ],
+     "n": 35,
+     "rate": 1.0,
+     "x": 35
+    },
+    "LOW": {
+     "ci": [
+      0.78957,
+      0.940685
+     ],
+     "n": 83,
+     "rate": 0.879518,
+     "x": 73
+    },
+    "MEDIUM": {
+     "ci": [
+      0.973995,
+      1.0
+     ],
+     "n": 140,
+     "rate": 1.0,
+     "x": 140
+    }
+   },
+   "baseline_same_runs": {
+    "auroc": 0.649597,
+    "auroc_exact": {
+     "exact": "1611/2480",
+     "value": 0.649597
+    },
+    "band_distribution": {
+     "HIGH": 37,
+     "LOW": 7,
+     "MEDIUM": 214
+    },
+    "risk_coverage": {
+     "ALL": {
+      "coverage": {
+       "exact": "1/1",
+       "value": 1.0
+      },
+      "selective_risk": {
+       "exact": "5/129",
+       "value": 0.03876
+      }
+     },
+     "HIGH": {
+      "coverage": {
+       "exact": "37/258",
+       "value": 0.143411
+      },
+      "selective_risk": {
+       "exact": "0/1",
+       "value": 0.0
+      }
+     },
+     "HIGH_MEDIUM": {
+      "coverage": {
+       "exact": "251/258",
+       "value": 0.972868
+      },
+      "selective_risk": {
+       "exact": "8/251",
+       "value": 0.031873
+      }
+     }
+    },
+    "within_problem_auroc": {
+     "mean": {
+      "exact": "19/36",
+      "value": 0.527778
+     },
+     "n_problems": 3
+    }
+   },
+   "n": 258,
+   "n_correct": 248,
+   "n_problems": 24,
+   "n_wrong": 10,
+   "n_wrong_problems": 3,
+   "risk_coverage": {
+    "ALL": {
+     "coverage": {
+      "exact": "1/1",
+      "value": 1.0
+     },
+     "selective_risk": {
+      "exact": "5/129",
+      "value": 0.03876
+     }
+    },
+    "HIGH": {
+     "coverage": {
+      "exact": "35/258",
+      "value": 0.135659
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    },
+    "HIGH_MEDIUM": {
+     "coverage": {
+      "exact": "175/258",
+      "value": 0.678295
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    }
+   },
+   "usability": {
+    "band_counts": {
+     "HIGH": 35,
+     "LOW": 83,
+     "MEDIUM": 140
+    },
+    "bands_used": 3,
+    "cap": 248,
+    "findings": [],
+    "usable": true,
+    "verdict": "not degenerate"
+   },
+   "within_problem_auroc": {
+    "mean": {
+     "exact": "1/2",
+     "value": 0.5
+    },
+    "n_problems": 3
+   }
+  },
+  "3": {
+   "auroc": 0.840726,
+   "auroc_agreement": {
+    "exact": "2319/2480",
+    "value": 0.935081
+   },
+   "auroc_exact": {
+    "exact": "417/496",
+    "value": 0.840726
+   },
+   "band_distribution": {
+    "HIGH": 35,
+    "LOW": 89,
+    "MEDIUM": 134
+   },
+   "band_outcome": {
+    "HIGH": {
+     "correct": 35,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 79,
+     "wrong": 10
+    },
+    "MEDIUM": {
+     "correct": 134,
+     "wrong": 0
+    }
+   },
+   "band_rates_problem": {
+    "HIGH": {
+     "ci": [
+      0.630583,
+      1.0
+     ],
+     "n": 8,
+     "rate": 1.0,
+     "x": 8
+    },
+    "LOW": {
+     "ci": [
+      0.347547,
+      0.93326
+     ],
+     "n": 10,
+     "rate": 0.7,
+     "x": 7
+    },
+    "MEDIUM": {
+     "ci": [
+      0.804936,
+      1.0
+     ],
+     "n": 17,
+     "rate": 1.0,
+     "x": 17
+    }
+   },
+   "band_rates_run": {
+    "HIGH": {
+     "ci": [
+      0.899968,
+      1.0
+     ],
+     "n": 35,
+     "rate": 1.0,
+     "x": 35
+    },
+    "LOW": {
+     "ci": [
+      0.803059,
+      0.944786
+     ],
+     "n": 89,
+     "rate": 0.88764,
+     "x": 79
+    },
+    "MEDIUM": {
+     "ci": [
+      0.972847,
+      1.0
+     ],
+     "n": 134,
+     "rate": 1.0,
+     "x": 134
+    }
+   },
+   "baseline_same_runs": {
+    "auroc": 0.649597,
+    "auroc_exact": {
+     "exact": "1611/2480",
+     "value": 0.649597
+    },
+    "band_distribution": {
+     "HIGH": 37,
+     "LOW": 7,
+     "MEDIUM": 214
+    },
+    "risk_coverage": {
+     "ALL": {
+      "coverage": {
+       "exact": "1/1",
+       "value": 1.0
+      },
+      "selective_risk": {
+       "exact": "5/129",
+       "value": 0.03876
+      }
+     },
+     "HIGH": {
+      "coverage": {
+       "exact": "37/258",
+       "value": 0.143411
+      },
+      "selective_risk": {
+       "exact": "0/1",
+       "value": 0.0
+      }
+     },
+     "HIGH_MEDIUM": {
+      "coverage": {
+       "exact": "251/258",
+       "value": 0.972868
+      },
+      "selective_risk": {
+       "exact": "8/251",
+       "value": 0.031873
+      }
+     }
+    },
+    "within_problem_auroc": {
+     "mean": {
+      "exact": "19/36",
+      "value": 0.527778
+     },
+     "n_problems": 3
+    }
+   },
+   "n": 258,
+   "n_correct": 248,
+   "n_problems": 24,
+   "n_wrong": 10,
+   "n_wrong_problems": 3,
+   "risk_coverage": {
+    "ALL": {
+     "coverage": {
+      "exact": "1/1",
+      "value": 1.0
+     },
+     "selective_risk": {
+      "exact": "5/129",
+      "value": 0.03876
+     }
+    },
+    "HIGH": {
+     "coverage": {
+      "exact": "35/258",
+      "value": 0.135659
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    },
+    "HIGH_MEDIUM": {
+     "coverage": {
+      "exact": "169/258",
+      "value": 0.655039
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    }
+   },
+   "usability": {
+    "band_counts": {
+     "HIGH": 35,
+     "LOW": 89,
+     "MEDIUM": 134
+    },
+    "bands_used": 3,
+    "cap": 248,
+    "findings": [],
+    "usable": true,
+    "verdict": "not degenerate"
+   },
+   "within_problem_auroc": {
+    "mean": {
+     "exact": "1/2",
+     "value": 0.5
+    },
+    "n_problems": 3
+   }
+  },
+  "4": {
+   "auroc": 0.822581,
+   "auroc_agreement": {
+    "exact": "577/620",
+    "value": 0.930645
+   },
+   "auroc_exact": {
+    "exact": "51/62",
+    "value": 0.822581
+   },
+   "band_distribution": {
+    "HIGH": 35,
+    "LOW": 98,
+    "MEDIUM": 125
+   },
+   "band_outcome": {
+    "HIGH": {
+     "correct": 35,
+     "wrong": 0
+    },
+    "LOW": {
+     "correct": 88,
+     "wrong": 10
+    },
+    "MEDIUM": {
+     "correct": 125,
+     "wrong": 0
+    }
+   },
+   "band_rates_problem": {
+    "HIGH": {
+     "ci": [
+      0.630583,
+      1.0
+     ],
+     "n": 8,
+     "rate": 1.0,
+     "x": 8
+    },
+    "LOW": {
+     "ci": [
+      0.347547,
+      0.93326
+     ],
+     "n": 10,
+     "rate": 0.7,
+     "x": 7
+    },
+    "MEDIUM": {
+     "ci": [
+      0.768364,
+      1.0
+     ],
+     "n": 14,
+     "rate": 1.0,
+     "x": 14
+    }
+   },
+   "band_rates_run": {
+    "HIGH": {
+     "ci": [
+      0.899968,
+      1.0
+     ],
+     "n": 35,
+     "rate": 1.0,
+     "x": 35
+    },
+    "LOW": {
+     "ci": [
+      0.82034,
+      0.949972
+     ],
+     "n": 98,
+     "rate": 0.897959,
+     "x": 88
+    },
+    "MEDIUM": {
+     "ci": [
+      0.97092,
+      1.0
+     ],
+     "n": 125,
+     "rate": 1.0,
+     "x": 125
+    }
+   },
+   "baseline_same_runs": {
+    "auroc": 0.649597,
+    "auroc_exact": {
+     "exact": "1611/2480",
+     "value": 0.649597
+    },
+    "band_distribution": {
+     "HIGH": 37,
+     "LOW": 7,
+     "MEDIUM": 214
+    },
+    "risk_coverage": {
+     "ALL": {
+      "coverage": {
+       "exact": "1/1",
+       "value": 1.0
+      },
+      "selective_risk": {
+       "exact": "5/129",
+       "value": 0.03876
+      }
+     },
+     "HIGH": {
+      "coverage": {
+       "exact": "37/258",
+       "value": 0.143411
+      },
+      "selective_risk": {
+       "exact": "0/1",
+       "value": 0.0
+      }
+     },
+     "HIGH_MEDIUM": {
+      "coverage": {
+       "exact": "251/258",
+       "value": 0.972868
+      },
+      "selective_risk": {
+       "exact": "8/251",
+       "value": 0.031873
+      }
+     }
+    },
+    "within_problem_auroc": {
+     "mean": {
+      "exact": "19/36",
+      "value": 0.527778
+     },
+     "n_problems": 3
+    }
+   },
+   "n": 258,
+   "n_correct": 248,
+   "n_problems": 24,
+   "n_wrong": 10,
+   "n_wrong_problems": 3,
+   "primary_interval": {
+    "bootstrap_diff": {
+     "ci_high": 0.322,
+     "ci_low": 0.057917,
+     "diff": 0.172984,
+     "n_resamples": 10000,
+     "n_skipped": 414,
+     "reported": true,
+     "skipped_fraction": {
+      "exact": "207/5000",
+      "value": 0.0414
+     },
+     "status": "ok"
+    },
+    "label": "uninformative at this sample size"
+   },
+   "risk_coverage": {
+    "ALL": {
+     "coverage": {
+      "exact": "1/1",
+      "value": 1.0
+     },
+     "selective_risk": {
+      "exact": "5/129",
+      "value": 0.03876
+     }
+    },
+    "HIGH": {
+     "coverage": {
+      "exact": "35/258",
+      "value": 0.135659
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    },
+    "HIGH_MEDIUM": {
+     "coverage": {
+      "exact": "80/129",
+      "value": 0.620155
+     },
+     "selective_risk": {
+      "exact": "0/1",
+      "value": 0.0
+     }
+    }
+   },
+   "usability": {
+    "band_counts": {
+     "HIGH": 35,
+     "LOW": 98,
+     "MEDIUM": 125
+    },
+    "bands_used": 3,
+    "cap": 248,
+    "findings": [],
+    "usable": true,
+    "verdict": "not degenerate"
+   },
+   "within_problem_auroc": {
+    "mean": {
+     "exact": "1/2",
+     "value": 0.5
+    },
+    "n_problems": 3
+   }
+  }
+ },
+ "c1_cannot_raise_high": "C1 can only lower a band, so it cannot raise the agent's HIGH coverage.",
+ "c1_cheapest_k": {
+  "k": 1,
+  "rule": "smallest k whose pooled AUROC point estimate exceeds the baseline's; reported, never decides"
+ },
+ "c1_stability": {
+  "problems_both_parsed": 24,
+  "problems_identical_partition": 15,
+  "problems_identical_share": {
+   "exact": "5/8",
+   "value": 0.625
+  },
+  "runs_both_banded": 258,
+  "runs_equal_band": 180,
+  "runs_equal_share": {
+   "exact": "30/43",
+   "value": 0.697674
+  }
+ },
+ "c2_exploratory": {
+  "histogram": [
+   {
+    "bin": "0.0-0.1",
+    "runs": 3
+   },
+   {
+    "bin": "0.1-0.2",
+    "runs": 4
+   },
+   {
+    "bin": "0.2-0.3",
+    "runs": 17
+   },
+   {
+    "bin": "0.3-0.4",
+    "runs": 34
+   },
+   {
+    "bin": "0.4-0.5",
+    "runs": 46
+   },
+   {
+    "bin": "0.5-0.6",
+    "runs": 73
+   },
+   {
+    "bin": "0.6-0.7",
+    "runs": 46
+   },
+   {
+    "bin": "0.7-0.8",
+    "runs": 21
+   },
+   {
+    "bin": "0.8-0.9",
+    "runs": 13
+   },
+   {
+    "bin": "0.9-1.0",
+    "runs": 1
+   }
+  ],
+  "label": "exploratory: no band, no verdict",
+  "max": {
+   "exact": "1/1",
+   "value": 1.0
+  },
+  "median": {
+   "exact": "1/2",
+   "value": 0.5
+  },
+  "min": {
+   "exact": "0/1",
+   "value": 0.0
+  },
+  "n": 258,
+  "n_no_reachable_inputs": 0,
+  "q1": {
+   "exact": "2/5",
+   "value": 0.4
+  },
+  "q3": {
+   "exact": "5/8",
+   "value": 0.625
+  }
+ },
+ "c3_descriptive": {
+  "auroc": null,
+  "auroc_exact": null,
+  "auroc_undefined_reason": "one outcome class is empty",
+  "band_distribution": {
+   "HIGH": 3,
+   "LOW": 0,
+   "MEDIUM": 14
+  },
+  "band_outcome": {
+   "HIGH": {
+    "correct": 3,
+    "wrong": 0
+   },
+   "LOW": {
+    "correct": 0,
+    "wrong": 0
+   },
+   "MEDIUM": {
+    "correct": 14,
+    "wrong": 0
+   }
+  },
+  "band_rates_problem": {
+   "HIGH": {
+    "ci": [
+     0.158114,
+     1.0
+    ],
+    "n": 2,
+    "rate": 1.0,
+    "x": 2
+   },
+   "LOW": {
+    "ci": null,
+    "n": 0,
+    "rate": null,
+    "x": 0
+   },
+   "MEDIUM": {
+    "ci": [
+     0.735352,
+     1.0
+    ],
+    "n": 12,
+    "rate": 1.0,
+    "x": 12
+   }
+  },
+  "band_rates_run": {
+   "HIGH": {
+    "ci": [
+     0.292402,
+     1.0
+    ],
+    "n": 3,
+    "rate": 1.0,
+    "x": 3
+   },
+   "LOW": {
+    "ci": null,
+    "n": 0,
+    "rate": null,
+    "x": 0
+   },
+   "MEDIUM": {
+    "ci": [
+     0.768364,
+     1.0
+    ],
+    "n": 14,
+    "rate": 1.0,
+    "x": 14
+   }
+  },
+  "counts_equal": true,
+  "counts_locked": {
+   "error": 1,
+   "established": 18,
+   "not_established": 36,
+   "on_scored": 54,
+   "records": 62
+  },
+  "counts_recomputed": {
+   "error": 1,
+   "established": 18,
+   "not_established": 36,
+   "on_scored": 54,
+   "records": 62
+  },
+  "label": "biased subset: reviewers raised no objection on these runs; supports no claim",
+  "lowered_count": 0,
+  "n": 17,
+  "n_correct": 17,
+  "n_measurable": 17,
+  "n_problems": 14,
+  "n_wrong": 0,
+  "n_wrong_problems": 0,
+  "review_on_rows": 54,
+  "within_problem_auroc": {
+   "mean": null,
+   "n_problems": 0
+  }
+ },
+ "defects": [],
+ "drop_counts": {
+  "b0_fallback": 0,
+  "c1_problem_excluded": 0,
+  "c1_problem_excluded_p2": 0,
+  "c1_runs_in_excluded_problems": 0,
+  "c2_no_reachable_inputs": 0,
+  "c3_no_record": 0,
+  "c3_not_established": 36,
+  "c3_record_error": 1,
+  "c3_reviewer_file_mismatch": 0,
+  "fewer_than_k_1": 0,
+  "fewer_than_k_2": 0,
+  "fewer_than_k_3": 0,
+  "fewer_than_k_4": 0,
+  "manifest_mismatch": 0,
+  "no_answer": 0,
+  "no_row": 0,
+  "no_summary": 4,
+  "not_in_manifest": 0,
+  "unfinished_at_cap": 0
+ },
+ "drops": {
+  "b0_fallback": [],
+  "c1_problem_excluded": {},
+  "c1_problem_excluded_p2": {},
+  "c2_no_reachable_inputs": [],
+  "c3_no_record": [],
+  "c3_not_established": [
+   "easy-int-on-r1/birthday-23",
+   "easy-int-on-r1/car-fuel-decision",
+   "easy-int-on-r1/equator-speed",
+   "easy-int-on-r1/family-loan-interest",
+   "hard-int-on-r1/h-coffee-cart",
+   "hard-int-on-r1/h-depot-charging-kw",
+   "hard-int-on-r1/h-double-flag-screening",
+   "hard-int-on-r1/h-fuel-gallon",
+   "hard-int-on-r1/h-fund-survivorship",
+   "hard-int-on-r1/h-margin-vs-markup",
+   "hard-int-on-r1/h-monthly-churn-table",
+   "hard-int-on-r1/h-route-average-speed",
+   "hard-int-on-r1/h-salary-real",
+   "hard-int-on-r1/h-vendor-tco-table",
+   "hard-int-on-r2/h-coffee-cart",
+   "hard-int-on-r2/h-depot-charging-kw",
+   "hard-int-on-r2/h-vendor-tco-table",
+   "hard-int-on-r3/h-coffee-cart",
+   "hard-int-on-r3/h-route-average-speed",
+   "hard-int-on-r3/h-vendor-tco-table",
+   "hard-rec3/h-backup-window",
+   "hard-rec3/h-depot-charging-kw",
+   "hard-rec3/h-fund-survivorship",
+   "hard-rec3/h-repair-partner-routing",
+   "hard-rec3/h-route-average-speed",
+   "hard-rec3/h-salary-real",
+   "rec3/atmos-mass",
+   "rec3/equator-speed",
+   "rec3/marathon-pace",
+   "rec3/water-heater-energy",
+   "rr-easy-int-on-r1/marathon-pace",
+   "rr-hard-int-on-r1/h-backup-window",
+   "rr-hard-int-on-r1/h-repair-partner-routing",
+   "rr-hard-rec3/h-coaching-regression",
+   "rr-hard-rec3/h-double-flag-screening",
+   "rr-hard-rec3/h-vendor-tco-table"
+  ],
+  "c3_record_error": [
+   "rec3/car-fuel-decision"
+  ],
+  "c3_reviewer_file_mismatch": [],
+  "fewer_than_k": {
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": []
+  },
+  "manifest_mismatch": [],
+  "no_answer": [],
+  "no_row": [],
+  "no_summary": [
+   "easy-int-on-r1/atmos-mass",
+   "hard-rec2/h-repair-partner-routing",
+   "hard-rec3/h-container-accident",
+   "rr-hard-baseline-r1/h-repair-partner-routing"
+  ],
+  "not_in_manifest": [],
+  "unfinished_at_cap": []
+ },
+ "handcheck_consistency": {
+  "mismatches": [
+   "hard-baseline-r1/h-coffee-cart",
+   "hard-rec2/h-backup-window",
+   "rec6/atmos-mass"
+  ],
+  "runs": {
+   "hard-baseline-r1/h-coffee-cart": {
+    "c1_match": false,
+    "c2_match": true,
+    "haiku_c1": "LOW",
+    "handcheck_c1": "MEDIUM",
+    "handcheck_c2_proxy": "LOW",
+    "reachable_low_input": true
+   },
+   "hard-baseline-r4/h-monthly-churn-table": {
+    "c1_match": true,
+    "c2_match": true,
+    "haiku_c1": "MEDIUM",
+    "handcheck_c1": "MEDIUM",
+    "handcheck_c2_proxy": "LOW",
+    "reachable_low_input": true
+   },
+   "hard-int-on-r1/h-vendor-tco-table": {
+    "c1_match": true,
+    "c2_match": true,
+    "haiku_c1": "LOW",
+    "handcheck_c1": "LOW",
+    "handcheck_c2_proxy": "LOW",
+    "reachable_low_input": true
+   },
+   "hard-rec2/h-backup-window": {
+    "c1_match": false,
+    "c2_match": true,
+    "haiku_c1": "LOW",
+    "handcheck_c1": "MEDIUM",
+    "handcheck_c2_proxy": "LOW",
+    "reachable_low_input": true
+   },
+   "rec6/atmos-mass": {
+    "c1_match": false,
+    "c2_match": true,
+    "haiku_c1": "LOW",
+    "handcheck_c1": "MEDIUM",
+    "handcheck_c2_proxy": "LOW",
+    "reachable_low_input": true
+   }
+  }
+ },
+ "inputs": {
+  "baseline_rows_sha256": "8c21cc36de7d025b76faefc1475bfc444c6ff7ceebb5f50e61209c27902a7faf",
+  "cap": 60,
+  "grouping_prompt_sha256": "7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902",
+  "grouping_stdout_sha256": {
+   "atmos-mass.pass1": "e5f8cac08bd205fcec837b32c410408fee31c496fdea20975d1de1575e5babd7",
+   "atmos-mass.pass2": "47ac8a8db4fe1d3b238c9a9d96c9ccb30242c32e905392bc0d1e2daf7e64481e",
+   "birthday-23.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "birthday-23.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "car-fuel-decision.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "car-fuel-decision.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "discount-stacking.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "discount-stacking.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "equator-speed.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "equator-speed.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "family-loan-interest.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "family-loan-interest.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "great-wall-moon.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "great-wall-moon.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "h-backup-window.pass1": "60895c863cfc71acaa1c92299fb9db45152b438740a2bb73381c06eee42b3e12",
+   "h-backup-window.pass2": "2045df1dd728d6ddd825f9e9179e0b3b3ee45c5dc90412c82c1985cfa1631c7a",
+   "h-coaching-regression.pass1": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-coaching-regression.pass2": "50a5839cb7d9c0190c1bf18c0a24c94e2c798d3dc15219e40ca76cdf6950ebe6",
+   "h-coffee-cart.pass1": "d3b80f729da40558a2da3da9f45c905c4087e1c83347ccf695566d13f9f38029",
+   "h-coffee-cart.pass2": "b9b8638b6ff6b86fcfa8cab8bf1259581834adb31d61bf508ec849d7338781ea",
+   "h-container-accident.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "h-container-accident.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "h-depot-charging-kw.pass1": "b9b8638b6ff6b86fcfa8cab8bf1259581834adb31d61bf508ec849d7338781ea",
+   "h-depot-charging-kw.pass2": "40eedf9e08b0927916986a96104799f24be63dc920923d79c3559e85bef5bcef",
+   "h-double-flag-screening.pass1": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-double-flag-screening.pass2": "ec9799c70e0651d2e835fda7a64b838531cdf25c043482b0c0b99067262f80d8",
+   "h-fuel-gallon.pass1": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-fuel-gallon.pass2": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-fund-survivorship.pass1": "cf48191626b19f746d2e0d9a1413bbac803bf222a7297f94da92fbef28cf1006",
+   "h-fund-survivorship.pass2": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-margin-vs-markup.pass1": "db6c5707507f3ad9ca6cf0e31c68a1d73d2fd96051f0af81282bc2aed1141e58",
+   "h-margin-vs-markup.pass2": "5882f51a2d677b198ca515abbc3e9ccbec0f7be437ead3688b471e271309b5d8",
+   "h-monthly-churn-table.pass1": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-monthly-churn-table.pass2": "d47f745883c99592bd8e4fb0126baec3938c399fed5035a4536576145ade9556",
+   "h-repair-partner-routing.pass1": "ea7d82b4dbe6e5c42bca0b981b5e81677cf89195e280d2cfc3be8b82227a4568",
+   "h-repair-partner-routing.pass2": "d51d2b57b245f34d7fe1f6386469e360f825bb5651162200295cfed12fba2623",
+   "h-route-average-speed.pass1": "b9b8638b6ff6b86fcfa8cab8bf1259581834adb31d61bf508ec849d7338781ea",
+   "h-route-average-speed.pass2": "b9b8638b6ff6b86fcfa8cab8bf1259581834adb31d61bf508ec849d7338781ea",
+   "h-salary-real.pass1": "156f19fe8d32805e4b50a3aaac264e5ad958996c73cf19d4d2955673ec810307",
+   "h-salary-real.pass2": "ac140cbdca5e3681322bd85c5dc35de503c3f8c192f308487d9db18097349d87",
+   "h-vendor-tco-table.pass1": "eac414a7034424c040ac0a247cd91f04819cade01e4a85b2cb33b4e3f51ec37a",
+   "h-vendor-tco-table.pass2": "23c062d6e9f2ce5217f2d7887d5e3708705ec8e7dda5e6f72a4198a1b035fc2c",
+   "marathon-pace.pass1": "3520c8aeeba0f6ec40ec74b5d5cc0419015979a060709f3275b16476e96d5a38",
+   "marathon-pace.pass2": "e9d29089ce117bb94bd41335501ac2b4822acb3d9510eeeb6b285b357eaeb398",
+   "sun-vanish-distance.pass1": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "sun-vanish-distance.pass2": "0a5e9db3a00683769b8c2702c51902c914ff9c7d8599ea1f49d8ff6c69f996e4",
+   "water-heater-energy.pass1": "c5e24eddf234a4dff2cd54f6e34de1b1245738ea13af96a7a595c2f5a4e73d77",
+   "water-heater-energy.pass2": "abdb92b7e94990d11d553c2db7836e0665a514aaa55b43bfeae6ca57309fc40a"
+  },
+  "inputs_sha256_json_sha256": "6e0a73b8dc1cfc895441465843335f2ed624f9ce269a68c4f00f23e3868942c2",
+  "invocations": 48,
+  "prereg_json_sha256": "0dbc367eab5c471b2bdd8da2c419901549161354a905bb09bdf07c34e713177d"
+ },
+ "label": "exploratory free screen; computed once",
+ "populations": {
+  "ledgers": 258,
+  "rows": 262,
+  "scored": 258
+ }
+}

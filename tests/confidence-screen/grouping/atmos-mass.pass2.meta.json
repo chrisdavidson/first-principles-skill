@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T04:58:25Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "cc14d9742cdfe839eb5edccc7803e791c91467f827e5aee9d8e4aa4c19652c88",
+   "started": "2026-12-17T04:58:19Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 4, 7, 8, 9\nG2: 3, 6\nG3: 5\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 9,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "atmos-mass",
+ "prompt_sha256": "cc14d9742cdfe839eb5edccc7803e791c91467f827e5aee9d8e4aa4c19652c88",
+ "waits": []
+}
