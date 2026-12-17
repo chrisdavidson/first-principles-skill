@@ -284,7 +284,10 @@ def build_env(base=None) -> dict:
     env = dict(os.environ if base is None else base)
     env.pop("FP_REVIEW_DISABLE", None)
     env["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] = BG_WAIT_CEILING_MS
-    env["FP_REVIEW"] = "on"
+    if os.environ.get("CONF_PILOT_REVIEW", "on") == "off":
+        env.pop("FP_REVIEW", None)  # reviewer off: the user's pilot decision (2026-12-17)
+    else:
+        env["FP_REVIEW"] = "on"
     return env
 
 
