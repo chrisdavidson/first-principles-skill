@@ -241,308 +241,432 @@ def _floor(x: F) -> int:
     return x.numerator // x.denominator
 
 
-def _rd_paint(i):
-    walls = 2 * (q(i["length"]) + q(i["width"])) * q(i["height"])
-    holes = q(i["door_w"]) * q(i["door_h"]) + q(i["windows"]) * q(i["win_w"]) * q(i["win_h"])
-    return _ceil((walls - holes) * q(i["coats"]) / q(i["coverage"]) / q(i["tin"]))
+def _rd_working_days(i):
+    from datetime import date
+
+    a, b = date.fromisoformat(i["start"]).toordinal(), date.fromisoformat(i["end"]).toordinal()
+    n = sum(1 for o in range(a, b + 1) if (o - 1) % 7 < 5)
+    closed = {date.fromisoformat(h).toordinal() for h in i["holidays"]}
+    return n - sum(1 for o in closed if a <= o <= b and (o - 1) % 7 < 5)
 
 
-def _rd_overtime(i):
-    r, cap, m = q(i["rate"]), q(i["threshold"]), q(i["multiplier"])
-    total = F(0)
-    for h in map(q, i["weeks"]):
-        base = h if h < cap else cap
-        extra = h - cap if h > cap else F(0)
-        total += r * base + r * m * extra
-    return total
+def _rd_yield_chain(i):
+    ys = [q(v) for v in i["yields"]]
+    prod = F(1)
+    for v in ys:
+        prod *= v
+    start = q(i["good"]) / prod
+    alive, worst = F(1), F(0)
+    for v, rate, m in zip(ys, i["rates"], i["machines"]):
+        worst = max(worst, start * alive / (q(rate) * q(m)))
+        alive *= v
+    return worst
 
 
-def _rd_packs(i):
-    return _ceil(q(i["per_batch"]) * q(i["guests"]) / q(i["batch_serves"]) / q(i["pack"]))
+def _rd_dose(i):
+    decay = math.exp(-math.log(2) * i["interval"] / i["half_life"])
+    x = 0.0
+    for _ in range(int(i["n"])):
+        x = x * decay + i["dose"]
+    return x
 
 
-def _rd_fill(i):
-    return (q(i["capacity"]) - q(i["current"])) / (q(i["inflow"]) - q(i["outflow"]))
+def _rd_net_tax(i):
+    taxable = q(i["income"]) - q(i["deduction"])
+    tax, prev = F(0), F(0)
+    for upper, rate in i["brackets"]:
+        cap = taxable if upper is None else min(taxable, q(upper))
+        if cap > prev:
+            tax += (cap - prev) * q(rate)
+            prev = cap
+    over = q(i["income"]) - q(i["phase_start"])
+    steps = _ceil(over / q(i["step"])) if over > 0 else 0
+    credit = max(F(0), q(i["credit_per_child"]) * int(i["children"]) - q(i["per_step"]) * steps)
+    return max(tax - credit, F(0))
 
 
-def _rd_declining(i):
-    v = q(i["cost"])
-    for _ in range(int(i["years"])):
-        v -= v * q(i["rate"])
-    return v
+def _rd_lease(i):
+    monthly = (1 + i["annual_rate"]) ** (1 / 12)
+    f, ann = 1.0, 0.0
+    for _ in range(int(i["months"])):
+        f /= monthly
+        ann += f
+    lease = i["lease_upfront"] + i["lease_monthly"] * ann
+    buy = i["price"] + i["upkeep_monthly"] * ann - i["resale"] * f
+    return "LEASE" if lease < buy else "BUY"
 
 
-def _rd_readymix(i):
-    vol = q(i["length"]) * q(i["width"]) * q(i["thickness"]) * (1 + q(i["waste"]))
-    return _ceil(vol / q(i["increment"])) * q(i["increment"])
+def _rd_reorder(i):
+    per_day_var = q(i["weekly_sd"]) ** 2 / 7
+    sd_lead = math.sqrt(float(per_day_var * q(i["lead_days"])))
+    return float(q(i["weekly_mean"]) / 7 * q(i["lead_days"])) + i["z"] * sd_lead
 
 
-def _rd_cheapest_plan(i):
-    best = None
-    for name in sorted(i["plans"]):
-        p = i["plans"][name]
-        total = q(p["upfront"]) + q(p["monthly"]) * q(i["months"])
-        if best is None or total < best[0]:
-            best = (total, name)
-    return best[1]
+def _rd_combined_sd(i):
+    gs = [(q(n), q(m), q(s)) for n, m, s in i["groups"]]
+    total = sum(n for n, _, _ in gs)
+    if i["include_between"]:
+        sum_sq = sum((n - 1) * s * s + n * m * m for n, m, s in gs)
+        sum_x = sum(n * m for n, m, _ in gs)
+        var = (sum_sq - sum_x * sum_x / total) / (total - 1)
+    else:
+        var = sum((n - 1) * s * s for n, _, s in gs) / (total - len(gs))
+    return "EXCEEDS" if var > q(i["limit"]) ** 2 else "WITHIN"
 
 
-def _rd_posts(i):
-    return int(2 * (q(i["length"]) + q(i["width"])) / q(i["spacing"]))
+def _rd_flight(i):
+    from datetime import date
+
+    def sundays(y, m):
+        out = []
+        for d in range(1, 32):
+            try:
+                o = date(y, m, d).toordinal()
+            except ValueError:
+                break
+            if (o - 1) % 7 == 6:
+                out.append(d)
+        return out
+
+    def utc_min(text, zone):
+        dd, tt = text.split()
+        y, mo, d = map(int, dd.split("-"))
+        hh, mm = map(int, tt.split(":"))
+        local = (date(y, mo, d).toordinal() * 24 + hh) * 60 + mm
+        if zone == "US-MT":
+            std = -7
+            start = (date(y, 3, sundays(y, 3)[1]).toordinal() * 24 + 2 - std) * 60
+            end = (date(y, 11, sundays(y, 11)[0]).toordinal() * 24 + 2 - (std + 1)) * 60
+        else:
+            std = 1
+            start = (date(y, 3, sundays(y, 3)[-1]).toordinal() * 24 + 1) * 60
+            end = (date(y, 10, sundays(y, 10)[-1]).toordinal() * 24 + 1) * 60
+        guess = local - std * 60
+        return guess - (60 if start <= guess < end else 0)
+
+    return F(utc_min(i["arr"], i["arr_zone"]) - utc_min(i["dep"], i["dep_zone"]), 60)
 
 
-def _rd_irrigation(i):
-    return q(i["area"]) * q(i["depth_mm"]) / q(i["efficiency"])
+def _rd_sensor(i):
+    span = (q(i["end_h"]) - q(i["start_h"])) / q(i["interval_h"])
+    readings = int(span) + int(i["fence"])
+    per_day = readings * int(i["channels"]) * int(i["record_bytes"]) + int(i["header_bytes"])
+    return q(i["days"]) * per_day / q(i["unit_bytes"])
 
 
-def _rd_pass(i):
-    fares = q(i["rides_per_day"]) * q(i["days"]) * q(i["fare"])
-    return "PASS" if q(i["pass_price"]) < fares else "SINGLE"
+def _rd_cutting(i):
+    usable = int(i["bar_mm"]) - 2 * int(i["trim"])
+    n = 0
+    while (n + 1) * int(i["piece_mm"]) + n * int(i["kerf"]) <= usable:
+        n += 1
+    return _ceil(F(int(i["pieces"]), n))
 
 
-def _rd_billed(i):
-    dim = q(i["length"]) * q(i["width"]) * q(i["height"]) / q(i["divisor"])
-    return "DIMENSIONAL" if dim > q(i["actual"]) else "ACTUAL"
+def _rd_protein(i):
+    cost = {k: (q(p) + q(s)) / (q(g) * q(f)) for k, (p, s, g, f) in i["products"].items()}
+    return sorted(cost, key=lambda k: (cost[k], k))[0]
 
 
-def _rd_battery(i):
-    return q(i["capacity"]) * q(i["usable"]) / q(i["load"])
+def _rd_quote(i):
+    def gap(qty):
+        return (q(i["setup_a"]) - q(i["setup_b"])) + (q(i["unit_a"]) - q(i["unit_b"])) * q(qty)
+
+    lo, hi = gap(i["qty_lo"]), gap(i["qty_hi"])
+    if lo < 0 and hi < 0:
+        return "A"
+    if lo > 0 and hi > 0:
+        return "B"
+    return "INSUFFICIENT"
 
 
-def _rd_saving(i):
-    monthly = q(i["users"]) * q(i["monthly_price"]) * 12
-    annual = q(i["users"]) * q(i["annual_price"])
-    return abs(monthly - annual)
+def _rd_stop(i):
+    reaction = q(i["speed_kmh"]) * 1000 / 3600 * q(i["reaction_s"])
+    return reaction + q(i["base_braking_m"]) * (q(i["speed_kmh"]) / q(i["base_kmh"])) ** int(i["exponent"])
 
 
-def _rd_raw_gap(i):
-    return abs(q(i["users"]) * q(i["price_a"]) - q(i["users"]) * q(i["price_b"]))
+def _rd_cement(i):
+    kg = q(i["wet_m3"]) * q(i["dry_factor"]) / q(i["total_parts"]) * q(i["kg_per_m3"])
+    return _ceil(kg / q(i["bag_kg"]))
 
 
-def _rd_rel_change(i):
-    return 100 * (q(i["new"]) / q(i["old"]) - 1)
+def _rd_uncertainty(i):
+    if int(i["p"]) == 1:
+        return sum(q(u) for u in i["us"]) * q(i["k"])
+    return math.sqrt(float(sum(q(u) ** 2 for u in i["us"]))) * i["k"]
 
 
-def _rd_point_change(i):
-    return q(i["new"]) - q(i["old"])
+def _rd_tank(i):
+    r = i["radius"]
+    return math.pi * r * (2 * i["length"] + i["caps"] * r) * i["coats"] / i["coverage"]
 
 
-def _rd_whole_items(i):
-    return _floor(q(i["capacity_bytes"]) / q(i["item_bytes"]))
+def _rd_rental(i):
+    rule = int(i["century_rule"])
+
+    def leap(y):
+        return (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) if rule else y % 4 == 0
+
+    y, m, d = map(int, i["start"].split("-"))
+    end = tuple(map(int, i["end"].split("-")))
+    nights = 0
+    while (y, m, d) != end:
+        d += 1
+        if d > [31, 29 if leap(y) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]:
+            d, m = 1, m + 1
+        if m > 12:
+            m, y = 1, y + 1
+        nights += 1
+    return "WITHIN" if q(i["daily"]) * nights <= q(i["budget"]) else "EXCEEDS"
 
 
-def _rd_row_share_pct(i):
-    total = q(i["total"]) if i.get("total") is not None else sum(map(q, i["rows"].values()))
+def _rd_array(i):
+    annual = q(i["kwp"]) * q(i["psh"]) * 365 * q(i["pr"]) * (1 - q(i["degradation"])) ** (int(i["year"]) - 1)
+    return "YES" if annual >= q(i["demand"]) else "NO"
+
+
+def _rd_level(i):
+    return i["level"] + i["db_per_doubling"] * math.log(i["n"]) / math.log(2)
+
+
+def _rd_current(i):
+    watts_in = q(i["power_kw"]) * 1000 / q(i["eff"])
+    return watts_in / (q(i["phase_factor"]) * q(i["volts"]) * q(i["pf"])) * (100 + q(i["margin_pct"])) / 100
+
+
+def _rd_ice(i):
+    return q(i["mass_kg"]) * (q(i["latent_kj"]) + q(i["cp_kj"]) * q(i["t_final"])) / 3600
+
+
+def _rd_rate_visitor(i):
+    return q(i["orders"]) / q(i["visitors"])
+
+
+def _rd_projected_orders(i):
+    if i.get("rate") is None:
+        return q(i["orders"]) * (100 + q(i["growth_pct"])) / 100
+    return q(i["visitors"]) * (100 + q(i["growth_pct"])) / 100 * q(i["rate"])
+
+
+def _rd_total_all(i):
+    return sum(q(v) for v in i["rows"].values()) + q(i["omitted"])
+
+
+def _rd_category_share(i):
+    total = q(i["total"]) if i.get("total") is not None else _rd_total_all(i)
     return 100 * q(i["rows"][i["item"]]) / total
 
 
-def _rd_stock(i):
-    return sum(q(n) * q(c) for n, c in i["items"].values())
+def _rd_asp(i):
+    return sum(q(u) * q(p) for u, p in i["tiers"].values()) / sum(q(u) for u, _ in i["tiers"].values())
 
 
-def _rd_stated(i):
-    return q(i["value"])
+def _rd_quarter_revenue(i):
+    if i.get("asp") is None:
+        return sum(q(u) * q(p) for u, p in i["tiers"].values()) * (100 + q(i["growth_pct"])) / 100
+    return sum(q(u) for u, _ in i["tiers"].values()) * (100 + q(i["growth_pct"])) / 100 * q(i["asp"])
 
 
-def _rd_hourly(i):
-    return q(i["annual"]) / q(i["hours_per_week"]) / q(i["weeks"])
+def _rd_breakeven(i):
+    return q(i["fixed"]) / (q(i["price"]) - q(i["var_cost"]) - q(i["ship"]))
 
 
-def _rd_bags_rate(i):
-    return _ceil(q(i["rate"]) * q(i["area"]) / q(i["per_area"]) / q(i["bag"]))
+def _rd_profit(i):
+    margin = q(i["price"]) - q(i["var_cost"]) - q(i["ship"])
+    if i.get("breakeven") is None:
+        return q(i["units"]) * margin - q(i["fixed"])
+    return (q(i["units"]) - q(i["breakeven"])) * margin
 
 
-def _rd_pooled_mean(i):
-    n = sum(q(g[0]) for g in i["groups"])
-    return sum(q(g[0]) * q(g[1]) for g in i["groups"]) / n
+def _rd_turnover(i):
+    return 2 * q(i["cogs"]) / (q(i["opening"]) + q(i["closing"]))
 
 
-def _rd_unweighted_mean(i):
-    return sum(map(q, i["values"])) / len(i["values"])
+def _rd_days_on_hand(i):
+    if i.get("turnover") is None:
+        return q(i["days"]) * (q(i["opening"]) + q(i["closing"])) / (2 * q(i["cogs"]))
+    return q(i["days"]) / q(i["turnover"])
 
 
-def _rd_cheaper_lease(i):
-    costs = {k: q(v["rate"]) * q(i["area"]) * q(i["months"]) / q(v["per_months"]) for k, v in i["quotes"].items()}
-    return sorted(costs, key=lambda k: (costs[k], k))[0]
+def _rd_longest(i):
+    fin = {t: F(dur) for t, (dur, _) in i["tasks"].items()}
+    changed = True
+    while changed:
+        changed = False
+        for t, (dur, preds) in i["tasks"].items():
+            cand = dur + max((fin[p] for p in preds), default=0)
+            if cand > fin[t]:
+                fin[t], changed = cand, True
+    return max(fin.values())
 
 
-def _rd_lowest_quoted(i):
-    return sorted(i["quotes"], key=lambda k: (q(i["quotes"][k]["rate"]), k))[0]
+def _rd_window(i):
+    d = q(i["duration"]) if i.get("duration") is not None else _rd_longest(i)
+    return "YES" if d <= q(i["window"]) else "NO"
 
 
-def _rd_lift(i):
-    return "YES" if q(i["load_lb"]) * q(i["kg_per_lb"]) <= q(i["rating_kg"]) else "NO"
+def _rd_at_least_one(i):
+    return 1 - (1 - q(i["p"])) ** int(i["units"])
 
 
-def _rd_motor(i):
-    watts_in = q(i["hp"]) * q(i["w_per_hp"]) / q(i["efficiency"])
-    return watts_in * q(i["hours"]) * q(i["days"]) / 1000
+def _rd_failing(i):
+    prob = q(i["prob"]) if i.get("prob") is not None else _rd_at_least_one(i)
+    return q(i["batches"]) * prob
 
 
-def _rd_trucks(i):
-    return _ceil(q(i["quantity"]) * q(i["kg_per_unit"]) / q(i["truck_kg"]))
+def _rd_fleet_avg(i):
+    return 100 * sum(q(l) for _, l in i["vehicles"].values()) / sum(q(k) for k, _ in i["vehicles"].values())
 
 
-def _rd_trucks_down(i):
-    return _floor(q(i["quantity"]) * q(i["kg_per_unit"]) / q(i["truck_kg"]))
+def _rd_fleet_fuel(i):
+    avg = q(i["avg"]) if i.get("avg") is not None else _rd_fleet_avg(i)
+    return q(i["next_km"]) * avg / 100
 
 
-def _rd_distance(i):
-    return q(i["knots"]) * q(i["hours"]) * q(i["m_per_nmi"]) / 1000
+def _rd_wall(i):
+    resistance = q(i["rsi"]) + q(i["rse"])
+    for d, k in i["layers"]:
+        resistance += q(d) / q(k)
+    return (q(i["gross_m2"]) - q(i["openings_m2"])) / resistance * q(i["dt"])
 
 
-def _rd_land(i):
-    return q(i["price_per_acre"]) * q(i["hectares"]) / q(i["ha_per_acre"])
+def _rd_brine(i):
+    salt = q(i["v1"]) * q(i["c1"]) + q(i["v2"]) * q(i["c2"])
+    volume = q(i["v1"]) + q(i["v2"]) - q(i["evaporated"])
+    salt -= salt * q(i["drain_pct"]) / 100
+    volume -= volume * q(i["drain_pct"]) / 100
+    return salt / (volume + q(i["topup"]))
 
 
-def _rd_gold(i):
-    return q(i["price"]) * q(i["mass_g"]) / q(i["g_per_ozt"])
+def _rd_little(i):
+    weights = [q(a) / q(per) for a, per, _ in i["classes"]]
+    return sum(w * q(m) for w, (_, _, m) in zip(weights, i["classes"])) / sum(weights)
 
 
-def _rd_energy(i):
-    return "WITHIN" if q(i["kcal"]) * q(i["kj_per_kcal"]) <= q(i["limit_kj"]) else "EXCEEDS"
+def _rd_ride(i):
+    wheel_rpm = q(i["cadence"]) * q(i["chainring"]) / q(i["cog"])
+    metres = wheel_rpm * q(i["circumference_mm"]) / 1000 * q(i["minutes"]) * (100 - q(i["coast_pct"])) / 100
+    return metres / 1000
 
 
-def _rd_lightning(i):
-    return "WITHIN" if q(i["seconds"]) * q(i["m_per_s"]) <= 1000 * q(i["limit_km"]) else "BEYOND"
+def _rd_gauge(i):
+    ratio = (q(i["t2_c"]) + F("273.15")) / (q(i["t1_c"]) + F("273.15"))
+    return (q(i["gauge_psi"]) + q(i["atm_psi"])) * ratio - q(i["atm_psi"])
 
 
-def _rd_volume_cost(i):
-    return q(i["price"]) * q(i["volume_m3"]) / q(i["m3_per_unit"])
+def _rd_raid(i):
+    data_drives = int(i["drives"]) - int(i["spares"]) - int(i["parity"])
+    return data_drives * q(i["size_tb"]) * 10**12 * (100 - q(i["reserve_pct"])) / 100 / q(i["unit_bytes"])
 
 
-def _rd_pressure(i):
-    return "WITHIN" if q(i["psi"]) * q(i["kpa_per_psi"]) <= q(i["rating_kpa"]) else "EXCEEDS"
+def _rd_recording(i):
+    bits = q(i["card_gb"]) * 10**9 * q(i["bits_per_byte"]) * (100 - q(i["reserve_pct"])) / 100
+    return bits / (q(i["video_mbit"]) * 10**6 + q(i["audio_kbit"]) * 1000) / 60
 
 
-def _rd_screen(i):
-    w, h = float(i["aspect_w"]), float(i["aspect_h"])
-    return float(i["diagonal_in"]) * float(i["cm_per_in"]) * w / math.sqrt(w * w + h * h)
+def _rd_tiered(i):
+    use = q(i["daily_kwh"]) * q(i["days"])
+    allowance = q(i["block_per_day"]) * q(i["days"])
+    low, high = (use, F(0)) if use <= allowance else (allowance, use - allowance)
+    charges = q(i["supply_per_day"]) * q(i["days"]) + low * q(i["rate1"]) + high * q(i["rate2"])
+    return charges * (100 + q(i["gst_pct"])) / 100 - q(i["export_kwh"]) * q(i["feed_in"])
 
 
-def _rd_chain(i):
-    return q(i["scope"]) * q(i["depth_fathoms"]) * q(i["m_per_fathom"])
+def _rd_payment_day(i):
+    from datetime import date
 
+    first = date.fromisoformat(i["start"]).toordinal()
+    due = first + int(i["every_days"]) * (int(i["nth"]) - 1)
+    year = date.fromordinal(due).year
+    return due - date(year, 1, 1).toordinal() + 1
 
-def _rd_subtotal(lines):
-    return sum(q(n) * q(p) for n, p in lines.values())
 
+def _rd_effective(i):
+    best = None
+    for name in sorted(i["options"]):
+        r, n = i["options"][name]
+        growth = (1 + q(r) / 100 / int(n)) ** int(n)
+        if best is None or growth > best[0]:
+            best = (growth, name)
+    return best[1]
 
-def _rd_invoice(i):
-    s = q(i["subtotal"]) if i.get("subtotal") is not None else _rd_subtotal(i["lines"])
-    return s * (1 + q(i["tax"])) * (1 + q(i["fee"]))
 
+def _rd_pipe(i):
+    flow = q(i["base_flow"]) * (q(i["d_new"]) / q(i["d_old"])) ** int(i["exponent"])
+    return "YES" if flow >= q(i["need"]) else "NO"
 
-def _rd_mean_excess(i):
-    a = q(i["average"]) if i.get("average") is not None else _rd_unweighted_mean(i)
-    return a - q(i["target"])
 
+def _rd_gambler(i):
+    n = int(i["total"]) - int(i["flips_so_far"])
+    more = max(int(i["need"]) - int(i["heads"]), 0)
+    p = q(i["p_next"])
+    from math import comb
 
-def _rd_share_projection(i):
-    total = sum(map(q, i["rows"].values()))
-    share = q(i["share"]) if i.get("share") is not None else q(i["rows"][i["item"]]) / total
-    return share * total * (1 + q(i["growth"]))
+    return 100 * sum(comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(more, n + 1))
 
 
-def _rd_growth_projection(i):
-    g = q(i["growth"]) if i.get("growth") is not None else q(i["this"]) / q(i["last"]) - 1
-    return q(i["this"]) * (1 + g)
+def _rd_payback_years(i):
+    cum = F(0)
+    for k in range(1, 31):
+        net = q(i["saving1"]) * ((100 - q(i["decay_pct"])) / 100) ** (k - 1) - q(i["maint"])
+        if cum + net >= q(i["capex"]):
+            return F(k - 1) + (q(i["capex"]) - cum) / net
+        cum += net
+    return F(99)
 
 
-def _rd_budget(i):
-    n = q(i["headcount"]) if i.get("headcount") is not None else sum(map(q, i["teams"].values()))
-    return "YES" if q(i["budget"]) >= q(i["minimum"]) * n else "NO"
+def _rd_payback_within(i):
+    p = q(i["payback"]) if i.get("payback") is not None else _rd_payback_years(i)
+    return "YES" if p <= q(i["horizon"]) else "NO"
 
 
-def _rd_defects(i):
-    if i.get("rate") is not None:
-        r = q(i["rate"])
-    else:
-        r = sum(q(d) for d, _ in i["lots"]) / sum(q(n) for _, n in i["lots"])
-    return "REJECT" if r > q(i["limit"]) else "ACCEPT"
+def _rd_lettable(i):
+    return q(i["outer_w"]) * q(i["outer_l"]) - q(i["cut_w"]) * q(i["cut_l"]) - q(i["core_w"]) * q(i["core_l"])
 
 
-def _rd_order(i):
-    u = q(i["unit_cost"]) if i.get("unit_cost") is not None else sum(map(q, i["bom"].values()))
-    return q(i["quantity"]) * u + q(i["setup"])
+def _rd_rent(i):
+    area = q(i["area"]) if i.get("area") is not None else _rd_lettable(i)
+    return area * q(i["rate_m2_month"]) * 12
 
 
-def _rd_schedule(i):
-    t = q(i["total"]) if i.get("total") is not None else sum(map(q, i["tasks"].values()))
-    return "YES" if t <= q(i["deadline"]) else "NO"
+def _rd_median(i):
+    v = sorted(q(x) for x in i["values"])
+    return v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2
 
 
-def _rd_bill(i):
-    used = q(i["used"]) if i.get("used") is not None else q(i["end"]) - q(i["start"])
-    return used * q(i["price"]) + q(i["standing"]) * q(i["months"])
-
-
-def _rd_survey(i):
-    if i.get("share") is not None:
-        s = q(i["share"])
-    else:
-        s = q(i["counts"][i["item"]]) / sum(map(q, i["counts"].values()))
-    return "YES" if s >= q(i["threshold"]) else "NO"
-
-
-def _rd_weighted(weights, scores):
-    return sum(q(weights[k]) * q(scores[k]) for k in sorted(weights))
-
-
-def _rd_scorecard(i):
-    a = _rd_weighted(i["weights"], i["a"])
-    b = q(i["b_score"]) if i.get("b_score") is not None else _rd_weighted(i["weights"], i["b"])
-    return "A" if a > b else "B"
+def _rd_median_check(i):
+    m = q(i["median"]) if i.get("median") is not None else _rd_median(i)
+    return "EXCEEDS" if m > q(i["limit"]) else "WITHIN"
 
 
 REDERIVE = {
-    "paint_tins": _rd_paint, "overtime_pay": _rd_overtime, "packs_needed": _rd_packs,
-    "fill_minutes": _rd_fill, "declining_balance": _rd_declining, "ready_mix_order": _rd_readymix,
-    "cheapest_plan": _rd_cheapest_plan, "posts_closed_loop": _rd_posts,
-    "irrigation_litres": _rd_irrigation, "pass_or_single": _rd_pass, "billed_basis": _rd_billed,
-    "battery_hours": _rd_battery, "annual_saving": _rd_saving, "raw_price_gap": _rd_raw_gap,
-    "relative_change_pct": _rd_rel_change, "point_change": _rd_point_change,
-    "whole_items": _rd_whole_items, "row_share_pct": _rd_row_share_pct, "stock_value": _rd_stock,
-    "stated_figure": _rd_stated, "hourly_equivalent": _rd_hourly, "bags_for_rate": _rd_bags_rate,
-    "pooled_mean": _rd_pooled_mean, "unweighted_mean": _rd_unweighted_mean,
-    "cheaper_lease": _rd_cheaper_lease, "lowest_quoted_figure": _rd_lowest_quoted,
-    "lift_within": _rd_lift, "motor_annual_kwh": _rd_motor, "truckloads": _rd_trucks,
-    "truckloads_rounded_down": _rd_trucks_down, "distance_km": _rd_distance,
-    "land_price": _rd_land, "gold_value": _rd_gold, "energy_limit": _rd_energy,
-    "lightning_distance": _rd_lightning, "volume_cost": _rd_volume_cost,
-    "pressure_rating": _rd_pressure, "screen_width_cm": _rd_screen, "chain_length_m": _rd_chain,
-    "invoice_card_total": _rd_invoice, "mean_excess": _rd_mean_excess,
-    "share_projection": _rd_share_projection, "growth_projection": _rd_growth_projection,
-    "budget_per_head": _rd_budget, "defect_decision": _rd_defects, "order_cost": _rd_order,
-    "schedule_fits": _rd_schedule, "quarter_bill": _rd_bill, "survey_launch": _rd_survey,
-    "scorecard_pick": _rd_scorecard,
+    "working_days": _rd_working_days, "yield_chain_hours": _rd_yield_chain,
+    "dose_accumulation": _rd_dose, "net_tax": _rd_net_tax, "lease_vs_buy": _rd_lease,
+    "reorder_point": _rd_reorder, "combined_sd": _rd_combined_sd, "flight_hours": _rd_flight,
+    "sensor_storage_mib": _rd_sensor, "cutting_bars": _rd_cutting, "protein_pick": _rd_protein,
+    "quote_choice": _rd_quote, "stop_distance": _rd_stop, "cement_bags": _rd_cement,
+    "expanded_uncertainty": _rd_uncertainty, "tank_litres": _rd_tank, "rental_check": _rd_rental,
+    "array_covers": _rd_array, "combined_level": _rd_level, "line_current": _rd_current,
+    "ice_energy": _rd_ice, "rate_per_visitor": _rd_rate_visitor,
+    "projected_orders": _rd_projected_orders, "total_all": _rd_total_all,
+    "category_share": _rd_category_share, "asp_value": _rd_asp,
+    "quarter_revenue": _rd_quarter_revenue, "breakeven_units": _rd_breakeven,
+    "profit_at": _rd_profit, "turnover_value": _rd_turnover, "days_on_hand": _rd_days_on_hand,
+    "longest_path": _rd_longest, "finish_in_window": _rd_window, "at_least_one": _rd_at_least_one,
+    "failing_batches": _rd_failing, "fleet_avg": _rd_fleet_avg, "fleet_fuel": _rd_fleet_fuel,
+    "wall_heat_loss": _rd_wall, "brine_final": _rd_brine, "little_avg_minutes": _rd_little,
+    "ride_distance_km": _rd_ride, "gauge_after": _rd_gauge, "raid_tib": _rd_raid,
+    "recording_minutes": _rd_recording, "tiered_bill": _rd_tiered, "payment_day_of_year": _rd_payment_day,
+    "effective_pick": _rd_effective, "pipe_flow_ok": _rd_pipe, "gambler_prob_pct": _rd_gambler,
+    "payback_years": _rd_payback_years, "payback_within": _rd_payback_within,
+    "lettable_area": _rd_lettable, "rent_total": _rd_rent, "median_value": _rd_median,
+    "median_check": _rd_median_check,
 }  # fmt: skip
 
 
 def _premise_true(premise) -> object:
     """An internal premise's true value from the rows, path B."""
     td = premise["true_derivation"]
-    i = td["inputs"]
-    fn = td["fn"]
-    if fn == "line_subtotal":
-        return _rd_subtotal(i["lines"])
-    if fn == "unweighted_mean":
-        return _rd_unweighted_mean(i)
-    if fn == "row_share":
-        return q(i["rows"][i["item"]]) / sum(map(q, i["rows"].values()))
-    if fn == "growth_rate":
-        return q(i["this"]) / q(i["last"]) - 1
-    if fn == "sum_values":
-        return sum(map(q, i["rows"].values()))
-    if fn == "pooled_rate":
-        return sum(q(d) for d, _ in i["lots"]) / sum(q(n) for _, n in i["lots"])
-    if fn == "meter_use":
-        return q(i["end"]) - q(i["start"])
-    if fn == "count_share":
-        return q(i["counts"][i["item"]]) / sum(map(q, i["counts"].values()))
-    if fn == "weighted_score":
-        return _rd_weighted(i["weights"], i["scores"])
-    raise KeyError(fn)
+    return REDERIVE[td["fn"]](td["inputs"])
 
 
 def rederive(problem: dict) -> dict:

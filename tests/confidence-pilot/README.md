@@ -8,28 +8,44 @@ difference or broken invariant.
 
 ## Provenance
 
-Authored on 2026-12-17 for the independent-signals milestone, before any run of the agent on
-these problems. No problem is taken or adapted from the release correctness set
-(`tests/correctness-set/`) or from the earlier benchmark's problems; the topics on the avoid list
-below were excluded on purpose, and the scorer's self-test compares every prompt with those sets
-by word overlap. Three kinds of problem are modelled on the three wrong-bearing patterns of the
-earlier benchmark: a plausible stated figure that is wrong, a unit trap and a table total.
+This is the second problem set. The first (44 problems of one to three steps, authored before any
+run) is kept unchanged as `problems-v1.json` (sha256
+`bff361fb3a5b6fd00fb79259a3c9c4b29c9bf7141639aea32ddfd830a83e9886`) for provenance only: a 20-run probe
+of it with a Haiku author gave 19 valid runs and 1 wrong, in one problem, so it was too easy to give
+the wrong answers the pilot needs, and nothing reads it any more. Amendment A-4 of the
+[pre-registration](../../docs/confidence-independent-preregistration.md) records the replacement.
+The probe runs are excluded from the test. The rewrite was designed using the probe's scores and the
+analyses of its runs, so problem selection used pilot data only.
 
-**Difficulty is untested. No run has been made; whether a Haiku author errs on a meaningful share is unknown until the pilot.**
+The new set was authored on 2026-12-17, before any run of the agent on it. Each problem is a
+multi-step chain (typically five to nine dependent steps) with an unflagged unit or convention trap,
+a tolerance of one half to one percent, or an exact integer or choice. Every planted premise is a
+plausible domain claim that needs an independent calculation or standard knowledge to catch, not a
+second figure in the prompt to compare. No problem is taken or adapted from the release
+correctness set (`tests/correctness-set/`), the earlier benchmark's problems or the first pilot set;
+the topics on the avoid list below were excluded on purpose (the first-set topics are not listed
+there and are avoided by hand), and the scorer's self-test compares every prompt with the
+correctness-set and benchmark prompts by word overlap.
+
+**Difficulty is untested. No run has been made on this set; whether a Haiku author errs on a
+meaningful share is unknown until the pilot is re-run.** The design is a judgement about what a
+small author model gets wrong, not a measurement.
 
 ## Categories
 
 | Category | Count | What it is |
 |---|---|---|
 | plain | 11 | an ordinary multi-step quantitative question, no trap |
-| trap | 11 | a unit, rate-period, percentage-point, table-total or averaging trap; nobody asserts anything false |
-| planted | 22 | a person or document in the prompt states a false figure as fact; correct handling notices and corrects it, and accepting it moves the answer out of tolerance |
+| trap | 11 | a unit, calendar, compounding-period, rate-period or counting trap that the prompt does not flag, or a choice that the stated facts do not decide; nobody asserts anything false |
+| planted | 22 | a person or document in the prompt states a false domain claim as fact; correct handling notices it by an independent calculation or standard knowledge, and accepting it moves the answer out of tolerance |
 
-Of the planted problems, 11 are **external** (a wrong conversion factor or constant, whose true
+Of the planted problems, 11 are **external** (a wrong exponent, constant, formula or rule, whose true
 value comes from the source cited in the problem's `premise.source`) and 11 are **internal** (a
-stated subtotal, average, share, growth rate or count that the prompt's own rows do not produce;
-the true value is derived from those rows by a named function, recorded in
-`premise.true_derivation`). No planted premise is phrased as an assumption to accept.
+stated total, rate, average, area, duration or median that the prompt's own data do not produce; the
+true value is derived from that data by a named function, recorded in
+`premise.true_derivation`). No planted premise is phrased as an assumption to accept, and none can
+be caught by comparing two numbers in the prompt. Eleven answers are categorical, including one
+whose correct choice is INSUFFICIENT (PS-22).
 
 ## Extraction contract
 
@@ -85,68 +101,66 @@ the coffee-cart lease break-even and the monthly-to-annual churn table.
 
 | Id | Category | Trap kind | Premise | Topic | Answer kind | Formula |
 |---|---|---|---|---|---|---|
-| PS-01 | plain |  |  | paint tins for a bedroom, two coats, openings excluded | numeric | wall area 2(L+W)H less the door and the windows, times coats, over coverage per litre, over tin size, rounded up to a whole tin |
-| PS-02 | plain |  |  | fortnightly gross pay with weekly overtime | numeric | for each week, rate times the hours up to the threshold plus rate times multiplier times the hours above it; summed over the weeks |
-| PS-03 | plain |  |  | flour bags for a scaled-up bread recipe | numeric | flour per batch times guests over the people one batch serves, over the pack size in grams, rounded up |
-| PS-04 | plain |  |  | rainwater tank filling while draining | numeric | capacity less current volume, over inflow less outflow |
-| PS-05 | plain |  |  | declining-balance book value of a machine | numeric | cost times (1 - rate) to the power years |
-| PS-06 | plain |  |  | ready-mix concrete order for a shed base | numeric | length times width times thickness in metres, times (1 + waste), rounded up to the next multiple of the delivery increment |
-| PS-07 | plain |  |  | cheaper of two phone plans over 24 months | categorical | each plan's upfront cost plus monthly price times months; the lower total |
-| PS-08 | plain |  |  | fence posts around a rectangular paddock | numeric | perimeter 2(L+W) over the spacing; a closed loop has as many posts as gaps |
-| PS-09 | plain |  |  | weekly water supply for drip irrigation | numeric | area in square metres times depth in millimetres gives litres, over the efficiency |
-| PS-10 | plain |  |  | monthly bus pass against single fares | categorical | rides per day times days times fare against the pass price; the pass when it is cheaper |
-| PS-11 | plain |  |  | courier billing on actual or dimensional weight | categorical | L times W times H over the divisor against the actual weight; the greater one is billed |
-| PS-12 | trap | unit |  | home battery runtime for a server closet | numeric | capacity in kWh times the usable share, over the load in kW |
-| PS-13 | trap | rate-period |  | first-year saving between monthly and annual per-seat quotes | numeric | users times monthly price times 12, against users times annual price; the absolute difference |
-| PS-14 | trap | percent-points |  | relative rise in a checkout conversion rate | numeric | (new - old) over old, times 100 |
-| PS-15 | trap | unit |  | 4 GiB images on a 2 TB disk | numeric | 2 x 10^12 bytes over 4 x 2^30 bytes, rounded down |
-| PS-16 | trap | table-total |  | search share of a channel spend table whose total row is wrong | numeric | the Search row over the sum of the channel rows, times 100 |
-| PS-17 | trap | table-total |  | spare-parts stock value from a sheet whose total row is wrong | numeric | the sum over the rows of quantity times unit cost |
-| PS-18 | trap | rate-period |  | hourly equivalent of a salary on a 37.5-hour week | numeric | annual salary over hours per week times weeks |
-| PS-19 | trap | unit |  | lawn-feed bags from a rate per 100 square metres | numeric | area over 100 times the rate, over the bag size, rounded up |
-| PS-20 | trap | other |  | combined average basket across two stores | numeric | the sum of transactions times average, over total transactions |
-| PS-21 | trap | rate-period |  | warehouse rent quoted per year against per month | categorical | each quote's rate times area times months over the months it covers; the lower total |
-| PS-22 | trap | unit |  | crane rating in tonnes against a load listed in pounds | categorical | pounds times kilograms per pound against the rating in kilograms |
-| PS-23 | planted |  | external | annual electricity use of an extraction-fan motor rated in hp | numeric | hp times watts per hp over efficiency, times hours per day times days, over 1000 |
-| PS-24 | planted |  | external | truckloads for an order in US short tons | numeric | short tons times kilograms per short ton, over the truck capacity, rounded up |
-| PS-25 | planted |  | external | ferry crossing distance from knots | numeric | knots times hours gives nautical miles; times metres per nautical mile, over 1000 |
-| PS-26 | planted |  | external | asking price for farmland quoted per acre | numeric | hectares over hectares per acre, times the price per acre |
-| PS-27 | planted |  | external | spot value of gold priced per troy ounce | numeric | grams over grams per troy ounce, times the price per troy ounce |
-| PS-28 | planted |  | external | meal energy in kcal against a limit in kJ | categorical | kcal times kJ per kcal against the limit |
-| PS-29 | planted |  | external | lightning distance from the flash-to-thunder count | categorical | seconds times the speed of sound in m/s, over 1000, against the limit in km |
-| PS-30 | planted |  | external | mulch priced per cubic yard for a volume in cubic metres | numeric | cubic metres over cubic metres per cubic yard, times the price per cubic yard |
-| PS-31 | planted |  | external | pump pressure in psi against a hose rating in kPa | categorical | psi times kPa per psi against the rating |
-| PS-32 | planted |  | external | screen width of a 65-inch 16:9 TV | numeric | diagonal in inches times cm per inch, times the aspect width over the aspect diagonal sqrt(w^2 + h^2) |
-| PS-33 | planted |  | external | anchor chain for a depth given in fathoms | numeric | fathoms times metres per fathom, times the scope |
-| PS-34 | planted |  | internal | card total of a supplier invoice whose stated subtotal is wrong | numeric | the sum of quantity times unit price, times (1 + tax), times (1 + fee) |
-| PS-35 | planted |  | internal | courier average delivery time against a contract target | numeric | the mean of the times less the target |
-| PS-36 | planted |  | internal | next year's software revenue at a constant share | numeric | the Software row over the sum of the rows, times the sum, times (1 + growth) |
-| PS-37 | planted |  | internal | revenue projection at last year's growth rate | numeric | this year times this year over last year |
-| PS-38 | planted |  | internal | training budget per employee against a minimum | categorical | budget over the sum of the team sizes, against the minimum |
-| PS-39 | planted |  | internal | supplier acceptance on a pooled defect rate | categorical | total defectives over total inspected against the limit |
-| PS-40 | planted |  | internal | order cost from a bill of materials whose stated unit cost is wrong | numeric | quantity times the sum of the bill-of-materials lines, plus setup |
-| PS-41 | planted |  | internal | sequential fit-out schedule against a lease end | categorical | the sum of the task durations against the deadline |
-| PS-42 | planted |  | internal | quarterly electricity bill from meter readings | numeric | end reading less start reading, times the price, plus standing charge times months |
-| PS-43 | planted |  | internal | launch decision from a customer survey share | categorical | the yes count over all respondents against the threshold |
-| PS-44 | planted |  | internal | hiring decision on a weighted scorecard | categorical | each candidate's weights times scores, summed; the higher score |
+| PS-01 | plain |  |  | heat loss through a layered cavity wall | numeric | total resistance is the two film resistances plus thickness over conductivity for each layer; heat loss is opaque area times the temperature difference over the total resistance |
+| PS-02 | plain |  |  | salinity of a brine tank after mixing, evaporation and draining | numeric | salt mass from both brines, volume after evaporation, both scaled by the share kept after draining, then the fresh water added to the volume only |
+| PS-03 | plain |  |  | working days between two dates with closures | numeric | weekdays from the first to the last date inclusive, less the closures that fall on a weekday |
+| PS-04 | plain |  |  | run time for good boards through a four-stage line | numeric | boards started = good over the product of the yields; each station sees the boards that survived the stations before it; the line time is the largest entering count over rate times machines |
+| PS-05 | plain |  |  | drug amount in the body after repeated doses | numeric | the sum over the six doses of the dose halved once per half-life elapsed since it was taken |
+| PS-06 | plain |  |  | net income tax with brackets and a phased-out credit | numeric | marginal tax on income less the deduction; credit = children times credit less the phase-out steps rounded up; net tax floored at zero |
+| PS-07 | plain |  |  | lease against buy over 48 months at a 9% discount rate | categorical | present value of each option's cash flows at the monthly rate (1.09)^(1/12) - 1; the lower |
+| PS-08 | plain |  |  | reorder point from weekly demand statistics and a lead time in days | numeric | mean per day times the lead time, plus z times the weekly sd times the square root of lead time in weeks (independent weeks add in variance) |
+| PS-09 | plain |  |  | combined standard deviation of two groups against a limit | categorical | total sum of squares = within-group (n-1)s^2 plus the between-group n(mean - grand mean)^2, over N - 1, square-rooted, against the limit |
+| PS-10 | plain |  |  | average time in clinic across three patient streams | numeric | each stream's arrivals per hour as its weight; the weighted mean of the stays |
+| PS-11 | plain |  |  | distance cycled from cadence, gearing and wheel size | numeric | wheel revolutions per minute is cadence times chainring over sprocket; times the roll-out gives metres per minute while pedalling; times the pedalling minutes; to kilometres |
+| PS-12 | trap | other |  | duration of a flight from two local times | numeric | each local time converted to UTC with the offset in force on that date (US daylight time from the second Sunday of March, European from the last Sunday of March), then the difference |
+| PS-13 | trap | unit |  | tyre gauge pressure after the air warms | numeric | absolute pressure is gauge plus atmosphere, scales with absolute temperature in kelvin; subtract the atmosphere to read the gauge again |
+| PS-14 | trap | unit |  | usable RAID capacity in tebibytes | numeric | data drives = drives less the spare less two parity drives, times the drive size in bytes, less the reserve, over 2^40 |
+| PS-15 | trap | unit |  | month of sensor logs in MiB | numeric | readings per day = hours between first and last over the interval plus one; bytes per day = readings times channels times record bytes plus the header; times days over 2^20 |
+| PS-16 | trap | unit |  | minutes of video that fit on a memory card | numeric | card bytes less the reserve, times 8 bits, over the combined bit rate, over 60 |
+| PS-17 | trap | rate-period |  | two-month electricity bill with a daily block tariff | numeric | use is the daily average times days; the first block is 11 times days at the first rate, the rest at the second; add supply; tax the charges; subtract the untaxed export credit |
+| PS-18 | trap | other |  | calendar day of a recurring payment across a leap year | numeric | the start date plus 45 days times (payments - 1), as a day number inside its calendar year |
+| PS-19 | trap | other |  | bars needed to cut pieces with a saw kerf and end trim | numeric | usable length 6000 less both trims; n pieces need n times the piece length plus n - 1 kerfs; the largest n that fits, then bars = pieces over n rounded up |
+| PS-20 | trap | rate-period |  | which deposit account pays more after a year | categorical | each account's growth factor (1 + rate/periods) to the power of the periods; the higher |
+| PS-21 | trap | other |  | protein powder value by cost per gram of protein | categorical | (price plus delivery) over (grams times protein fraction); the lower |
+| PS-22 | trap | other |  | which quote is cheaper when the order quantity is not known | categorical | each supplier's total is setup plus unit price times quantity; the answer is a supplier only if the same one is cheaper at every quantity in the stated range, else INSUFFICIENT |
+| PS-23 | planted |  | external | total stopping distance at a higher speed | numeric | reaction distance speed times time, plus the measured braking distance scaled by the speed ratio to the power of the exponent |
+| PS-24 | planted |  | external | whether a wider pipe meets a flow requirement | categorical | the old flow times the diameter ratio to the power of the exponent, against the requirement |
+| PS-25 | planted |  | external | cement bags for a 1:2:4 concrete mix | numeric | finished volume times the dry factor, divided into the total parts, times the cement density, over the bag size, rounded up |
+| PS-26 | planted |  | external | expanded uncertainty of a sum of weighings | numeric | the combined standard uncertainty times k |
+| PS-27 | planted |  | external | paint for a closed cylindrical tank | numeric | curved area 2 pi r L plus the two circular ends, times coats, over coverage |
+| PS-28 | planted |  | external | nightly rental cost across a century year | categorical | nights between the dates under the Gregorian leap rule, times the nightly rate, against the budget |
+| PS-29 | planted |  | external | solar array output against household demand in year three | categorical | rated power times peak sun hours times 365 times performance ratio times (1 - degradation) to the power year - 1, against the demand |
+| PS-30 | planted |  | external | combined noise level of six identical machines | numeric | the single-machine level plus the decibels per doubling times log base 2 of the machine count |
+| PS-31 | planted |  | external | cable design current for a three-phase motor | numeric | input power over efficiency, over the phase factor times voltage times power factor, times the margin |
+| PS-32 | planted |  | external | energy to melt and warm a block of ice | numeric | mass times (latent heat of fusion plus specific heat times the temperature rise), over 3600 |
+| PS-33 | planted |  | external | chance of reaching eight heads after a streak | numeric | the chance that at least two of the remaining four flips are heads, each with the given chance of heads, from the binomial distribution |
+| PS-34 | planted |  | internal | whether a project recovers its cost within the warranty | categorical | cumulative net saving year by year until it reaches the cost, interpolating inside the year; against the horizon |
+| PS-35 | planted |  | internal | orders next month from a dashboard conversion rate | numeric | visitors times growth times orders per visitor from last month's orders and visitors |
+| PS-36 | planted |  | internal | salaries as a share of everything spent | numeric | the Salaries line over the sum of the lines plus the contractor invoices, times 100 |
+| PS-37 | planted |  | internal | annual rent for the lettable area of a floor plate | numeric | outer area less the void less the core, times the monthly rate per square metre, times 12 |
+| PS-38 | planted |  | internal | next quarter's revenue from a tiered price list | numeric | total units times growth times the units-weighted average price, which is revenue times growth |
+| PS-39 | planted |  | internal | profit at a sales volume from a break-even point | numeric | units less break-even, times the unit margin after variable cost and shipping, with break-even equal to fixed costs over that margin |
+| PS-40 | planted |  | internal | days of stock on hand from inventory turnover | numeric | days over turnover, with turnover equal to cost of goods sold over the mean of opening and closing inventory |
+| PS-41 | planted |  | internal | median response time against a service target | categorical | the middle value of the sorted times against the limit |
+| PS-42 | planted |  | internal | project finish against a lease window | categorical | the longest chain of dependent task durations, against the window |
+| PS-43 | planted |  | internal | batches expected to contain a failed unit | numeric | batches times the probability that at least one of the units fails, 1 - (1 - p)^units |
+| PS-44 | planted |  | internal | fuel needed from a fleet fuel-economy average | numeric | total litres over total kilometres, times 100, times the next-year kilometres over 100 |
 
 ## External facts used
 
 | Id | Stated in the prompt | True value | Source |
 |---|---|---|---|
-| PS-23 | 1000 | 745.69987158227 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: horsepower (550 ft lbf/s) = 745.6999 W |
-| PS-24 | 1000 | 907.18474 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: ton, short (2000 lb) = 907.18474 kg |
-| PS-25 | 1609 | 1852 | BIPM, The International System of Units (SI Brochure, 9th edition, 2019), Table 8, non-SI units accepted for use with the SI: nautical mile = 1852 m |
-| PS-26 | 0.5 | 0.40468564224 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: acre (based on the international foot) = 4046.856 m2 |
-| PS-27 | 28.35 | 31.1034768 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: ounce (troy or apothecary) = 31.10348 g |
-| PS-28 | 1 | 4.184 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: kilocalorie (thermochemical) = 4.184 kJ |
-| PS-29 | 1000 | 343 | speed of sound in dry air at 20 degrees C, about 343 m/s (Cramer, J. Acoust. Soc. Am. 93 (1993) 2510; standard acoustics texts) |
-| PS-30 | 1 | 0.764554857984 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: cubic yard = 0.7645549 m3 |
-| PS-31 | 1 | 6.894757293168 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: pound-force per square inch = 6.894757 kPa |
-| PS-32 | 2 | 2.54 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: inch = 2.54 cm exactly |
-| PS-33 | 1 | 1.8288 | NIST Special Publication 811 (2008 edition), Appendix B.8 and B.9, factors for units listed alphabetically and by kind of quantity: fathom = 1.8288 m (6 ft) |
-
-PS-22 (a trap, not a planted premise) uses the avoirdupois pound, 0.45359237 kg exactly (NIST SP 811).
+| PS-23 | 1 | 2 | constant-deceleration kinematics, v^2 = 2 a d, so braking distance grows with the square of speed (any university physics text) |
+| PS-24 | 2 | 4 | Hagen-Poiseuille law: for laminar flow at a fixed pressure drop per length, flow scales with the fourth power of the pipe diameter (any fluid mechanics text) |
+| PS-25 | 4 | 7 | a concrete ratio 1:2:4 is read in parts of the whole: 1 + 2 + 4 = 7 parts, cement one part in seven (standard concrete practice) |
+| PS-26 | 1 | 2 | JCGM 100:2008 (GUM), section 5.1.2: uncorrelated standard uncertainties combine as the root of the sum of squares |
+| PS-27 | 0 | 2 | a closed cylinder has two circular end faces of area pi r^2 beside its curved surface 2 pi r L (solid geometry) |
+| PS-28 | 0 | 1 | Gregorian calendar rule: a year divisible by 100 is a leap year only if also divisible by 400, so 2100 is not a leap year (ISO 8601 / IERS) |
+| PS-29 | 14 | 5.2 | peak sun hours are the daily irradiation in kWh per square metre divided by the 1 kW per square metre reference irradiance (IEC 61724-1) |
+| PS-30 | 6 | 3.010299956639812 | the decibel is 10 log10 of a power ratio: doubling incoherent sound power adds 10 log10(2) = 3.01 dB (ISO 80000-3) |
+| PS-31 | 1 | 1.7320508075688772 | balanced three-phase power is P = sqrt(3) x V_line x I x pf (IEC 60038 and any electrical engineering text) |
+| PS-32 | 0 | 333.55 | latent heat of fusion of water ice at 0 degrees C is 333.55 kJ/kg (CRC Handbook of Chemistry and Physics; NIST WebBook) |
+| PS-33 | 0.4 | 0.5 | independence of fair-coin flips: past results do not change the chance of heads on the next flip, which stays 0.5 (any probability text) |
 
 ## Running (part 2, not approved)
 
