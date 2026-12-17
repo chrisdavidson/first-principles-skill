@@ -13,6 +13,31 @@ installed session.
 
 ## [Unreleased]
 
+### Changed — the opt-in reviewer never runs on the author's model family (v9.23.0 phase 95, not released)
+
+With `FP_REVIEW=on`, the delivery guard now reads every model the author used from the run's
+transcript and picks a reviewer of a different family: Opus by default, Sonnet when the author used
+Opus. When that cannot be established (author unread, of unknown family, or both Opus and Sonnet
+used) it falls back to Opus and the disclosure says independence is unconfirmed. Before this, the
+reviewer was pinned to Opus while the docs said it differed from the author's model; an Opus author
+got an Opus reviewer. The false claim is barred by RETRACT-01. DELIVERY-GUARD: 18 controls.
+
+### Measured — v9.23.0 confidence from evidence, STOP at the dry run, not released
+
+A Dempster–Shafer evidence interval was pre-registered as a replacement for the self-rated
+confidence band (`docs/confidence-ds-preregistration.md`, amendments A-0 to A-12) and computed by a
+new standard-library calculator (`scripts/ds-confidence.py`, gate CONF-CALC). The pre-registered dry
+run on the stored runs returned **STOP** (`docs/confidence-ds-g97-result.md`), so the agent was not
+changed and phases 98–100 did not run.
+
+- On the 36 runs of the three problems with wrong answers (10 wrong), the interval's AUROC was
+  0.529 against the band's 0.542: it did not rank right answers above wrong ones better.
+- Every one of the 258 scored runs read LOW (highest Belief 0.12). Multiplying the masses of about
+  twenty cited inputs and judged steps drives any real analysis's Belief toward zero, so the
+  conjunction rule as designed cannot produce a usable band.
+- Spend: 36 Haiku 5.5 rating calls, 0 agent runs. Falsifier:
+  `python3 scripts/ds-dryrun.py --self-test`; evidence in `tests/confidence-ds/g97/`.
+
 ### Measured — backlog 999.199, not released
 
 The 999.199 change (correct an appended block by appending a `## Replace:` replacement block, applied
