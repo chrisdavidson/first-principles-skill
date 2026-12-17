@@ -1,0 +1,80 @@
+{
+ "rule": "Among the 258 scored runs (the ledger filenames of tests/confidence-ds/g97/ledgers/), take the lowest sha256 of the UTF-8 run_id, compared as hex strings, skipping a run whose problem is already chosen, until five distinct problems are chosen.",
+ "runs": [
+  {
+   "run_id": "hard-baseline-r1/h-coffee-cart",
+   "problem": "h-coffee-cart",
+   "analysis": ".claude/bench-backup/runs/hard-baseline-r1/h-coffee-cart/analysis.md",
+   "has_answer_section": true,
+   "siblings": [
+    "rr-hard-rec3/h-coffee-cart",
+    "hard-rec6/h-coffee-cart",
+    "hard-int-on-r3/h-coffee-cart",
+    "hard-baseline-r3/h-coffee-cart"
+   ],
+   "skipped_siblings": [],
+   "review_record": null,
+   "prereview_hash_match": null
+  },
+  {
+   "run_id": "rec6/atmos-mass",
+   "problem": "atmos-mass",
+   "analysis": ".claude/bench-backup/runs/rec6/atmos-mass/analysis.md",
+   "has_answer_section": true,
+   "siblings": [
+    "easy-int-off-r1/atmos-mass",
+    "easy-int-off-r3/atmos-mass",
+    "easy-int-off-r2/atmos-mass",
+    "baseline/atmos-mass"
+   ],
+   "skipped_siblings": [],
+   "review_record": null,
+   "prereview_hash_match": null
+  },
+  {
+   "run_id": "hard-int-on-r1/h-vendor-tco-table",
+   "problem": "h-vendor-tco-table",
+   "analysis": ".claude/bench-backup/runs/hard-int-on-r1/h-vendor-tco-table/analysis.md",
+   "has_answer_section": true,
+   "siblings": [
+    "hard-rec2/h-vendor-tco-table",
+    "hard-int-off-r2/h-vendor-tco-table",
+    "hard-int-on-r3/h-vendor-tco-table",
+    "hard-int-off-r1/h-vendor-tco-table"
+   ],
+   "skipped_siblings": [],
+   "review_record": ".claude/bench-backup/runs/hard-int-on-r1/h-vendor-tco-table/.first-principles/independent-review-20261216T005745Z.json",
+   "prereview_hash_match": null
+  },
+  {
+   "run_id": "hard-rec2/h-backup-window",
+   "problem": "h-backup-window",
+   "analysis": ".claude/bench-backup/runs/hard-rec2/h-backup-window/analysis.md",
+   "has_answer_section": true,
+   "siblings": [
+    "rr-hard-int-on-r1/h-backup-window",
+    "hard-baseline-r2/h-backup-window",
+    "hard-baseline-r3/h-backup-window",
+    "hard-int-off-r2/h-backup-window"
+   ],
+   "skipped_siblings": [],
+   "review_record": null,
+   "prereview_hash_match": null
+  },
+  {
+   "run_id": "hard-baseline-r4/h-monthly-churn-table",
+   "problem": "h-monthly-churn-table",
+   "analysis": ".claude/bench-backup/runs/hard-baseline-r4/h-monthly-churn-table/analysis.md",
+   "has_answer_section": true,
+   "siblings": [
+    "hard-rec3/h-monthly-churn-table",
+    "hard-baseline-r2/h-monthly-churn-table",
+    "hard-int-off-r2/h-monthly-churn-table",
+    "hard-baseline-r3/h-monthly-churn-table"
+   ],
+   "skipped_siblings": [],
+   "review_record": null,
+   "prereview_hash_match": null
+  }
+ ]
+}
