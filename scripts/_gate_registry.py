@@ -1448,6 +1448,73 @@ ENTRIES: tuple[GateEntry, ...] = (
             "disclosed_bounds_anchors",
         ),
     ),
+    GateEntry(
+        key="CONF-PREREG3",
+        gate_id="CONF-PREREG3",
+        extra_ids=(),
+        mechanism=_ci("check-confidence-fault-prereg"),
+        ci_job="check-confidence-fault-prereg",
+        script="scripts/check-confidence-fault-prereg.py",
+        run_command="python3 scripts/check-confidence-fault-prereg.py --self-test",
+        summary=(
+            "The fault-injection pre-registration is binding, not advisory: the locked "
+            "block in `docs/confidence-fault-preregistration.md` must equal the sha256 "
+            "of `tests/confidence-fault/prereg.json`, the fault injector, the "
+            "independent verifier, the delivery guard, the guard's review prompt "
+            "header (recovered by ast without importing the guard), the C2 check "
+            "prompt, and under amendment A-1 the fault driver and its selection. "
+            "Every binding-table cell must equal its leaf and every leaf sit in "
+            "exactly one cell, every number in the running text must be pinned to a "
+            "leaf, and the injector's and verifier's fault tables must equal the "
+            "locked ones. Its own exact-fraction Clopper-Pearson, paired separation, "
+            "fully enumerated bootstrap, McNemar test and pass rule must reproduce "
+            "every reference and decision vector, including one on which the two "
+            "readings of the comparison clause disagree. Temp-copy legs edit every "
+            "locked leaf, each locked file, a pinned and an unpinned prose number, "
+            "and stub the interval; each must turn it red, and a roster lock "
+            "catches a removed control. It imports no project script. It makes no "
+            "model call, and a pass proves the numbers, rules and named code are the "
+            "committed ones, not that any checker detects a fault."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
+    GateEntry(
+        key="CONF-FAULT",
+        gate_id="CONF-FAULT",
+        extra_ids=(),
+        mechanism=_ci("conf-fault"),
+        ci_job="conf-fault",
+        script="scripts/conf-fault.py",
+        run_command="python3 scripts/conf-fault.py --self-test",
+        summary=(
+            "The fault-injection test's code behaves as locked, against stubs only. "
+            "The driver's self-test checks the pair selection against a literal "
+            "transcription of the locked rule and its stop on too few runs or "
+            "problems, blinded item ids, order and smoke pairs, the leak control on "
+            "item text, review prompts and C2 prompts, the reviewer flag rule "
+            "(ARITHMETIC WRONG flags, RIVAL STRONGER never does) and vote counting "
+            "through the delivery guard's own runner and parser, the C2 wrapper "
+            "over the phase 103 procedure, the capped, locked and resumable call "
+            "runner, the main-stage gate, the preflight hash checks, the smoke stop "
+            "rules and the evaluation's intervals and verdicts, end to end against "
+            "a stub `claude` whose every logged call is asserted to be the stub. It "
+            "also runs the fault injector's and the independent verifier's own "
+            "self-tests, so this one gate covers all three scripts. It never calls "
+            "a model, and it proves nothing about how well any checker detects a "
+            "fault."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
 )
 
 

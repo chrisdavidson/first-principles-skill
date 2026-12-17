@@ -68,3 +68,12 @@ Row 1 edits the injector and runs `python3 scripts/conf-fault.py --self-test` (C
 | 1 | `scripts/conf-fault-inject.py` | an injector control made to fail (clean_copy appends a space); read through CONF-FAULT | E6-preflight, X2-companion-self-tests | 1 | 0 | identical |
 | 2 | `scripts/check-confidence-fault-prereg.py` | L2's comparison made `if False:` | L2-driver-and-selection-locked | 1 | 0 | identical |
 | 3 | `scripts/check-confidence-fault-prereg.py` | the L2 call removed | R1-roster-complete | 1 | 0 | identical |
+
+## Registration (plan 104-07)
+
+Row 1 runs `python3 scripts/check-registration.py`; row 2 runs `python3 scripts/gen-gate-docs.py --check`. Each file is restored from a copy and the command re-run.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `.github/workflows/validation.yml` | the CONF-FAULT CI job deleted (REG-GUARD) | check-registration: battery gate CONF-FAULT has no CI job | 1 | 0 | identical |
+| 2 | `scripts/_gate_registry.py` | the CONF-PREREG3 registry entry deleted (CONF-SURFACE) | gen-gate-docs --check D-01: battery registers CONF-PREREG3 with no registry entry | 1 | 0 | identical |
