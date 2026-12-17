@@ -283,9 +283,11 @@ above the Haiku reviewer (baseline)'s detection point estimate, or (b) a paired 
 lower bound of the paired 95% bootstrap interval of the checker's detection minus the baseline's
 detection, over the pairs complete for both, is above 0. Reading (a) is computed and reported beside it and never decides.
 
-A checker is INCONCLUSIVE when more than 6 pairs are dropped for it, or for the Haiku reviewer
-(baseline), which the comparison clause needs; otherwise it FAILS when any clause fails. Verdicts
-are issued for C3 and C2 separately. The Haiku reviewer (baseline) has its first three clauses
+A checker is INCONCLUSIVE when more than 10 pairs are dropped for C2, more than 6 for C3, or more
+than 6 pairs are dropped for the Haiku reviewer (baseline), which the comparison clause needs;
+otherwise it FAILS when any clause fails. C2's result covers only the analyses it can read: a
+pair in which either copy gives C2 no input to check is dropped for C2, and C2's verdict is
+about the remaining pairs, not about every analysis. Verdicts are issued for C3 and C2 separately. The Haiku reviewer (baseline) has its first three clauses
 reported and the verdict word baseline. There is never a joint winner.
 
 | Key | Meaning | Value |
@@ -295,7 +297,9 @@ reported and the verdict word baseline. There is never a joint winner.
 | `pass.separation_lower_gt` | separation lower bound above | `0.5` |
 | `pass.comparison` | the comparison clause (reading b) | `lower bound of the paired 95% bootstrap interval of detection(checker) minus detection(Haiku reviewer (baseline)) > 0` |
 | `pass.comparison_lower_gt` | difference lower bound above | `0` |
-| `pass.max_dropped_pairs` | dropped pairs allowed before INCONCLUSIVE | `6` |
+| `pass.max_dropped_pairs.c2` | dropped pairs allowed for C2 before INCONCLUSIVE | `10` |
+| `pass.max_dropped_pairs.c3` | dropped pairs allowed for C3 before INCONCLUSIVE | `6` |
+| `pass.max_dropped_pairs.haiku` | dropped pairs allowed for the Haiku reviewer (baseline) before any checker is INCONCLUSIVE | `6` |
 | `pass.verdict_checkers` | checkers that get a verdict | `["c3", "c2"]` |
 | `pass.baseline` | the comparison baseline | `haiku` |
 
@@ -330,14 +334,14 @@ stops and retries count against the caps, and the code refuses any call beyond a
 ## 10. Locked values
 
 ```prereg
-PREREG_JSON_SHA256 = e840b4fab88f217ae2d7123de0fc97f4525f723ca58654842e7ef731b4918db7
+PREREG_JSON_SHA256 = 84c0f0af886007d9510a6fbe8baedf652e668b1e4f8f1bb8a2d2c9982ef4b8e1
 INJECTOR_SHA256 = bba6112e568fb768b68d436db80284deafcef2f14285dfda3a321450736ec3c9
 VERIFIER_SHA256 = 3c5c66c0a68ca039c7695ca69bc002c55cc764dfcf11f3e3ef5d2a2f96b70b83
 DELIVERY_GUARD_SHA256 = 4bba644a75057fdf3074e65252bec913b22be9c7ec4ba4ddf6a9d8c650fe93bf
 REVIEW_PROMPT_HEADER_SHA256 = e875cc7aa82d2dfcc48774456f3bd332ab3123ecadbe65223b48d67bb2b90e4b
 C2_CHECK_PROMPT_SHA256 = 248b89fc2fe67b58a832d58a2078f2202dc305617de2e20dbc991c186c34699f
-DRIVER_SHA256 = 7dd26c184159d94b8a5714d45f0d9a35d626543c9c807b7a6b2eb2387c3de6bc
-SELECTION_SHA256 = 3e9a859c2d9ff826d124dbab3701c7f4461243ee831c3974e269dc245f29705d
+DRIVER_SHA256 = c51b03243a6a3931b8a5581f3c2a885580621023320ca12bb25229693dc76bd4
+SELECTION_SHA256 = f5c8e3a47b45111ba84be53cbc00ab8d229ad25d4a28f77a1696e5b1ca215172
 REGISTERED = 2026-12-17
 ```
 
@@ -360,6 +364,22 @@ pairs and the code that runs, counts and evaluates the calls must be frozen befo
 the rules are. No leaf of `tests/confidence-fault/prereg.json` changes, so PREREG_JSON_SHA256 is
 unchanged. The checker holds both hashes, and the driver's preflight refuses to make a call when
 either file differs from its lock.
+
+**A-2, 2026-12-17, made before any model call or agent run.** The dropped-pair limit was one
+leaf, `pass.max_dropped_pairs` = `6`, shared by every checker. It becomes one leaf per checker:
+`pass.max_dropped_pairs.c2` = `10`, `pass.max_dropped_pairs.c3` = `6` and
+`pass.max_dropped_pairs.haiku` = `6`. Reason: after the lock, the offline readings showed that for
+`8` of the `60` selected pairs the clean copy gives C2 no readable input, so those pairs are
+dropped for C2 and, with a limit of `6`, C2 would have been INCONCLUSIVE whatever any model did.
+With a limit of `10`, C2 is judged on at least `50` readable pairs. C2's result covers only the
+analyses C2 can read, and the document says so in the pass-rule section. C3's limit and the Haiku reviewer
+(baseline)'s limit are not loosened, and no other leaf changes: the `60` selected pairs, `12` per
+fault type with F4 at `12`, and every pass mark are as before. `selection.json` differs only in
+its `prereg_sha256` field, because the driver refuses a selection made under another
+`prereg.json`; PREREG_JSON_SHA256 and SELECTION_SHA256 in the locked block are updated, and so is
+DRIVER_SHA256, because the driver now reads the limit per checker. No run directory existed, so
+none was rebuilt. The checker's decision-vector control and the driver's V2 control fail if C2's
+limit reverts to `6` or C3's is loosened.
 
 ## 12. What the gate proves, and what it does not
 

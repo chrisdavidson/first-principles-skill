@@ -77,3 +77,14 @@ Row 1 runs `python3 scripts/check-registration.py`; row 2 runs `python3 scripts/
 |---|------|----------|---------|---------|----------|-----|
 | 1 | `.github/workflows/validation.yml` | the CONF-FAULT CI job deleted (REG-GUARD) | check-registration: battery gate CONF-FAULT has no CI job | 1 | 0 | identical |
 | 2 | `scripts/_gate_registry.py` | the CONF-PREREG3 registry entry deleted (CONF-SURFACE) | gen-gate-docs --check D-01: battery registers CONF-PREREG3 with no registry entry | 1 | 0 | identical |
+
+## Amendment A-2 (v9.25.1)
+
+Rows 1 and 2 edit `tests/confidence-fault/prereg.json` in place and run `python3 scripts/check-confidence-fault-prereg.py --self-test`; row 3 edits `scripts/conf-fault.py` and runs `python3 scripts/conf-fault.py --self-test` (E6 fails too because the driver's own hash no longer matches its lock); row 4 edits the checker and runs its own self-test. Each file is restored from a copy and the self-test re-run.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `tests/confidence-fault/prereg.json` | the C2 limit reverted from 10 to 6 | A1-prereg-json-sha, B1-tables-equal-json, B2-prose-pins, E2-decision-vectors | 1 | 0 | identical |
+| 2 | `tests/confidence-fault/prereg.json` | C3's limit loosened from 6 to 7 | A1-prereg-json-sha, B1-tables-equal-json, B2-prose-pins, E2-decision-vectors | 1 | 0 | identical |
+| 3 | `scripts/conf-fault.py` | verdict applies C3's limit to every checker | E6-preflight, V2-decision-vectors | 1 | 0 | identical |
+| 4 | `scripts/check-confidence-fault-prereg.py` | verdict applies C3's limit to every checker | E2-decision-vectors | 1 | 0 | identical |

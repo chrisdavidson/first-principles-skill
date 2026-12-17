@@ -207,7 +207,8 @@ _PROSE_PINS = (
     ("nearest rank at 2.5% and 97.5%", (("measures.tail_low", "2.5%"), ("measures.tail_high", "97.5%"))),
     ("detection of at least 0.60, false alarms of at most 0.10, a separation lower bound above 0.5", (("pass.detection_min", "0.60"), ("pass.false_alarm_max", "0.10"), ("pass.separation_lower_gt", "0.5"))),
     ("lower bound of the paired 95% bootstrap interval of the checker's detection minus the baseline's detection, over the pairs complete for both, is above 0", (("measures.level", "95%"), ("pass.comparison_lower_gt", "0"))),
-    ("more than 6 pairs are dropped", (("pass.max_dropped_pairs", "6"),)),
+    ("more than 10 pairs are dropped for C2, more than 6 for C3", (("pass.max_dropped_pairs.c2", "10"), ("pass.max_dropped_pairs.c3", "6"))),
+    ("more than 6 pairs are dropped for the Haiku reviewer (baseline)", (("pass.max_dropped_pairs.haiku", "6"),)),
     ("capped at 36 Opus reviewer calls for C3, 36 Haiku calls for the Haiku reviewer (baseline) and 72 Haiku calls for C2; the main test at 360, 360 and 720", (("spend.smoke.c3", "36"), ("spend.smoke.haiku", "36"), ("spend.smoke.c2", "72"), ("spend.main.c3", "360"), ("spend.main.haiku", "360"), ("spend.main.c2", "720"))),
     ("Both make 0 agent runs", (("spend.agent_runs", "0"),)),
 )
@@ -507,12 +508,14 @@ def check_e1(p: Paths, cp=cp_exact) -> list[str]:
     return probs
 
 
-def verdict(v: dict, ps: dict, reading: str = "b") -> str:
-    """§7: baseline rows get the word baseline; more dropped pairs than allowed for the checker or
-    the baseline is INCONCLUSIVE; otherwise every clause must hold to pass."""
+def verdict(v: dict, ps: dict, reading: str = "b", ck: str = "c3") -> str:
+    """§7: baseline rows get the word baseline; more dropped pairs than allowed for the checker
+    (its own limit, amendment A-2) or for the baseline is INCONCLUSIVE; otherwise every clause
+    must hold to pass. The decision vectors carry no checker and are read as c3."""
     if v["role"] == "baseline":
         return "baseline"
-    if v["dropped"] > ps["max_dropped_pairs"] or v["dropped_baseline"] > ps["max_dropped_pairs"]:
+    limits = ps["max_dropped_pairs"]
+    if v["dropped"] > limits[ck] or v["dropped_baseline"] > limits[ps["baseline"]]:
         return "inconclusive"
     clause4 = v["comparison_lower"] > ps["comparison_lower_gt"] if reading == "b" else v["detection_lower"] > v["baseline_detection"]
     ok = v["detection"] >= ps["detection_min"] and v["false_alarm"] <= ps["false_alarm_max"] and v["separation_lower"] > ps["separation_lower_gt"] and clause4
@@ -529,6 +532,19 @@ def check_e2(p: Paths, rule=verdict) -> list[str]:
         got_a = rule(v, pre["pass"], "a")
         if got_a != v["expect_reading_a"]:
             probs.append(f"{v['name']}: reading (a) gives {got_a}, locked {v['expect_reading_a']}")
+    # Amendment A-2: C2's limit is 10, C3's and the baseline's stay 6. The limits are pinned here
+    # beside the leaf, so reverting C2 to 6 or loosening C3 fails this control.
+    lim = pre["pass"]["max_dropped_pairs"]
+    if lim != {"c2": 10, "c3": 6, "haiku": 6}:
+        probs.append(f"per-checker drop limits are {lim}, not c2 10, c3 6, haiku 6")
+    base = next(v for v in pre["reference"]["decision"] if v["name"] == "pass")
+    for ck, n, want in (("c2", 10, "pass"), ("c2", 11, "inconclusive"), ("c3", 6, "pass"), ("c3", 7, "inconclusive")):
+        got = rule({**base, "dropped": n}, pre["pass"], "b", ck)
+        if got != want:
+            probs.append(f"{ck} with {n} dropped pairs: verdict {got}, expected {want}")
+    for ck in ("c2", "c3"):
+        if rule({**base, "dropped_baseline": 7}, pre["pass"], "b", ck) != "inconclusive":
+            probs.append(f"{ck} with 7 baseline pairs dropped is not inconclusive")
     return probs
 
 
