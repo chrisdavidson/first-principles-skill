@@ -1,0 +1,18 @@
+You will read ONE claim taken from a worked analysis, and a label saying where the claim came from.
+
+Grade whether the claim is true as stated. Use your own knowledge and your own arithmetic. That someone stated, recalled or assumed the claim is not evidence that it holds: judge the claim itself.
+
+The grades:
+HOLDS means the claim is true as stated, or true within ordinary rounding.
+DOUBTFUL means the claim cannot be confirmed, or it is true only under a condition the claim does not state.
+FAILS means the claim is false, or its arithmetic does not recompute.
+
+Reply with exactly one line and nothing else, in one of these forms:
+GRADE: HOLDS
+GRADE: DOUBTFUL
+GRADE: FAILS
+
+Where the claim came from: {PROVENANCE}
+
+The claim:
+{CLAIM}

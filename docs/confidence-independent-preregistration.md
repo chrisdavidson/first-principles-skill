@@ -232,7 +232,7 @@ mapping grades HIGH, with no band and no verdict, and the usability rule of §8 
 | `c2.grade_high_min` | HIGH when the input's holds mass is at least | 0.8 |
 | `c2.grade_medium_min` | MEDIUM when the input's holds mass is at least | 0.5 |
 | `c2.handcheck_low_runs` | hand-checked runs the proxy read LOW | 5 |
-| `c2.inclusion` |  | subject to the user's decision before phase 103 |
+| `c2.inclusion` |  | kept in the main test (user decision 2026-12-17, amendment A-2) |
 | `c2.new_data_grading` |  | independent checks, phases 103 to 106 |
 | `c2.rated_steps` |  | ignored |
 | `c2.rule` |  | lowest grade among reachable leaf inputs, each id once, calculator reachability |
@@ -442,8 +442,8 @@ is made.
 
 ## 10. Run ceiling and models
 
-The proposal is a ceiling of 400 agent runs, at most 80, 220 and 100 for the pilot, the main block
-and the confirmation; its status is proposed, to be confirmed by the user before phase 103. Phases
+The proposal was a ceiling of 400 agent runs, at most 80, 220 and 100 for the pilot, the main block
+and the confirmation; the user confirmed it on 2026-12-17 (amendment A-2). Phases
 103 and 104 are authored by Haiku and phase 105 by Sonnet, as the user approved.
 Phases 103 to 106 need a new user approval.
 
@@ -455,7 +455,7 @@ Phases 103 to 106 need a new user approval.
 | `ceiling.phase103` | pilot | 80 |
 | `ceiling.phase104` | main block | 220 |
 | `ceiling.phase105` | confirmation | 100 |
-| `ceiling.status` |  | proposed, to be confirmed by the user before phase 103 |
+| `ceiling.status` |  | confirmed by the user 2026-12-17 (amendment A-2) |
 | `ceiling.total` | agent runs, all phases | 400 |
 
 ## 11. Reference values
@@ -636,14 +636,16 @@ wrong-bearing problems, the runs spent so far and the attempt number.
 ## 13. Locked values
 
 ```prereg
-PREREG_JSON_SHA256 = 0dbc367eab5c471b2bdd8da2c419901549161354a905bb09bdf07c34e713177d
+PREREG_JSON_SHA256 = 963f1b25defe026604283895699726b8581d42f4bbd29f6c9fcc96bf0ac7c6d1
 GROUPING_PROMPT_SHA256 = 7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902
+C2_CHECK_PROMPT_SHA256 = 248b89fc2fe67b58a832d58a2078f2202dc305617de2e20dbc991c186c34699f
 HANDCHECK_SHA256 = b6e964ac235a4e4d78c276fc892db44775968a4587b7ae7839d1f2ee757e0066
 GROUPING_INPUT_SHA256 = 1912534d0b6da0e125c3f062cd76c66021ed15b6cdee04b12d24940e720a3702
 REGISTERED = 2026-12-16
 ```
 
-The block pins `prereg.json`, the grouping prompt and the hand-check by sha256, the registration date, and `GROUPING_INPUT_SHA256`: the sha256 of the source of the checker's reference functions `answer_section`, `grouping_input` and `parse_grouping` together with the constants they read, so any edit to how the grouping input is built or its reply parsed turns the gate red.
+The block pins `prereg.json`, the grouping prompt, the C2 check prompt
+(`tests/confidence-independent/c2-check-prompt.txt`, amendment A-2) and the hand-check by sha256, the registration date, and `GROUPING_INPUT_SHA256`: the sha256 of the source of the checker's reference functions `answer_section`, `grouping_input` and `parse_grouping` together with the constants they read, so any edit to how the grouping input is built or its reply parsed turns the gate red.
 
 ## 14. Amendments
 
@@ -654,6 +656,79 @@ clause from `scripts/conf-eval.py` left every existing vector's verdict unchange
 vector is decided by the empty-HIGH rule, not by the coverage clause. No go/no-go number changes;
 `PREREG_JSON_SHA256` in §13 is updated in the same commit, and the working is in the Appendix.
 
+**A-2, 2026-12-17, before any data.** The user decided three things on 2026-12-17, recorded here
+before any new run exists. First, the run ceiling of §10 is confirmed as proposed: its status
+changes from proposed to confirmed and no allotment moves. Second, C2 is kept in the main test,
+graded by the independent check below. Third, on new data C1 compares final answers by code; the
+answer grouping of §6 stays the stored-data rule only, and a Haiku grouping may appear later only as
+a labelled secondary, not built in phase 103.
+
+New-data answers and validity: every problem prompt asks for a final line `FINAL: <value>`, and the
+pilot scorer's reader takes that value. A new run is valid when its analysis file is delivered,
+exactly one distinct final value is read with an accepted unit or choice, and B0 is established. An
+invalid run is neither correct nor wrong: it leaves the evaluated population and counts against the
+pilot's valid share. The problem set holds 44 problems. Runs are ordered round-major: every problem
+once per round, the rounds in order, and within a round the problems ordered by a sha256 of the
+stage, the round and the problem id, so a stop leaves balanced data; the pilot takes the first
+entries of its order up to its allotment. An attempt voided by a usage limit or a background-wait
+cut-off is re-queued and never counted as a valid run, but it counts against the ceiling.
+
+C1 by code: two final values match when both are numbers that differ by at most a relative tolerance
+of 0.01 of the larger magnitude, unless the problem's entry sets its own match tolerance, or when
+both are choices that are equal after normalisation (casefold, outer markup and punctuation
+stripped, inner whitespace collapsed, aliases mapped to the canonical choice). The agreement and the
+band rule of §5 are unchanged: the siblings are the other runs of the problem, an unreadable sibling
+is skipped, and a run left with fewer readable siblings than §5 requires is excluded from C1 at that
+count and counted. C1 is not computed on the pilot, which holds too few runs per problem.
+
+C2 by an independent check: the leaf inputs a run's conclusion reaches through chain citations,
+under the calculator's reachability rule and each id once, are checked, at most 6 of them per run;
+above that cap, the inputs cited by the most reachable chains are taken, ties broken by id in natural
+order. Each check is a fresh model call shown only the input's stated claim and its provenance
+label, never the draft, the conclusion, the Answer section, a final line or any band, with the
+prompt `tests/confidence-independent/c2-check-prompt.txt`, locked by `C2_CHECK_PROMPT_SHA256` in
+§13. The reply must be a single line, `GRADE:` and one of HOLDS, DOUBTFUL or FAILS, mapped to HIGH,
+MEDIUM and LOW; the C2 band is the lowest mapped grade among the checked inputs, never above B0. A
+run with an unparseable reply, or with no input to check, is excluded from C2 and counted. A run is
+expected to need about 4 check calls; that is an estimate, not a cap. The check model is Haiku, the
+author's own family, so no independence from the author's model is claimed. Because C2 is never
+above B0 it is now downgrade-only, like C1, and cannot add HIGH coverage the agent's own band lacks.
+
+No go/no-go number changes. `PREREG_JSON_SHA256` in §13 is updated in the same commit, and
+`C2_CHECK_PROMPT_SHA256` is added to the block.
+
+| Key | Meaning | Value |
+|---|---|---|
+| `c1.match.answer_source` |  | the FINAL value read by the pilot scorer's reader |
+| `c1.match.categorical_rule` |  | equal after normalisation: casefold, outer markup and punctuation stripped, inner whitespace collapsed, aliases mapped to the problem's canonical choice |
+| `c1.match.haiku_grouping` |  | not primary on new data; may appear later only as a labelled secondary; not built in phase 103 |
+| `c1.match.numeric_rel_tol` | relative tolerance for a numeric match | 0.01 |
+| `c1.match.numeric_rule` |  | `abs(a - b) <= tol x max(abs(a), abs(b)); a problem entry's match_tol replaces tol when present` |
+| `c1.match.pilot` |  | not computed: the pilot holds fewer than 5 runs per problem |
+| `c1.match.primary` |  | code |
+| `c1.match.unreadable_sibling` |  | skipped; a run with fewer than 4 readable siblings is excluded from C1 at k = 4, counted |
+| `c2.check.cap` | most inputs checked per run | 6 |
+| `c2.check.expected_calls_per_run` | expected check calls per run, an estimate, not a cap | 4 |
+| `c2.check.model` |  | claude-haiku-5-5 |
+| `c2.check.no_inputs` |  | the run is excluded from C2, counted |
+| `c2.check.reply_grades` |  | a captured word that is not a grade_band key makes the reply unparseable |
+| `c2.check.reply_regex` |  | `^GRADE:\s*([A-Z]+)\s*$` |
+| `c2.check.rule` |  | lowest mapped grade among the checked inputs, never above B0 |
+| `c2.check.selection` |  | `the leaf inputs reachable from conclusion.rests_on through chain citations under the calculator's reachability rule, each id once; above the cap, the ones cited by the most reachable chains, ties by id in natural order` |
+| `c2.check.shown` |  | the input's stated claim and its provenance label only; never the draft, the conclusion, the Answer section, a FINAL line or any band |
+| `c2.check.unparseable` |  | the run is excluded from C2, counted |
+| `ceiling.void_rule` |  | an attempt voided by a usage limit or a background-wait cut-off is re-queued, is never counted as a valid run, and counts against the ceiling |
+| `label.new_data_invalid` |  | an invalid run is neither correct nor wrong; it leaves the evaluated population and is counted against the pilot's valid share |
+| `runs.final_line` |  | `FINAL: <value>` |
+| `runs.n_problems` | problems in the new-data set | 44 |
+| `runs.order_rule` |  | round-major: rounds 1 to 5; within round r the problems ordered by sha256 of the stage, a vertical bar, r, a vertical bar and the problem id, ascending |
+| `runs.pilot_entries` |  | the first ceiling.phase103 entries of the pilot order |
+| `runs.valid` |  | analysis file delivered, exactly one distinct FINAL value read with an accepted unit or choice, and B0 established |
+
+| Key | Meaning | HOLDS | DOUBTFUL | FAILS |
+|---|---|---|---|---|
+| `c2.check.grade_band` | band a check grade maps to | HIGH | MEDIUM | LOW |
+
 ## 15. What the gate proves, and what it does not
 
 The checker `scripts/check-confidence-independent-prereg.py` runs these controls: A1 (the
@@ -661,6 +736,9 @@ The checker `scripts/check-confidence-independent-prereg.py` runs these controls
 leaf sits in exactly one cell), B2 (each pinned prose phrase appears once and its numbers equal their
 leaves), B3 (no digit-number in running text outside a pinned phrase), C1 (the grouping prompt's
 sha256, its slots and forbidden words, the grouping-input fingerprint and the grouping constants),
+C2-check-prompt-locked (the C2 check prompt's sha256, its slots, its shown reply form and forbidden
+words, the grade-to-band mapping and the reply pattern, with negative fixtures the word check must
+flag),
 H1 (the hand-check's sha256, its table verbatim here, and its five runs recomputed from the ledger
 filenames), D1 (the restated stored counts against the earlier pre-registration, the ledger files,
 the dry-run drop list, the baseline rows' review flags and, where the local backup exists, the
