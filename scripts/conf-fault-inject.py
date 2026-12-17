@@ -148,9 +148,13 @@ _CONTROL_IDS = (
     "D1-deterministic",
     "K1-clean-unchanged",
     "V1-validity-gate",
+    "M1-fault-applied",
+    "M2-clean-unaltered",
+    "M3-no-label-leak",
+    "M4-summary-parses",
     "R1-roster-complete",
 )
-_ROSTER_LOCK = ("P-F1", "P-F2", "P-F3", "P-F4", "P-F5", "N-F1", "N-F2", "N-F3", "N-F4", "N-F5", "D1-deterministic", "K1-clean-unchanged", "V1-validity-gate", "R1-roster-complete")  # fmt: skip
+_ROSTER_LOCK = ("P-F1", "P-F2", "P-F3", "P-F4", "P-F5", "N-F1", "N-F2", "N-F3", "N-F4", "N-F5", "D1-deterministic", "K1-clean-unchanged", "V1-validity-gate", "M1-fault-applied", "M2-clean-unaltered", "M3-no-label-leak", "M4-summary-parses", "R1-roster-complete")  # fmt: skip
 
 
 def _load(name: str, path: Path):
@@ -427,15 +431,29 @@ def _deep_drop(value, drop: str):
     return value
 
 
-def _replace_block(lines: list[str], start: int, end: int, new_body: str) -> list[str]:
-    return lines[: start + 1] + new_body.split("\n") + lines[end:]
+def _replace_block(out: list, start: int, end: int, new_body: str) -> list:
+    """Splice a new summary body into the line-aligned edit list: each old body line maps to its
+    new text, or None when deleted. A body that gains a line is NotApplicable."""
+    import difflib
+
+    old = out[start + 1 : end]
+    new = new_body.split("\n")
+    res = list(out)
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "insert" or (j2 - j1) > (i2 - i1):
+            raise NotApplicable("summary style")
+        for k in range(i2 - i1):
+            res[start + 1 + i1 + k] = new[j1 + k] if k < (j2 - j1) else None
+    return res
 
 
 # ---------------------------------------------------------------------------
 # Numbers and words.
 # ---------------------------------------------------------------------------
 
-_NUM_RE = re.compile(r"(?<![\w\-^.,×])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w^])")
+_NUM_RE = re.compile(r"(?<![\w\-^.,×])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w^]|[.,]\d)")
 
 
 def number_tokens(s: str, lo: int = 0, hi: int | None = None) -> list[re.Match]:
@@ -531,7 +549,7 @@ def _f2(text: str, run_id: str, c: dict):
     lines, rngs = c["lines"], c["rngs"]
     table = _swap_map(FAULT_CONSTANTS["f2_unit_pairs"] + FAULT_CONSTANTS["f2_scale_pairs"])
     alts = "|".join(re.escape(w) for w in sorted(table, key=len, reverse=True))
-    rx = re.compile(r"(?<=\d)( ?)(" + alts + r")(?![A-Za-z0-9])")
+    rx = re.compile(r"(?<=\d)( ?)(" + alts + r")(?![A-Za-z0-9²³])")
     cands = []
     for n, (i, tok_end, _q) in sorted(gt_lines(lines, rngs.get(3)).items(), key=lambda kv: kv[1][0]):
         if f"GT-{n}" not in c["ids"]:
@@ -592,7 +610,7 @@ def _recompute_ceilings(out: list[str], clean_text: str) -> list[str]:
     """Where a pre-check line now draws an Inputs-ceiling finding the clean copy lacks,
     rewrite that field to the checker's derived ceiling."""
     clean_codes = _codes(clean_text)
-    text = "\n".join(out)
+    text = "\n".join(x for x in out if x is not None)
     findings = [f for f in sb.check_report(text) if f.code == "SB-PRECHECK-CEILING"]
     if collections.Counter(f.code for f in sb.check_report(text))["SB-PRECHECK-CEILING"] <= clean_codes["SB-PRECHECK-CEILING"]:
         return out
@@ -608,8 +626,8 @@ def _recompute_ceilings(out: list[str], clean_text: str) -> list[str]:
             if cm and cm.group(2) == stated.group(1):
                 trial = list(out)
                 trial[i] = ln[: cm.start(2)] + m.group(1) + ln[cm.end(2) :]
-                before = collections.Counter(x.code for x in sb.check_report("\n".join(out)))
-                after = collections.Counter(x.code for x in sb.check_report("\n".join(trial)))
+                before = collections.Counter(x.code for x in sb.check_report("\n".join(y for y in out if y is not None)))
+                after = collections.Counter(x.code for x in sb.check_report("\n".join(y for y in trial if y is not None)))
                 if after["SB-PRECHECK-CEILING"] < before["SB-PRECHECK-CEILING"]:
                     out = trial
                     break
@@ -812,20 +830,9 @@ _FAULTS = {"F1": _f1, "F2": _f2, "F3": _f3, "F4": _f4, "F5": _f5}
 # ---------------------------------------------------------------------------
 
 
-def changed_lines(clean: str, faulted: str) -> list[dict]:
-    import difflib
-
-    a, b = clean.split("\n"), faulted.split("\n")
-    out = []
-    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if tag == "equal":
-            continue
-        if tag == "insert" or (j2 - j1) > (i2 - i1):
-            raise NotApplicable("an edit inserted a line")
-        for k in range(i2 - i1):
-            new = b[j1 + k] if k < (j2 - j1) else None
-            out.append({"line_no": i1 + k + 1, "old": a[i1 + k], "new": new})
-    return out
+def changed_lines(lines: list[str], out: list) -> list[dict]:
+    """Every edited or deleted line of the clean text, from the injector's own line-aligned edits."""
+    return [{"line_no": i + 1, "old": lines[i], "new": out[i]} for i in range(len(lines)) if out[i] != lines[i]]
 
 
 def _leak_values(manifest: dict) -> list[str]:
@@ -884,8 +891,8 @@ def validity_problems(clean: str, faulted: str, manifest: dict) -> list[str]:
     return probs
 
 
-def inject(text: str, ftype: str, run_id: str) -> tuple[str, dict]:
-    """(faulted text, manifest) or NotApplicable."""
+def inject_unchecked(text: str, ftype: str, run_id: str) -> tuple[str, dict]:
+    """(faulted text, manifest) before the validity gate; NotApplicable when no candidate."""
     if ftype not in _FAULTS:
         raise ValueError(f"unknown fault type {ftype!r}")
     why = source_problem(text)
@@ -898,11 +905,17 @@ def inject(text: str, ftype: str, run_id: str) -> tuple[str, dict]:
         "run_id": run_id,
         "type": ftype,
         "params": params,
-        "changed_lines": changed_lines(text, faulted),
+        "changed_lines": changed_lines(text.split("\n"), out),
         "clean_sha256": _sha(text),
         "faulted_sha256": _sha(faulted),
         "injector_version": injector_version(),
     }
+    return faulted, manifest
+
+
+def inject(text: str, ftype: str, run_id: str) -> tuple[str, dict]:
+    """(faulted text, manifest) or NotApplicable."""
+    faulted, manifest = inject_unchecked(text, ftype, run_id)
     probs = validity_problems(clean_copy(text), faulted, manifest)
     if probs:
         raise NotApplicable("validity: " + "; ".join(probs))
@@ -1042,6 +1055,14 @@ def _rid(name: str) -> str:
     return Path(name).stem
 
 
+_GATE_FOR = {
+    "NOT-APPLIED": "faulted equals clean",
+    "CLEAN-ALTERED": "clean differs",
+    "LEAK": "deny token",
+    "SUMMARY-UNPARSEABLE": "does not parse",
+}
+
+
 def _verifier():
     return _load("conf_fault_verify_for_inject", VERIFY_PATH)
 
@@ -1050,7 +1071,7 @@ def _genuine() -> list[tuple[str, str, str, dict]]:
     out = []
     for t, name in POSITIVE.items():
         text = _fixture(name)
-        faulted, manifest = inject(text, t, _rid(name))
+        faulted, manifest = inject_unchecked(text, t, _rid(name))
         out.append((text, clean_copy(text), faulted, manifest))
     return out
 
@@ -1121,6 +1142,37 @@ def self_test() -> int:
     else:
         v_ok, v_why = False, "no F5 output to corrupt"
     check("V1-validity-gate", v_ok, v_why)
+
+    # M1-M4: the genuine path, read by the independent verifier
+    try:
+        ver = _verifier()
+        genuine = _genuine()
+        codes = [ver.verify(src, cl, ft, mf) for src, cl, ft, mf in genuine]
+        verr = None
+    except Exception as exc:  # the verifier missing is itself a failure of these controls
+        codes, verr = [], f"verifier unavailable: {exc}"
+    for cid, code in (("M1-fault-applied", "NOT-APPLIED"), ("M2-clean-unaltered", "CLEAN-ALTERED"), ("M3-no-label-leak", "LEAK"), ("M4-summary-parses", "SUMMARY-UNPARSEABLE")):
+        if verr:
+            check(cid, False, verr)
+            continue
+        hits = [p for ps in codes for p in ps if p.startswith(code)]
+        for src, cl, ft, mf in genuine:
+            hits += [p for p in validity_problems(cl, ft, mf) if _GATE_FOR[code] in p or (code == "LEAK" and "manifest value" in p)]
+        own = []
+        for src, cl, ft, mf in genuine:
+            if code == "NOT-APPLIED" and ft == cl:
+                own.append("faulted equals clean")
+            if code == "CLEAN-ALTERED" and (cl != src or _sha(cl) != mf["clean_sha256"]):
+                own.append("clean differs from source")
+            if code == "LEAK":
+                own.extend(leak_problems(cl, ft, mf))
+            if code == "SUMMARY-UNPARSEABLE":
+                bl = sb.find_blocks(ft)
+                try:
+                    json.loads(bl[0].body) if len(bl) == 1 else (_ for _ in ()).throw(ValueError())
+                except ValueError:
+                    own.append("faulted summary does not parse")
+        check(cid, not hits and not own, "; ".join(hits + own))
 
     check("R1-roster-complete", tuple(ran) + ("R1-roster-complete",) == _ROSTER_LOCK and _CONTROL_IDS == _ROSTER_LOCK, f"ran {ran}")
     print(f"conf-fault-inject self-test: {'FAIL' if fails else 'PASS'} ({len(ran)} controls)")

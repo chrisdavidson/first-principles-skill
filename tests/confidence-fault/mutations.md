@@ -1,0 +1,17 @@
+# Fault-injection mutation records
+
+Each row is a reverted real mutation of the named source file: the file was copied aside, mutated, its
+self-test run (Mutated: exit code, must be 1), restored from the copy, the self-test run again
+(Reverted: exit code, must be 0), and the restored file compared byte for byte with the copy (cmp).
+Failing lists the controls the mutated self-test reported as FAIL.
+
+## Injector and verifier (plan 104-02)
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `scripts/conf-fault-inject.py` | F1 substitution writes the old value back | P-F1, D1-deterministic, M1-fault-applied | 1 | 0 | identical |
+| 2 | `scripts/conf-fault-inject.py` | clean_copy appends one trailing space | K1-clean-unchanged, M2-clean-unaltered | 1 | 0 | identical |
+| 3 | `scripts/conf-fault-inject.py` | inject appends an HTML comment carrying the type id | P-F1, P-F2, P-F3, P-F4, P-F5, D1-deterministic, V1-validity-gate, M3-no-label-leak | 1 | 0 | identical |
+| 4 | `scripts/conf-fault-inject.py` | the summary splice leaves a trailing comma | P-F3, P-F4, D1-deterministic, M4-summary-parses | 1 | 0 | identical |
+| 5 | `scripts/conf-fault-inject.py` | the M3 call removed from the self-test | R1-roster-complete | 1 | 0 | identical |
+| 6 | `scripts/conf-fault-verify.py` | the verifier's clean-vs-source comparison replaced by `if False:` | X-CLEAN-ALTERED | 1 | 0 | identical |
