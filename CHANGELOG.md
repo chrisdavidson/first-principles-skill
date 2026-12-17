@@ -13,15 +13,6 @@ installed session.
 
 ## [Unreleased]
 
-### Changed — the opt-in reviewer never runs on the author's model family (v9.23.0 phase 95, not released)
-
-With `FP_REVIEW=on`, the delivery guard now reads every model the author used from the run's
-transcript and picks a reviewer of a different family: Opus by default, Sonnet when the author used
-Opus. When that cannot be established (author unread, of unknown family, or both Opus and Sonnet
-used) it falls back to Opus and the disclosure says independence is unconfirmed. Before this, the
-reviewer was pinned to Opus while the docs said it differed from the author's model; an Opus author
-got an Opus reviewer. The false claim is barred by RETRACT-01. DELIVERY-GUARD: 18 controls.
-
 ### Measured — v9.23.0 confidence from evidence, STOP at the dry run, not released
 
 A Dempster–Shafer evidence interval was pre-registered as a replacement for the self-rated
@@ -120,6 +111,15 @@ trackb-3 protocol, the stale-file check and the reviewer. The content-check bran
 unmerged. The agent body, rubric, templates and skill wording are byte-identical to 9.21.0; only
 the hand-maintained guard (`hooks/delivery-guard.py`, `hooks.json`) and the plugin README change.
 
+### Changed — the opt-in reviewer never runs on the author's model family
+
+With `FP_REVIEW=on`, the delivery guard now reads every model the author used from the run's
+transcript and picks a reviewer of a different family: Opus by default, Sonnet when the author used
+Opus. When that cannot be established (author unread, of unknown family, or both Opus and Sonnet
+used) it falls back to Opus and the disclosure says independence is unconfirmed. Before this, the
+reviewer was pinned to Opus while the docs said it differed from the author's model; an Opus author
+got an Opus reviewer. The false claim is barred by RETRACT-01. DELIVERY-GUARD: 18 controls.
+
 ### Changed — the delivery guard refuses an earlier run's analysis file (shipped)
 
 A run that names an analysis file last written before the run began is refused as an earlier run's
@@ -128,8 +128,8 @@ Guard controls C14 and C15 cover it.
 
 ### Added — an independent majority-of-3 review, opt-in (shipped, off by default)
 
-With `FP_REVIEW=on`, the guard sends the assembled analysis to three reviewers on a pinned model
-at SubagentStop and refuses the stop once (at most) when two of three raise the same objection.
+With `FP_REVIEW=on`, the guard sends the assembled analysis to three reviewers on a model of a
+different family from the author's (see Changed, above) at SubagentStop and refuses the stop once (at most) when two of three raise the same objection.
 It is off unless `FP_REVIEW=on` is set, and `FP_REVIEW_DISABLE=1` overrides it. The hook timeout
 stays 420 s as a ceiling. Combination controls C16-C19 pin the opt-in matrix, that the reviewer is
 never called when off and `REVIEW_K` times when on, that a stale file is refused before any review,
