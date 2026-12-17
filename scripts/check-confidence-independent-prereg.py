@@ -10,6 +10,7 @@ that mechanical. It pins, using the standard library only, these files:
                                                     numbers and the sha256 block
   tests/confidence-independent/grouping-prompt.txt  the answer-grouping prompt, byte for byte
   tests/confidence-independent/handcheck.md         the hand-check, committed before the lock
+  tests/confidence-independent/c2-check-prompt.txt  the C2 independent-check prompt (A-2)
 
 It holds the reference answer-grouping functions (`answer_section`, `grouping_input`,
 `parse_grouping`) that later phases import, and locks their source by a fingerprint. It
@@ -50,6 +51,9 @@ DOC_PATH = REPO_ROOT / "docs" / "confidence-independent-preregistration.md"
 PREREG_PATH = REPO_ROOT / "tests" / "confidence-independent" / "prereg.json"
 PROMPT_PATH = REPO_ROOT / "tests" / "confidence-independent" / "grouping-prompt.txt"
 HANDCHECK_PATH = REPO_ROOT / "tests" / "confidence-independent" / "handcheck.md"
+C2_PROMPT_PATH = REPO_ROOT / "tests" / "confidence-independent" / "c2-check-prompt.txt"
+PILOT_PROBLEMS_PATH = REPO_ROOT / "tests" / "confidence-pilot" / "problems.json"
+PILOT_SCORER_PATH = REPO_ROOT / "scripts" / "conf-pilot-score.py"
 LEDGER_DIR = REPO_ROOT / "tests" / "confidence-ds" / "g97" / "ledgers"
 V923_PREREG = REPO_ROOT / "tests" / "confidence-ds" / "prereg.json"
 EXTRACT_REPORT = REPO_ROOT / "tests" / "confidence-ds" / "g97" / "extract-report.json"
@@ -62,6 +66,8 @@ _CONTROL_IDS = (
     "B2-prose-pins",
     "B3-no-unpinned-number",
     "C1-grouping-prompt-and-input",
+    "C2-check-prompt-locked",
+    "L2-pilot-set-locked",
     "H1-handcheck-locked",
     "D1-population-crosscheck",
     "E1-reference-vectors",
@@ -73,12 +79,15 @@ _CONTROL_IDS = (
     "G1-auroc-stub-detected",
     "R1-roster-complete",
 )
-_ROSTER_LOCK = ("A1-prereg-json-sha", "B1-tables-equal-json", "B2-prose-pins", "B3-no-unpinned-number", "C1-grouping-prompt-and-input", "H1-handcheck-locked", "D1-population-crosscheck", "E1-reference-vectors", "E2-decision-vectors", "E3-c2-mapping-census-dropped", "M1-grouping-input-masked", "P1-grouping-parse", "F1-locked-constant-mutation", "G1-auroc-stub-detected", "R1-roster-complete")  # fmt: skip
+_ROSTER_LOCK = ("A1-prereg-json-sha", "B1-tables-equal-json", "B2-prose-pins", "B3-no-unpinned-number", "C1-grouping-prompt-and-input", "C2-check-prompt-locked", "L2-pilot-set-locked", "H1-handcheck-locked", "D1-population-crosscheck", "E1-reference-vectors", "E2-decision-vectors", "E3-c2-mapping-census-dropped", "M1-grouping-input-masked", "P1-grouping-parse", "F1-locked-constant-mutation", "G1-auroc-stub-detected", "R1-roster-complete")  # fmt: skip
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _LOCK_KEYS = (
     "PREREG_JSON_SHA256",
     "GROUPING_PROMPT_SHA256",
+    "C2_CHECK_PROMPT_SHA256",
+    "PILOT_PROBLEMS_SHA256",
+    "PILOT_SCORER_SHA256",
     "HANDCHECK_SHA256",
     "GROUPING_INPUT_SHA256",
 )
@@ -91,13 +100,18 @@ class Paths:
         prereg=PREREG_PATH,
         prompt=PROMPT_PATH,
         handcheck=HANDCHECK_PATH,
+        c2prompt=C2_PROMPT_PATH,
+        pilot_problems=PILOT_PROBLEMS_PATH,
+        pilot_scorer=PILOT_SCORER_PATH,
     ):
-        self.doc, self.prereg, self.prompt, self.handcheck = (
+        self.doc, self.prereg, self.prompt, self.handcheck, self.c2prompt = (
             doc,
             prereg,
             prompt,
             handcheck,
+            c2prompt,
         )
+        self.pilot_problems, self.pilot_scorer = pilot_problems, pilot_scorer
 
 
 # ---------------------------------------------------------------------------
@@ -361,6 +375,14 @@ _PROSE_PINS = (
         ("ceiling.phase103", "80", None),
         ("ceiling.phase104", "220", None),
         ("ceiling.phase105", "100", None))),
+    ("The problem set holds 44 problems", (
+        ("runs.n_problems", "44", None),)),
+    ("differ by at most a relative tolerance of 0.01 of the larger magnitude", (
+        ("c1.match.numeric_rel_tol", "0.01", None),)),
+    ("at most 6 of them per run", (
+        ("c2.check.cap", "6", None),)),
+    ("expected to need about 4 check calls", (
+        ("c2.check.expected_calls_per_run", "4", None),)),
 )  # fmt: skip
 
 
@@ -564,6 +586,67 @@ def check_c1(p: Paths) -> list[str]:
         probs.append("CONST: BAND_MASK differs from grouping.band_mask")
     if GROUPING_LINE.pattern != g["line_regex"]:
         probs.append("CONST: GROUPING_LINE differs from grouping.line_regex")
+    return probs
+
+
+_C2_FORBIDDEN_CI = re.compile(
+    r"(?i)\b(correct|incorrect|key|score|confidence|conclusion|draft|answer|run_id)\b"
+)
+_C2_GRADE_BAND = {"HOLDS": "HIGH", "DOUBTFUL": "MEDIUM", "FAILS": "LOW"}
+
+
+def c2_prompt_words(text: str) -> list[str]:
+    """Forbidden vocabulary in a C2 check prompt: label, outcome or band words."""
+    found = [m.group(0) for m in _C2_FORBIDDEN_CI.finditer(text)]
+    found += [m.group(0) for m in BAND_TOKEN.finditer(text)]
+    return found
+
+
+def check_l2(p: Paths) -> list[str]:
+    """Amendment A-3: the pilot problem set and its scorer are locked by sha256."""
+    lv = locked_values(Path(p.doc).read_text())
+    bad = []
+    for key, path in (("PILOT_PROBLEMS_SHA256", p.pilot_problems), ("PILOT_SCORER_SHA256", p.pilot_scorer)):
+        if lv.get(key) != sha256_file(path):
+            bad.append(f"L2-SHA: {Path(path).name} does not hash to {key}")
+    return bad
+
+
+def check_c2prompt(p: Paths) -> list[str]:
+    probs = []
+    lv = locked_values(Path(p.doc).read_text())
+    if lv.get("C2_CHECK_PROMPT_SHA256") != sha256_file(p.c2prompt):
+        probs.append(
+            "C2-PROMPT-SHA: c2-check-prompt.txt does not hash to C2_CHECK_PROMPT_SHA256"
+        )
+    t = Path(p.c2prompt).read_text()
+    for slot in ("{CLAIM}", "{PROVENANCE}"):
+        if t.count(slot) != 1:
+            probs.append(f"C2-PROMPT-SLOT: {slot} appears {t.count(slot)} times")
+    chk = json.loads(Path(p.prereg).read_text())["c2"]["check"]
+    try:
+        rx = re.compile(chk["reply_regex"])
+    except re.error as e:
+        return probs + [f"C2-REGEX: c2.check.reply_regex does not compile: {e}"]
+    if chk["grade_band"] != _C2_GRADE_BAND:
+        probs.append(f"C2-MAP: c2.check.grade_band is {chk['grade_band']}")
+    shown = {m.group(1) for ln in t.splitlines() if (m := rx.match(ln))}
+    if shown != set(_C2_GRADE_BAND):
+        probs.append(f"C2-PROMPT-FORM: reply lines shown {sorted(shown)}, expected every grade")
+    good = rx.match("GRADE: FAILS")
+    if not good or good.group(1) not in chk["grade_band"]:
+        probs.append("C2-REGEX: the reply pattern does not read GRADE: FAILS")
+    bad = rx.match("GRADE: maybe")
+    if bad and bad.group(1) in chk["grade_band"]:
+        probs.append("C2-REGEX: the reply pattern reads GRADE: maybe as a grade")
+    if not (isinstance(chk["cap"], int) and not isinstance(chk["cap"], bool) and chk["cap"] > 0):
+        probs.append(f"C2-CAP: c2.check.cap is not a positive integer: {chk['cap']!r}")
+    words = c2_prompt_words(t)
+    if words:
+        probs.append(f"C2-PROMPT-WORD: the prompt names {sorted(set(words))}")
+    for fixture in ("Judge the conclusion below.", "Say HIGH when it holds."):
+        if not c2_prompt_words(fixture):
+            probs.append(f"C2-WORD-CHECK-BLIND: {fixture!r} was not flagged")
     return probs
 
 
@@ -1150,6 +1233,9 @@ def _copy_all(tmp: Path) -> Paths:
         ("prereg", PREREG_PATH),
         ("prompt", PROMPT_PATH),
         ("handcheck", HANDCHECK_PATH),
+        ("c2prompt", C2_PROMPT_PATH),
+        ("pilot_problems", PILOT_PROBLEMS_PATH),
+        ("pilot_scorer", PILOT_SCORER_PATH),
     ):
         dst = tmp / src.name
         dst.write_bytes(src.read_bytes())
@@ -1215,6 +1301,9 @@ def check_f1() -> list[str]:
         for key, fn in (
             ("PREREG_JSON_SHA256", check_a1),
             ("GROUPING_PROMPT_SHA256", check_c1),
+            ("C2_CHECK_PROMPT_SHA256", check_c2prompt),
+            ("PILOT_PROBLEMS_SHA256", check_l2),
+            ("PILOT_SCORER_SHA256", check_l2),
             ("GROUPING_INPUT_SHA256", check_c1),
             ("HANDCHECK_SHA256", check_h1),
         ):
@@ -1236,6 +1325,16 @@ def check_f1() -> list[str]:
         if not check_c1(p):
             survived.append("grouping prompt byte")
         p.prompt.write_bytes(PROMPT_PATH.read_bytes())
+        p.c2prompt.write_bytes(C2_PROMPT_PATH.read_bytes() + b" ")
+        if not check_c2prompt(p):
+            survived.append("C2 check prompt byte")
+        p.c2prompt.write_bytes(C2_PROMPT_PATH.read_bytes())
+        for attr, src, label in (("pilot_problems", PILOT_PROBLEMS_PATH, "pilot problem-set byte"),
+                                 ("pilot_scorer", PILOT_SCORER_PATH, "pilot scorer byte")):  # fmt: skip
+            getattr(p, attr).write_bytes(src.read_bytes() + b" ")
+            if not check_l2(p):
+                survived.append(label)
+            getattr(p, attr).write_bytes(src.read_bytes())
         p.handcheck.write_bytes(HANDCHECK_PATH.read_bytes() + b" ")
         if not check_h1(p):
             survived.append("hand-check byte")
@@ -1274,6 +1373,8 @@ def self_test() -> int:
     control("B2-prose-pins", check_b2(real))
     control("B3-no-unpinned-number", check_b3(real))
     control("C1-grouping-prompt-and-input", check_c1(real))
+    control("C2-check-prompt-locked", check_c2prompt(real))
+    control("L2-pilot-set-locked", check_l2(real))
     control("H1-handcheck-locked", check_h1(real))
     control("D1-population-crosscheck", check_d1(real))
     control("E1-reference-vectors", check_e1(real))
@@ -1314,9 +1415,12 @@ def describe() -> dict:
         "registered_surfaces": sorted(
             [
                 "docs/confidence-independent-preregistration.md",
+                "tests/confidence-independent/c2-check-prompt.txt",
                 "tests/confidence-independent/grouping-prompt.txt",
                 "tests/confidence-independent/handcheck.md",
                 "tests/confidence-independent/prereg.json",
+                "tests/confidence-pilot/problems.json",
+                "scripts/conf-pilot-score.py",
             ]
         ),
         "disclosed_bounds_anchors": [

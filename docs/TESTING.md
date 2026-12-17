@@ -54,6 +54,7 @@ For the full at-a-glance gate inventory — every gate mapped to its owning scri
 | CONF-CALC | [`docs/gates/CONF-CALC.md`](gates/CONF-CALC.md) | `python3 scripts/ds-confidence.py --self-test` |
 | CONF-PREREG2 | [`docs/gates/CONF-PREREG2.md`](gates/CONF-PREREG2.md) | `python3 scripts/check-confidence-independent-prereg.py --self-test` |
 | CONF-EVAL | [`docs/gates/CONF-EVAL.md`](gates/CONF-EVAL.md) | `python3 scripts/conf-eval.py --self-test` |
+| CONF-PILOT-SET | [`docs/gates/CONF-PILOT-SET.md`](gates/CONF-PILOT-SET.md) | `python3 scripts/conf-pilot-score.py --self-test` |
 <!-- END GENERATED -->
 
 ## Routing battery (developer tools — not in CI)

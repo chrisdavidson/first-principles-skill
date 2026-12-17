@@ -21,6 +21,16 @@
   "floor": "LOW",
   "lower_one_if_agreement_below": 1,
   "lower_two_if_agreement_at_most": 0.5,
+  "match": {
+   "answer_source": "the FINAL value read by the pilot scorer's reader",
+   "categorical_rule": "equal after normalisation: casefold, outer markup and punctuation stripped, inner whitespace collapsed, aliases mapped to the problem's canonical choice",
+   "haiku_grouping": "not primary on new data; may appear later only as a labelled secondary; not built in phase 103",
+   "numeric_rel_tol": 0.01,
+   "numeric_rule": "abs(a - b) <= tol x max(abs(a), abs(b)); a problem entry's match_tol replaces tol when present",
+   "pilot": "not computed: the pilot holds fewer than 5 runs per problem",
+   "primary": "code",
+   "unreadable_sibling": "skipped; a run with fewer than 4 readable siblings is excluded from C1 at k = 4, counted"
+  },
   "new_data_runs_per_problem": 5,
   "raise": "never",
   "secondary_sibling_counts": [
@@ -33,13 +43,30 @@
   "stored_sibling_order": "sha256 of the sibling run_id, a vertical bar and the problem, ascending, self excluded"
  },
  "c2": {
+  "check": {
+   "cap": 6,
+   "expected_calls_per_run": 4,
+   "grade_band": {
+    "DOUBTFUL": "MEDIUM",
+    "FAILS": "LOW",
+    "HOLDS": "HIGH"
+   },
+   "model": "claude-haiku-5-5",
+   "no_inputs": "the run is excluded from C2, counted",
+   "reply_grades": "a captured word that is not a grade_band key makes the reply unparseable",
+   "reply_regex": "^GRADE:\\s*([A-Z]+)\\s*$",
+   "rule": "lowest mapped grade among the checked inputs, never above B0",
+   "selection": "the leaf inputs reachable from conclusion.rests_on through chain citations under the calculator's reachability rule, each id once; above the cap, the ones cited by the most reachable chains, ties by id in natural order",
+   "shown": "the input's stated claim and its provenance label only; never the draft, the conclusion, the Answer section, a FINAL line or any band",
+   "unparseable": "the run is excluded from C2, counted"
+  },
   "exploratory_score": "share of reachable inputs graded HIGH under proxy_grade; no band, no verdict",
   "first_measurement": "phase 103 pilot",
   "gonogo_from": "phase 104",
   "grade_high_min": 0.8,
   "grade_medium_min": 0.5,
   "handcheck_low_runs": 5,
-  "inclusion": "subject to the user's decision before phase 103",
+  "inclusion": "kept in the main test (user decision 2026-12-17, amendment A-2)",
   "input_census": {
    "total": 3753,
    "untested_belief": 1327
@@ -80,8 +107,9 @@
   "phase103": 80,
   "phase104": 220,
   "phase105": 100,
-  "status": "proposed, to be confirmed by the user before phase 103",
-  "total": 400
+  "status": "confirmed by the user 2026-12-17 (amendment A-2)",
+  "total": 400,
+  "void_rule": "an attempt voided by a usage limit or a background-wait cut-off is re-queued, is never counted as a valid run, and counts against the ceiling"
  },
  "gonogo": {
   "confirmation": {
@@ -142,6 +170,7 @@
   "selection_rule": "lowest sha256 of run_id among the 258 scored runs, one per problem"
  },
  "label": {
+  "new_data_invalid": "an invalid run is neither correct nor wrong; it leaves the evaluated population and is counted against the pilot's valid share",
   "new_data_rule": "scorer passes with locked tolerances",
   "stored_correct_when_answer_correct_equals": 1.0,
   "stored_half_counts_as": "wrong",
@@ -737,6 +766,13 @@
   "milestone": "v9.24.0",
   "registered": "2026-12-16",
   "version": 1
+ },
+ "runs": {
+  "final_line": "FINAL: <value>",
+  "n_problems": 44,
+  "order_rule": "round-major: rounds 1 to 5; within round r the problems ordered by sha256 of the stage, a vertical bar, r, a vertical bar and the problem id, ascending",
+  "pilot_entries": "the first ceiling.phase103 entries of the pilot order",
+  "valid": "analysis file delivered, exactly one distinct FINAL value read with an accepted unit or choice, and B0 established"
  },
  "secondary": {
   "cp_level": 0.95,
