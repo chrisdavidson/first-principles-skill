@@ -13,6 +13,23 @@ installed session.
 
 ## [Unreleased]
 
+### Measured — v9.24.0 independent confidence signals, stopped at the pilot, not released
+
+A test of three confidence signals outside the agent's own judgement (rerun agreement, an
+independent premise check, a different-family reviewer) was pre-registered
+(`docs/confidence-independent-preregistration.md`, amendments A-1 to A-4) and screened on the stored
+runs (`docs/confidence-screen-result.md`). It was **stopped at the pilot**
+(`docs/confidence-pilot-result.md`) because the agent was almost never wrong: 1 wrong answer in 39
+valid Haiku-authored runs over two 20-run probes, the second on a much harder rewritten problem set,
+against the 30 wrong answers in 80 runs the pre-registered rule needs. The agent, its hook and the
+version were not changed, and the signals were neither confirmed nor refuted.
+
+- Spend: about 43 agent runs on Haiku 5.5 (about $2), 48 Haiku calls for the screen, no reviewer calls.
+- Added tooling, each with a self-test: the evaluation module, the problem set and scorer, the
+  signal and stop-rule code and the run driver (`scripts/conf-*.py`); gates CONF-PREREG2, CONF-EVAL
+  and CONF-PILOT-SET. Evidence in `tests/confidence-independent/`, `tests/confidence-screen/` and
+  `tests/confidence-pilot/`.
+
 ### Measured — v9.23.0 confidence from evidence, STOP at the dry run, not released
 
 A Dempster–Shafer evidence interval was pre-registered as a replacement for the self-rated
