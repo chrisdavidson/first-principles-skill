@@ -639,13 +639,17 @@ wrong-bearing problems, the runs spent so far and the attempt number.
 PREREG_JSON_SHA256 = 963f1b25defe026604283895699726b8581d42f4bbd29f6c9fcc96bf0ac7c6d1
 GROUPING_PROMPT_SHA256 = 7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902
 C2_CHECK_PROMPT_SHA256 = 248b89fc2fe67b58a832d58a2078f2202dc305617de2e20dbc991c186c34699f
+PILOT_PROBLEMS_SHA256 = bff361fb3a5b6fd00fb79259a3c9c4b29c9bf7141639aea32ddfd830a83e9886
+PILOT_SCORER_SHA256 = fda49706a37e11dd45651145a8731e700750e37f17c791ea5ed43fb6e4e11dda
 HANDCHECK_SHA256 = b6e964ac235a4e4d78c276fc892db44775968a4587b7ae7839d1f2ee757e0066
 GROUPING_INPUT_SHA256 = 1912534d0b6da0e125c3f062cd76c66021ed15b6cdee04b12d24940e720a3702
 REGISTERED = 2026-12-16
 ```
 
 The block pins `prereg.json`, the grouping prompt, the C2 check prompt
-(`tests/confidence-independent/c2-check-prompt.txt`, amendment A-2) and the hand-check by sha256, the registration date, and `GROUPING_INPUT_SHA256`: the sha256 of the source of the checker's reference functions `answer_section`, `grouping_input` and `parse_grouping` together with the constants they read, so any edit to how the grouping input is built or its reply parsed turns the gate red.
+(`tests/confidence-independent/c2-check-prompt.txt`, amendment A-2), the pilot problem set
+(`tests/confidence-pilot/problems.json`) and its scorer (`scripts/conf-pilot-score.py`, both
+amendment A-3) and the hand-check by sha256, the registration date, and `GROUPING_INPUT_SHA256`: the sha256 of the source of the checker's reference functions `answer_section`, `grouping_input` and `parse_grouping` together with the constants they read, so any edit to how the grouping input is built or its reply parsed turns the gate red.
 
 ## 14. Amendments
 
@@ -729,6 +733,13 @@ No go/no-go number changes. `PREREG_JSON_SHA256` in §13 is updated in the same 
 |---|---|---|---|---|
 | `c2.check.grade_band` | band a check grade maps to | HIGH | MEDIUM | LOW |
 
+**A-3, 2026-12-17, before any data.** The pilot problem set and its scorer, which together
+decide whether a new run's answer is correct, wrong or invalid (§2), are locked by sha256 in
+§13: `PILOT_PROBLEMS_SHA256` for `tests/confidence-pilot/problems.json` and
+`PILOT_SCORER_SHA256` for `scripts/conf-pilot-score.py`. Any later edit to either is an
+amendment. `prereg.json` is not edited, so `PREREG_JSON_SHA256` is unchanged, and no go/no-go
+number changes.
+
 ## 15. What the gate proves, and what it does not
 
 The checker `scripts/check-confidence-independent-prereg.py` runs these controls: A1 (the
@@ -738,7 +749,7 @@ leaves), B3 (no digit-number in running text outside a pinned phrase), C1 (the g
 sha256, its slots and forbidden words, the grouping-input fingerprint and the grouping constants),
 C2-check-prompt-locked (the C2 check prompt's sha256, its slots, its shown reply form and forbidden
 words, the grade-to-band mapping and the reply pattern, with negative fixtures the word check must
-flag),
+flag), L2-pilot-set-locked (the pilot problem set's and its scorer's sha256 against their locks),
 H1 (the hand-check's sha256, its table verbatim here, and its five runs recomputed from the ledger
 filenames), D1 (the restated stored counts against the earlier pre-registration, the ledger files,
 the dry-run drop list, the baseline rows' review flags and, where the local backup exists, the
@@ -747,7 +758,8 @@ by its own verdict rules), E3 (the C2 grade mapping against the earlier masses a
 input census, and the statement that the C2 proxy is dropped), M1 (grouping inputs carry no band
 token, band line or run id, on a fixture and, where the backup exists, on every stored problem), P1
 (the reply parser), F1 (edits to every leaf, cell, pinned number, lock line, prompt byte and
-hand-check byte, and an inserted unpinned number, each caught), G1 (an AUROC stub that always
+hand-check byte, pilot problem-set byte and scorer byte, and an inserted unpinned number, each
+caught), G1 (an AUROC stub that always
 answers one half is caught) and R1 (a roster lock catches a removed control).
 
 What it does not prove: it makes no model call and runs no live agent; a pass proves the numbers are

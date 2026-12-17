@@ -47,3 +47,12 @@ reporting identical each time.
 | C2-check-prompt-locked | `_C2_FORBIDDEN_CI` replaced by a pattern that matches nothing; the control's own negative fixture naming "conclusion" goes unflagged | C2-check-prompt-locked | 1 | 0 |
 | R1 | self_test: the `C2-check-prompt-locked` control call removed | R1 | 1 | 0 |
 | B3 | `_PROSE_PINS`: the `c2.check.cap` pin entry ("at most 6 of them per run") removed | B3 | 1 | 0 |
+
+## Amendment A-3 (phase 103)
+
+Same procedure as Amendment A-2.
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| F1 | check_l2: the sha256 comparison of both pilot locks replaced by `if False:` (the lock-line and file-byte mutations survive) | F1 | 1 | 0 |
+| R1 | self_test: the `L2-pilot-set-locked` control call removed | R1 | 1 | 0 |
