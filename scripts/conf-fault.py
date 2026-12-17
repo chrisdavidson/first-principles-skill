@@ -15,11 +15,13 @@ Subcommands:
                                fault lies where the reviewer or C2 can see it
   run --stage smoke|main --checker c3|haiku|c2 --run-dir D [--limit N] [--limit-wait S] [--binary P]
                                counted, locked, capped calls; preflight hash and self-test checks
-                               first; the main stage only with a numeric ceiling and a proceed
-                               smoke report. Exit 0 done or --limit, 2 refused, 3 usage limit,
-                               4 the counter refused
+                               first; the main stage only for the main-stage checkers (C2 is
+                               dropped, amendment A-3) and only with a numeric ceiling and the
+                               recorded smoke.reviewed_and_accepted_by_user leaf true; the smoke
+                               report's text no longer gates it. Exit 0 done or --limit, 2 refused,
+                               3 usage limit, 4 the counter refused
   smoke-report --run-dir D     the smoke stop rules; exit 0 proceed, 1 STOP
-  evaluate --run-dir D --out F the main stage's measures and per-checker verdicts
+  evaluate --run-dir D --out F the main stage's paired measures and C3's verdict
 
 Checker wrappers (no real binary is ever called by the self-test; it passes Python stubs):
   review_item(text, model, transport)  C3 and the Haiku reviewer (baseline): the delivery guard's
@@ -689,13 +691,19 @@ def _ceiling(pre: dict):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+def main_checkers(pre: dict) -> list[str]:
+    return list(pre["checkers"]["main_stage"])
+
+
 def main_gate(run_dir: Path, pre: dict) -> list[str]:
+    """Amendment A-3: the main stage needs a numeric ceiling and the recorded leaf
+    smoke.reviewed_and_accepted_by_user equal to the boolean true. The smoke report's text is not
+    read; there is no other way through."""
     probs = []
     if _ceiling(pre) is None:
         probs.append("spend.user_ceiling_usd is not a number set by an amendment")
-    rp = Path(run_dir) / "smoke-report.json"
-    if not rp.is_file() or json.loads(rp.read_text(encoding="utf-8")).get("outcome") != "proceed":
-        probs.append("no smoke report with outcome proceed")
+    if pre.get("smoke", {}).get("reviewed_and_accepted_by_user") is not True:
+        probs.append("smoke.reviewed_and_accepted_by_user is not true")
     return probs
 
 
@@ -717,6 +725,9 @@ def run(stage: str, checker: str, run_dir: Path, limit: int | None = None, limit
     run_dir = Path(run_dir)
     if stage not in ("smoke", "main") or checker not in CHECKERS:
         print(f"conf-fault run: REFUSED unknown stage or checker {stage!r} {checker!r}")
+        return EXIT_REFUSED
+    if stage == "main" and checker not in main_checkers(pre):
+        print(f"conf-fault run: REFUSED {checker!r} is not a main-stage checker (amendment A-3)")
         return EXIT_REFUSED
     if stage == "main":
         gate = main_gate(run_dir, pre)
@@ -847,7 +858,7 @@ def smoke_report(run_dir: Path, pre: dict | None = None) -> dict:
             reasons.append(f"{ck} flagged none of the smoke items")
         if mean is None:
             reasons.append(f"{ck}: no measured cost")
-        else:
+        elif ck in main_checkers(pre):
             total += mean * pre["spend"]["main"][ck]
     ceiling = _ceiling(pre)
     if ceiling is None:
@@ -899,22 +910,59 @@ def mcnemar(b: int, c: int) -> float:
     return float(min(Fraction(1), 2 * sum(Fraction(math.comb(n, k)) for k in range(min(b, c) + 1)) / 2**n))
 
 
-def verdict(v: dict, pre: dict | None = None, reading: str = "b", ck: str = "c3") -> str:
-    """§7. Baseline rows: baseline. More than the checker's own max_dropped_pairs limit dropped for
-    the checker, or more than the baseline's limit dropped for the baseline: inconclusive.
-    Otherwise pass only when all four clauses hold. ck names the checker (default c3, which is
-    what the decision vectors, written without a checker, are read as)."""
+def pair_outcome(f: int, c: int) -> str:
+    """A pair is detected when the faulted copy's flag strength is above the clean copy's,
+    reversed when it is below, tied otherwise (amendment A-3)."""
+    return "detected" if f > c else ("reversed" if f < c else "tied")
+
+
+def sign_p(k: int, n: int) -> float:
+    """One-sided exact sign test: P(X >= k) for X binomial(n, 1/2); 1 when there is nothing to test."""
+    if n == 0:
+        return 1.0
+    return float(sum(Fraction(math.comb(n, i)) for i in range(k, n + 1)) / 2**n)
+
+
+def verdict(v: dict, pre: dict | None = None, ck: str = "c3") -> str:
+    """§7 as amended by A-3. Baseline rows: baseline. More than the checker's own max_dropped_pairs
+    limit dropped for the checker, or more than the baseline's limit dropped for the baseline:
+    inconclusive. Pass when all four clauses hold; fail when the paired-detection upper bound is
+    below fail_upper_lt, or the reversed rate exceeds reversed_max with the one-sided sign test
+    for reversals at or below sign_alpha; otherwise inconclusive. ck names the checker (default
+    c3, which is what the decision vectors, written without a checker, are read as)."""
     ps = (pre or PREREG)["pass"]
     if v["role"] == "baseline":
         return "baseline"
     limits = ps["max_dropped_pairs"]
     if v["dropped"] > limits[ck] or v["dropped_baseline"] > limits[ps["baseline"]]:
         return "inconclusive"
-    if reading == "b":
-        c4 = v["comparison_lower"] is not None and v["comparison_lower"] > ps["comparison_lower_gt"]
-    else:
-        c4 = v["detection_lower"] is not None and v["detection_lower"] > v["baseline_detection"]
-    ok = v["detection"] >= ps["detection_min"] and v["false_alarm"] <= ps["false_alarm_max"] and v["separation_lower"] is not None and v["separation_lower"] > ps["separation_lower_gt"] and c4
+    if None in (v["paired_detection"], v["paired_lower"], v["paired_upper"], v["reversed_rate"], v["diff_lower"]):
+        return "inconclusive"
+    clauses = (
+        v["paired_detection"] >= ps["paired_detection_min"],
+        v["paired_lower"] > ps["paired_lower_gt"],
+        v["reversed_rate"] <= ps["reversed_max"],
+        v["diff_lower"] > ps["diff_lower_gt"],
+    )
+    if all(clauses):
+        return "pass"
+    if v["paired_upper"] < ps["fail_upper_lt"] or (v["reversed_rate"] > ps["reversed_max"] and v["sign_p_reversed"] <= ps["sign_alpha"]):
+        return "fail"
+    return "inconclusive"
+
+
+def absolute_verdict(v: dict, pre: dict | None = None, ck: str = "c3") -> str:
+    """The superseded absolute rule (detection, false alarm, separation lower bound, comparison
+    lower bound), kept only so the self-test can show where it and the paired rule disagree. It
+    decides nothing."""
+    ps = (pre or PREREG)["pass"]
+    old = ps["absolute_superseded"]
+    if v["role"] == "baseline":
+        return "baseline"
+    limits = ps["max_dropped_pairs"]
+    if v["dropped"] > limits[ck] or v["dropped_baseline"] > limits[ps["baseline"]]:
+        return "inconclusive"
+    ok = v["abs_detection"] >= old["detection_min"] and v["abs_false_alarm"] <= old["false_alarm_max"] and v["abs_separation_lower"] > old["separation_lower_gt"] and v["abs_comparison_lower"] > old["comparison_lower_gt"]
     return "pass" if ok else "fail"
 
 
@@ -930,6 +978,10 @@ def pair_table(man: dict, recs: dict) -> tuple[dict, int]:
     return complete, len(pairs) - len(complete)
 
 
+def _outcomes(t: dict, pre: dict) -> dict:
+    return {p: pair_outcome(v["faulted"][1], v["clean"][1]) for p, v in t.items()}
+
+
 def evaluate(run_dir: Path, stage: str = "main", pre: dict | None = None) -> dict:
     pre = pre or PREREG
     if stage != "main":
@@ -939,66 +991,86 @@ def evaluate(run_dir: Path, stage: str = "main", pre: dict | None = None) -> dic
     meta = {}
     for iid, m in man.items():
         meta[m["pair_id"]] = {"type": m["type"], "author_model": m["author_model"]}
-    tables = {ck: pair_table(man, _records(run_dir, "main", ck)) for ck in CHECKERS}
+    cks = main_checkers(pre)
+    tables = {ck: pair_table(man, _records(run_dir, "main", ck)) for ck in cks}
+    outs = {ck: _outcomes(tables[ck][0], pre) for ck in cks}
     base_t, base_drop = tables[pre["pass"]["baseline"]]
+    base_o = outs[pre["pass"]["baseline"]]
     out = {"stage": "main", "prereg_sha256": mf["prereg_sha256"], "checkers": {}}
-    for ck in CHECKERS:
+    for ck in cks:
         t, dropped = tables[ck]
+        o = outs[ck]
         n = len(t)
-        det = sum(v["faulted"][0] for v in t.values())
+        det_n = sum(1 for x in o.values() if x == "detected")
+        rev_n = sum(1 for x in o.values() if x == "reversed")
+        tie_n = n - det_n - rev_n
+        ind = {p: Fraction(1 if o[p] == "detected" else 0) for p in t}
+        both = sorted(set(t) & set(base_t))
+        diff, d_lo, d_hi = boot_interval({p: ind[p] - Fraction(1 if base_o[p] == "detected" else 0) for p in both}, pre=pre)
+        det_ci, rev_ci = cp(det_n, n, pre), cp(rev_n, n, pre)
+        det_flag = sum(v["faulted"][0] for v in t.values())
         fa = sum(v["clean"][0] for v in t.values())
         sep, sep_lo, sep_hi = boot_interval({p: pair_score(v["faulted"][1], v["clean"][1], pre) for p, v in t.items()}, pre=pre)
-        both = sorted(set(t) & set(base_t))
-        diff, d_lo, d_hi = boot_interval({p: Fraction(t[p]["faulted"][0] - base_t[p]["faulted"][0]) for p in both}, pre=pre)
         b = sum(1 for p in both if t[p]["faulted"][0] and not base_t[p]["faulted"][0])
         c = sum(1 for p in both if base_t[p]["faulted"][0] and not t[p]["faulted"][0])
-        det_ci = cp(det, n, pre)
-        base_det = (sum(v["faulted"][0] for v in base_t.values()) / len(base_t)) if base_t else None
+        base_pd = (sum(1 for x in base_o.values() if x == "detected") / len(base_o)) if base_o else None
         by_type, by_author = {}, {}
         for key, bucket in (("type", by_type), ("author_model", by_author)):
-            for p, v in t.items():
-                bucket.setdefault(meta[p][key], []).append(v["faulted"][0])
+            for p in t:
+                bucket.setdefault(meta[p][key], []).append(1 if o[p] == "detected" else 0)
         row = {
             "role": "baseline" if ck == pre["pass"]["baseline"] else "checker",
             "pairs": n,
             "dropped": dropped,
             "dropped_baseline": base_drop,
-            "detection": det / n if n else None,
-            "detection_ci": det_ci,
-            "false_alarm": fa / n if n else None,
-            "false_alarm_ci": cp(fa, n, pre),
-            "separation": float(sep) if sep is not None else None,
-            "separation_lower": float(sep_lo) if sep_lo is not None else None,
-            "separation_upper": float(sep_hi) if sep_hi is not None else None,
+            "detected": det_n,
+            "reversed": rev_n,
+            "tied": tie_n,
+            "paired_detection": det_n / n if n else None,
+            "paired_lower": det_ci[0],
+            "paired_upper": det_ci[1],
+            "paired_detection_ci": det_ci,
+            "reversed_rate": rev_n / n if n else None,
+            "reversed_ci": rev_ci,
+            "sign_p_reversed": sign_p(rev_n, det_n + rev_n),
+            "sign_p_detected": sign_p(det_n, det_n + rev_n),
             "comparison_pairs": len(both),
-            "comparison_lower": float(d_lo) if d_lo is not None else None,
-            "comparison_upper": float(d_hi) if d_hi is not None else None,
             "difference": float(diff) if diff is not None else None,
-            "mcnemar_b": b,
-            "mcnemar_c": c,
-            "mcnemar_p": mcnemar(b, c),
-            "detection_lower": det_ci[0],
-            "baseline_detection": base_det,
+            "diff_lower": float(d_lo) if d_lo is not None else None,
+            "diff_upper": float(d_hi) if d_hi is not None else None,
+            "baseline_paired_detection": base_pd,
             "shared_resamples": set(t) == set(both),
-            "detection_by_type": {k: {"x": sum(v), "n": len(v), "ci": cp(sum(v), len(v), pre)} for k, v in sorted(by_type.items())},
-            "detection_by_author_model": {k: {"x": sum(v), "n": len(v), "ci": cp(sum(v), len(v), pre)} for k, v in sorted(by_author.items())},
+            "paired_detection_by_type": {k: {"x": sum(v), "n": len(v), "ci": cp(sum(v), len(v), pre)} for k, v in sorted(by_type.items())},
+            "paired_detection_by_author_model": {k: {"x": sum(v), "n": len(v), "ci": cp(sum(v), len(v), pre)} for k, v in sorted(by_author.items())},
+            "secondary": {
+                "note": "reported, decides nothing",
+                "detection": det_flag / n if n else None,
+                "detection_ci": cp(det_flag, n, pre),
+                "false_alarm": fa / n if n else None,
+                "false_alarm_ci": cp(fa, n, pre),
+                "separation": float(sep) if sep is not None else None,
+                "separation_lower": float(sep_lo) if sep_lo is not None else None,
+                "separation_upper": float(sep_hi) if sep_hi is not None else None,
+                "mcnemar_b": b,
+                "mcnemar_c": c,
+                "mcnemar_p": mcnemar(b, c),
+            },
         }
         if n == 0:
             row["verdict"] = "baseline" if row["role"] == "baseline" else "inconclusive"
-            row["reading_a"] = row["verdict"]
         else:
             row["verdict"] = verdict(row, pre, ck=ck)
-            row["reading_a"] = verdict(row, pre, "a", ck=ck) + " (reported, does not decide)"
         out["checkers"][ck] = row
     return out
 
 
 def render(res: dict) -> str:
-    lines = ["checker  pairs dropped detection false-alarm sep-lower cmp-lower verdict   reading(a)"]
+    lines = ["checker  pairs dropped detected reversed tied paired-det paired-lo rev-rate sign-p(rev) diff-lo verdict"]
     for ck, r in res["checkers"].items():
         f = lambda x: "-" if x is None else f"{x:.3f}"  # noqa: E731
-        lines.append(f"{ck:<8} {r['pairs']:>5} {r['dropped']:>7} {f(r['detection']):>9} {f(r['false_alarm']):>11} {f(r['separation_lower']):>9} {f(r['comparison_lower']):>9} {r['verdict']:<9} {r['reading_a']}")
-    lines.append("Verdicts are per checker; there is no joint winner.")
+        lines.append(f"{ck:<8} {r['pairs']:>5} {r['dropped']:>7} {r['detected']:>8} {r['reversed']:>8} {r['tied']:>4} {f(r['paired_detection']):>9} {f(r['paired_lower']):>9} {f(r['reversed_rate']):>8} {f(r['sign_p_reversed']):>11} {f(r['diff_lower']):>7} {r['verdict']}")
+    lines.append("Absolute flag, detection and false-alarm rates are in each row's secondary block and decide nothing.")
+    lines.append("Only C3 gets a verdict; there is no joint winner.")
     return "\n".join(lines) + "\n"
 
 
@@ -1461,19 +1533,34 @@ def self_test() -> int:
         probs = []
         rd6 = _fixture_run_dir(td / "main")
         stub, log = _stub_env(td)
-        if run("main", "c3", rd6, binary=str(stub), preflight_fn=nopf) != EXIT_REFUSED:
-            probs.append("main ran with the ceiling unset")
-        numeric = _pre_with(spend__user_ceiling_usd=50)
-        if run("main", "c3", rd6, binary=str(stub), preflight_fn=nopf, pre=numeric) != EXIT_REFUSED:
-            probs.append("main ran without a proceed smoke report")
-        (rd6 / "smoke-report.json").write_text(dump({"outcome": "STOP: x"}))
-        if run("main", "c3", rd6, binary=str(stub), preflight_fn=nopf, pre=numeric) != EXIT_REFUSED:
-            probs.append("main ran after a STOP smoke report")
+        # Amendment A-3: the gate is the numeric ceiling and the recorded smoke leaf, nothing else.
+        placeholder = "to be confirmed by the user"
+        refused = {
+            "the ceiling unset": _pre_with(spend__user_ceiling_usd=placeholder),
+            "the ceiling a boolean": _pre_with(spend__user_ceiling_usd=True),
+            "the smoke leaf false": _pre_with(smoke__reviewed_and_accepted_by_user=False),
+            "the smoke leaf the string true": _pre_with(smoke__reviewed_and_accepted_by_user="true"),
+        }
+        no_leaf = _pre_with()
+        del no_leaf["smoke"]
+        refused["the smoke leaf absent"] = no_leaf
+        for report in ({"outcome": "proceed"}, {"outcome": "STOP: x"}):
+            (rd6 / "smoke-report.json").write_text(dump(report))
+            for name, pre_ in refused.items():
+                if run("main", "c3", rd6, binary=str(stub), preflight_fn=nopf, pre=pre_) != EXIT_REFUSED:
+                    probs.append(f"main ran with {name} and a smoke report {report['outcome'][:5]}")
+        if run("main", "c2", rd6, binary=str(stub), preflight_fn=nopf, pre=_pre_with()) != EXIT_REFUSED:
+            probs.append("main ran for C2, which amendment A-3 dropped")
         if _log(log):
             probs.append("a refused main run made a call")
-        (rd6 / "smoke-report.json").write_text(dump({"outcome": "proceed"}))
-        if run("main", "c3", rd6, limit=1, binary=str(stub), preflight_fn=nopf, pre=numeric) != EXIT_DONE or len(_log(log)) != k:
-            probs.append("main did not run with a numeric ceiling and a proceed report")
+        if not main_gate(rd6, _pre_with(spend__user_ceiling_usd=placeholder)) or not main_gate(rd6, _pre_with(smoke__reviewed_and_accepted_by_user=False)):
+            probs.append("main_gate returned no problem for a missing ceiling or a missing smoke leaf")
+        if PREREG["checkers"]["main_stage"] != ["c3", "haiku"] or PREREG["pass"]["verdict_checkers"] != ["c3"]:
+            probs.append("the committed main-stage checkers are not c3 and haiku")
+        # the committed leaves pass the gate whatever the smoke report says (its text no longer gates)
+        (rd6 / "smoke-report.json").write_text(dump({"outcome": "STOP: x"}))
+        if main_gate(rd6, PREREG) or run("main", "c3", rd6, limit=1, binary=str(stub), preflight_fn=nopf, pre=_pre_with()) != EXIT_DONE or len(_log(log)) != k:
+            probs.append("main did not run with a numeric ceiling and the smoke leaf true")
         probs += _stub_only(_log(log), stub)
         check("E5-main-gate", probs)
 
@@ -1531,8 +1618,11 @@ def self_test() -> int:
         rep = smoke_report(rd, big)
         if rep["outcome"] != "proceed":
             probs.append(f"a clean smoke run did not proceed: {rep['outcome']}")
-        if smoke_report(rd)["outcome"] != "STOP: ceiling not set by the user":
-            probs.append(f"placeholder ceiling: {smoke_report(rd)['outcome']}")
+        unset = _pre_with(spend__user_ceiling_usd="to be confirmed by the user")
+        if smoke_report(rd, unset)["outcome"] != "STOP: ceiling not set by the user":
+            probs.append(f"placeholder ceiling: {smoke_report(rd, unset)['outcome']}")
+        if smoke_report(rd, big)["projected_main_cost_usd"] != sum(smoke_report(rd, big)["checkers"][c]["mean_cost_per_call_usd"] * big["spend"]["main"][c] for c in big["checkers"]["main_stage"]):
+            probs.append("the projected main cost is not the mean cost per call times the main-stage caps")
         if "above the ceiling" not in smoke_report(rd, _pre_with(spend__user_ceiling_usd=0.01))["outcome"]:
             probs.append("a projected cost above a numeric ceiling did not stop")
         cases = {}
@@ -1589,6 +1679,11 @@ def self_test() -> int:
         s0 = ref["separation"][0]
         if abs(float(sum((pair_score(f, c) for f, c in s0["pairs"]), Fraction(0)) / len(s0["pairs"])) - s0["value"]) > 5e-7:
             probs.append("the six-pair separation")
+        outcomes = collections.Counter(pair_outcome(f, c) for f, c in s0["pairs"])
+        if dict(outcomes) != {k2: v2 for k2, v2 in ref["classify"].items() if v2}:
+            probs.append(f"the six-pair classification {dict(outcomes)} differs from the locked {ref['classify']}")
+        if [pair_outcome(f, c) for f, c in ((2, 1), (1, 1), (1, 2), (0, 0), (3, 2))] != ["detected", "tied", "reversed", "tied", "detected"]:
+            probs.append("pair_outcome is not strictly greater, equal, strictly less")
         s1 = ref["separation"][1]
         per = {f"p{i}": pair_score(f, c) for i, (f, c) in enumerate(s1["pairs"])}
         res = [list(t) for t in itertools.product(sorted(per), repeat=len(per))]
@@ -1598,6 +1693,9 @@ def self_test() -> int:
         for v in ref["mcnemar"]:
             if abs(mcnemar(v["b"], v["c"]) - v["p"]) > 1e-12:
                 probs.append(f"mcnemar {v['b']} {v['c']}")
+        for v in ref["sign"]:
+            if abs(sign_p(v["k"], v["n"]) - v["p"]) > 1e-12:
+                probs.append(f"sign test {v['k']} of {v['n']}")
         d0 = ref["difference"][0]
         per = {f"p{i}": Fraction(a - b) for i, (a, b) in enumerate(zip(d0["checker"], d0["baseline"]))}
         _m, lo, hi = boot_interval(per, [list(t) for t in itertools.product(sorted(per), repeat=len(per))])
@@ -1606,46 +1704,90 @@ def self_test() -> int:
         check("V1-reference-vectors", probs)
         probs = []
         for v in ref["decision"]:
-            if verdict(v) != v["expect"] or verdict(v, reading="a") != v["expect_reading_a"]:
-                probs.append(f"{v['name']}: {verdict(v)} / {verdict(v, reading='a')}")
-        # A-2: the C2 limit is 10 and C3's and the baseline's stay 6, read from the locked leaf and
-        # applied per checker by the real verdict function.
-        lim = PREREG["pass"]["max_dropped_pairs"]
-        if lim != {"c2": 10, "c3": 6, "haiku": 6}:
-            probs.append(f"locked per-checker drop limits are {lim}, not c2 10, c3 6, haiku 6")
-        ok_row = {k: v for k, v in next(x for x in ref["decision"] if x["name"] == "pass").items()}
-        for ck, n, want in (("c2", 10, "pass"), ("c2", 11, "inconclusive"), ("c3", 6, "pass"), ("c3", 7, "inconclusive")):
-            if verdict({**ok_row, "dropped": n}, ck=ck) != want:
-                probs.append(f"{ck} with {n} dropped is not {want}")
-        for ck in ("c2", "c3"):
-            if verdict({**ok_row, "dropped_baseline": 7}, ck=ck) != "inconclusive":
-                probs.append(f"{ck} with 7 baseline pairs dropped is not inconclusive")
+            if verdict(v) != v["expect"]:
+                probs.append(f"{v['name']}: {verdict(v)}, locked {v['expect']}")
+            if absolute_verdict(v) != v["expect_absolute"]:
+                probs.append(f"{v['name']}: the superseded absolute rule gives {absolute_verdict(v)}, locked {v['expect_absolute']}")
+            lo, hi = cp(v["detected"], v["pairs"])
+            nn = v["detected"] + v["reversed"]
+            for got, want, what in ((lo, v["paired_lower"], "paired_lower"), (hi, v["paired_upper"], "paired_upper"), (v["detected"] / v["pairs"], v["paired_detection"], "paired_detection"), (v["reversed"] / v["pairs"], v["reversed_rate"], "reversed_rate"), (sign_p(v["reversed"], nn), v["sign_p_reversed"], "sign_p_reversed")):
+                if abs(got - want) > 5e-7:
+                    probs.append(f"{v['name']}: {what} {want} does not follow from its counts ({got:.6f})")
+        # A-3: where the superseded absolute rule and the paired rule disagree, the paired rule is the one implemented.
+        if not any(v["expect"] != v["expect_absolute"] for v in ref["decision"]) or not any(verdict(v) != absolute_verdict(v) for v in ref["decision"]):
+            probs.append("no decision vector separates the paired rule from the superseded absolute rule")
+        # The thresholds, limits, baseline and checkers are pinned here beside their leaves.
+        pins = PREREG["pass"]
+        if {k2: pins[k2] for k2 in ("paired_detection_min", "paired_lower_gt", "reversed_max", "fail_upper_lt", "sign_alpha", "diff_lower_gt")} != {"paired_detection_min": 0.4, "paired_lower_gt": 0.2, "reversed_max": 0.1, "fail_upper_lt": 0.4, "sign_alpha": 0.05, "diff_lower_gt": 0}:
+            probs.append("a locked paired-rule threshold differs from its pin")
+        lim = pins["max_dropped_pairs"]
+        if lim != {"c3": 6, "haiku": 6} or pins["baseline"] != "haiku" or pins["verdict_checkers"] != ["c3"]:
+            probs.append(f"locked drop limits, baseline or verdict checkers differ: {lim}")
+        ok_row = next(x for x in ref["decision"] if x["name"] == "pass")
+        for n, want in ((6, "pass"), (7, "inconclusive")):
+            if verdict({**ok_row, "dropped": n}, ck="c3") != want or verdict({**ok_row, "dropped_baseline": n}, ck="c3") != want:
+                probs.append(f"{n} dropped pairs is not {want}")
+        edge = {**ok_row}
+        for name, edit, want in (
+            ("paired detection just below the minimum", {"paired_detection": 0.399999}, "inconclusive"),
+            ("paired lower bound at its floor", {"paired_lower": 0.2}, "inconclusive"),
+            ("reversed rate just above the maximum", {"reversed_rate": 0.100001}, "inconclusive"),
+            ("difference lower bound at zero", {"diff_lower": 0}, "inconclusive"),
+            ("upper bound just below the fail line", {"paired_detection": 0.2, "paired_upper": 0.399999}, "fail"),
+            ("upper bound at the fail line", {"paired_detection": 0.2, "paired_upper": 0.4}, "inconclusive"),
+            ("reversed above the maximum, sign test at its level", {"reversed_rate": 0.2, "sign_p_reversed": 0.05}, "fail"),
+            ("reversed above the maximum, sign test just above its level", {"reversed_rate": 0.2, "sign_p_reversed": 0.050001}, "inconclusive"),
+        ):
+            if verdict({**edge, **edit}) != want:
+                probs.append(f"{name}: {verdict({**edge, **edit})}, expected {want}")
         check("V2-decision-vectors", probs)
 
-        # V3: evaluate over synthetic main records: drops, inconclusive, baseline, no joint winner.
+        # V3: evaluate over synthetic main records: drops, inconclusive, baseline, C3 only, no C2.
         probs = []
         rd8 = _fixture_run_dir(td / "eval")
         man = _manifest(rd8)["items"]
-        first_pair = sorted({m["pair_id"] for m in man.values()})[0]
+        pids = sorted({m["pair_id"] for m in man.values()})
+        first_pair, second_pair = pids[0], pids[1]
         for iid, m in man.items():
             f = m["role"] == "faulted"
             _write_rec(rd8, "main", "c3", iid, flagged=f, strength=3 if f else 0)
-            _write_rec(rd8, "main", "haiku", iid, flagged=f and m["pair_id"] != first_pair, strength=2 if f else 0)
-            _write_rec(rd8, "main", "c2", iid, flagged=None if m["pair_id"] == first_pair and not f else f, strength=1 if f else 0)
-        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs={"c2": 0, "c3": 0, "haiku": 0}))
-        c3r, c2r, hr = res["checkers"]["c3"], res["checkers"]["c2"], res["checkers"]["haiku"]
-        if c2r["dropped"] != 1 or c2r["verdict"] != "inconclusive" or c2r["pairs"] != len(_FIXTURE_PAIRS) - 1:
-            probs.append(f"a no-reading pair: dropped {c2r['dropped']}, verdict {c2r['verdict']}")
-        if hr["verdict"] != "baseline" or c3r["verdict"] not in ("pass", "fail"):
+            if m["pair_id"] == first_pair:
+                hs = 1  # a tie: both copies at strength 1
+            elif m["pair_id"] == second_pair:
+                hs = 0 if f else 2  # reversed: the clean copy is flagged more strongly
+            else:
+                hs = 2 if f else 0
+            _write_rec(rd8, "main", "haiku", iid, flagged=hs >= 2, strength=hs)
+        loose = _pre_with(pass__max_dropped_pairs={"c3": 6, "haiku": 6})
+        res = evaluate(rd8, "main", loose)
+        c3r, hr = res["checkers"]["c3"], res["checkers"]["haiku"]
+        if set(res["checkers"]) != {"c3", "haiku"} or "c2" in json.dumps(res):
+            probs.append(f"the result carries a checker beyond c3 and haiku: {sorted(res['checkers'])}")
+        if (c3r["detected"], c3r["reversed"], c3r["tied"], c3r["pairs"]) != (len(_FIXTURE_PAIRS), 0, 0, len(_FIXTURE_PAIRS)) or c3r["paired_detection"] != 1.0 or c3r["reversed_rate"] != 0.0:
+            probs.append(f"c3 paired counts {c3r['detected']} {c3r['reversed']} {c3r['tied']}")
+        if (hr["detected"], hr["reversed"], hr["tied"]) != (len(_FIXTURE_PAIRS) - 2, 1, 1) or hr["reversed_rate"] != 1 / len(_FIXTURE_PAIRS):
+            probs.append(f"haiku paired counts {hr['detected']} {hr['reversed']} {hr['tied']} {hr['reversed_rate']}")
+        if abs(hr["sign_p_reversed"] - sign_p(1, len(_FIXTURE_PAIRS) - 1)) > 1e-12:
+            probs.append("the sign test is not over detected plus reversed with ties excluded")
+        if hr["verdict"] != "baseline" or c3r["verdict"] not in ("pass", "fail", "inconclusive"):
             probs.append(f"verdict words: c3 {c3r['verdict']}, haiku {hr['verdict']}")
-        if c3r["detection"] != 1.0 or c3r["false_alarm"] != 0.0 or c3r["mcnemar_b"] != 1 or not c3r["reading_a"].endswith("(reported, does not decide)"):
-            probs.append(f"c3 row {c3r['detection']} {c3r['false_alarm']} {c3r['mcnemar_b']} {c3r['reading_a']}")
+        if c3r["secondary"]["detection"] != 1.0 or c3r["secondary"]["false_alarm"] != 0.0 or c3r["secondary"]["mcnemar_b"] != 2 or c3r["secondary"]["mcnemar_c"] != 0 or c3r["secondary"]["note"] != "reported, decides nothing":
+            probs.append(f"c3 secondary block {c3r['secondary']}")
+        if c3r["verdict"] != verdict(c3r, loose, ck="c3") or abs(c3r["difference"] - (c3r["paired_detection"] - hr["paired_detection"])) > 1e-12:
+            probs.append("c3's verdict or difference is not computed from its own row")
         if "joint" in json.dumps(res).lower():
             probs.append("the result names a joint winner")
         for iid, m in man.items():
             if m["pair_id"] == first_pair and m["role"] == "clean":
+                _write_rec(rd8, "main", "c3", iid, flagged=None, strength=0)
+        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs={"c3": 0, "haiku": 0}))
+        if res["checkers"]["c3"]["dropped"] != 1 or res["checkers"]["c3"]["pairs"] != len(_FIXTURE_PAIRS) - 1 or res["checkers"]["c3"]["verdict"] != "inconclusive":
+            probs.append("a no-reading pair beyond the limit did not drop the pair and make C3 inconclusive")
+        for iid, m in man.items():
+            if m["pair_id"] == first_pair and m["role"] == "clean":
+                _write_rec(rd8, "main", "c3", iid, flagged=False, strength=0)
                 _write_rec(rd8, "main", "haiku", iid, flagged=None, strength=0)
-        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs={"c2": 0, "c3": 0, "haiku": 0}))
+        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs={"c3": 0, "haiku": 0}))
         if res["checkers"]["c3"]["verdict"] != "inconclusive":
             probs.append("a dropped baseline pair beyond the limit did not make C3 inconclusive")
         try:

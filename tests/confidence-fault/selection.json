@@ -868,6 +868,6 @@
    "type": "F1"
   }
  ],
- "prereg_sha256": "84c0f0af886007d9510a6fbe8baedf652e668b1e4f8f1bb8a2d2c9982ef4b8e1",
+ "prereg_sha256": "373323a420d12f9fd07612c5043c580a8778ac33a6e38bba3e836d698b8ea095",
  "rule": "for each type in type order, choose per_type runs one at a time from its eligible runs not yet chosen, each time the candidate minimising (number of already chosen runs with the same problem key, sha256 of the pipe-joined hash_prefix and problem key, sha256 of the run id); a run is chosen at most once; then require min_problems distinct problem keys"
 }
