@@ -639,8 +639,8 @@ wrong-bearing problems, the runs spent so far and the attempt number.
 PREREG_JSON_SHA256 = 963f1b25defe026604283895699726b8581d42f4bbd29f6c9fcc96bf0ac7c6d1
 GROUPING_PROMPT_SHA256 = 7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902
 C2_CHECK_PROMPT_SHA256 = 248b89fc2fe67b58a832d58a2078f2202dc305617de2e20dbc991c186c34699f
-PILOT_PROBLEMS_SHA256 = bff361fb3a5b6fd00fb79259a3c9c4b29c9bf7141639aea32ddfd830a83e9886
-PILOT_SCORER_SHA256 = fda49706a37e11dd45651145a8731e700750e37f17c791ea5ed43fb6e4e11dda
+PILOT_PROBLEMS_SHA256 = 934ea369fcd60aa5da03309385c3f5a5d9d2b42b51f533256df87aa90eafd053
+PILOT_SCORER_SHA256 = e009a5d541a1be90adf0e9055bd67bccd959a16a7e313ef04f384e0cfdc83887
 HANDCHECK_SHA256 = b6e964ac235a4e4d78c276fc892db44775968a4587b7ae7839d1f2ee757e0066
 GROUPING_INPUT_SHA256 = 1912534d0b6da0e125c3f062cd76c66021ed15b6cdee04b12d24940e720a3702
 REGISTERED = 2026-12-16
@@ -739,6 +739,47 @@ decide whether a new run's answer is correct, wrong or invalid (§2), are locked
 `PILOT_SCORER_SHA256` for `scripts/conf-pilot-score.py`. Any later edit to either is an
 amendment. `prereg.json` is not edited, so `PREREG_JSON_SHA256` is unchanged, and no go/no-go
 number changes.
+
+**A-4, 2026-12-17, after a probe of the first problem set, before any run of the test.** The
+first pilot problem set (kept unchanged as `tests/confidence-pilot/problems-v1.json`, sha256
+`bff361fb3a5b6fd00fb79259a3c9c4b29c9bf7141639aea32ddfd830a83e9886`) was probed with `20` runs of
+a Haiku author. `19` runs were valid and `1` was wrong, in one problem, a wrong-answer share far
+below the roughly `37.5` percent the go/no-go numbers of §9 need over at least `20`
+distinct problems; of the nine planted-premise problems probed, eight were answered correctly. The
+set was rewritten because it proved too easy, and the replacement is built and locked here.
+The probe runs are excluded from the test: no probe run enters any population, count, ceiling
+or reading of this document. The rewrite was designed using the probe's collected scores and the
+analyses of its runs, so problem selection used pilot data only and no data of the test.
+Nothing about the replacement has been run: its difficulty is untested until it is probed
+again, and the rewrite is a judgement about what a small author model gets wrong, not a measurement.
+
+The new set keeps the structure of A-2 and A-3: `44` problems with ids PS-01 to PS-44 and the
+same file format, the same category split (`11` plain, `11` trap, `22` planted, half the set), at
+least `10` categorical answers (there are `11`), the final-line contract and the scorer's reading
+rules. Each problem is a multi-step chain with a tolerance of one half to one percent, or an exact
+integer or choice. Unit and convention traps are left unflagged (daylight-saving offsets, a
+fencepost count, binary against decimal units, compounding period, working days). Every planted
+premise is a plausible domain claim that needs an independent calculation or standard knowledge to
+catch, and accepting it moves the answer out of tolerance: a wrong exponent, constant or
+formula (braking distance, laminar flow, three-phase current, a closed tank's end faces, sound
+levels, latent heat), a century leap-year rule, a streak that is said to change the odds, a total
+that omits a category, a rate on the wrong denominator, an average taken over the wrong weights, a
+duration that ignores parallel tasks, a payback period, a lettable area and a median. One trap problem has the
+categorical answer INSUFFICIENT, the correct reply when the stated quantity range does not decide
+the choice. Every key is still derived by code from the inputs stored beside it
+(`scripts/conf-pilot-build-problems.py`) and re-derived by the scorer's independent path.
+
+The scorer changes only where it must. `scripts/conf-pilot-score.py` carries the independent
+re-derivation table (`REDERIVE`) and the lookup of an internal premise's true value; the
+formulas of the new set required new entries, so the file's sha256 is re-locked in §13. Its
+reader, scoring and tolerance functions, every control and the roster lock are byte-identical to the
+version locked by A-3, and no new answer type was added. The builder's prompt-length check now
+allows up to `260` words, because chains with distractor data need more words than the first set's
+cap of `160`.
+
+`PILOT_PROBLEMS_SHA256` and `PILOT_SCORER_SHA256` in §13 are updated in the same commit.
+`prereg.json` is not edited, so `PREREG_JSON_SHA256` is unchanged, and no go/no-go number, no
+population count and no run ceiling changes.
 
 ## 15. What the gate proves, and what it does not
 
