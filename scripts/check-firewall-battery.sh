@@ -828,6 +828,21 @@ gate "CONF-CALC" \
     "ds-confidence.py --self-test" \
     "python3 scripts/ds-confidence.py --self-test"
 
+# CONF-PREREG2 — the independent-signals pre-registration checker: locked
+#               sha256 block, binding tables, pinned and unpinned prose numbers,
+#               hand-check, grouping prompt and input, reference recomputation
+#               and the mutation controls. Stdlib Python only, no model call.
+gate "CONF-PREREG2" \
+    "check-confidence-independent-prereg.py --self-test" \
+    "python3 scripts/check-confidence-independent-prereg.py --self-test"
+
+# CONF-EVAL — the independent-signals statistics module's self-test: reference
+#             values by two paths, band rules, verdicts and must-fail stubs.
+#             Stdlib Python only, no model call.
+gate "CONF-EVAL" \
+    "conf-eval.py --self-test" \
+    "python3 scripts/conf-eval.py --self-test"
+
 # ---------------------------------------------------------------------------
 # Invariant re-confirm (D-07) — byte-frozen constants in _battery_core.py.
 #

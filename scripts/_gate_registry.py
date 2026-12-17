@@ -1332,6 +1332,80 @@ ENTRIES: tuple[GateEntry, ...] = (
             "disclosed_bounds_anchors",
         ),
     ),
+    GateEntry(
+        key="CONF-PREREG2",
+        gate_id="CONF-PREREG2",
+        extra_ids=(),
+        mechanism=_ci("check-confidence-independent-prereg"),
+        ci_job="check-confidence-independent-prereg",
+        script="scripts/check-confidence-independent-prereg.py",
+        run_command="python3 scripts/check-confidence-independent-prereg.py --self-test",
+        summary=(
+            "The independent-signals pre-registration is binding, not advisory: "
+            "the sha256 block of `docs/confidence-independent-preregistration.md` "
+            "must equal the committed `tests/confidence-independent/prereg.json`, "
+            "the answer-grouping prompt, the hand-check and the fingerprint of the "
+            "checker's own reference grouping-input code; every binding-table cell "
+            "must equal its leaf and every leaf sit in exactly one cell; each pinned "
+            "prose phrase must appear once with its numbers equal to their leaves, "
+            "and any other digit-number in running text fails. The hand-check table "
+            "must appear verbatim in the document and its five runs recompute from "
+            "the ledger filenames. The reference values, the decision vectors, the "
+            "C2 grade mapping against the earlier calculator's masses, the stored "
+            "input census and the restated stored counts are recomputed by the "
+            "checker's own code, which imports no other project script, and the "
+            "document must still say the C2 proxy is dropped. The grouping input "
+            "must carry no band token, band line or run id, on a fixture and, where "
+            "the local backup exists, on every stored problem. Must-fail controls "
+            "edit every leaf, cell, pinned number and lock line, the prompt and the "
+            "hand-check in temporary copies, delete a binding row and insert an "
+            "unpinned number, each turning it red; an AUROC stub that always answers "
+            "one half is caught, and a roster lock catches a removed control. It "
+            "makes no model call and runs no live agent, re-reads stored answers and "
+            "reviewer records only where the local backup exists, and a pass proves "
+            "the numbers are locked, not that any candidate works."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
+    GateEntry(
+        key="CONF-EVAL",
+        gate_id="CONF-EVAL",
+        extra_ids=(),
+        mechanism=_ci("conf-eval"),
+        ci_job="conf-eval",
+        script="scripts/conf-eval.py",
+        run_command="python3 scripts/conf-eval.py --self-test",
+        summary=(
+            "The statistics of the independent-signals test: AUROC with ties "
+            "weighted as locked, the pooled AUROC difference with its "
+            "problem-clustered bootstrap interval at the locked family level, "
+            "Clopper-Pearson intervals, band-by-outcome tables, risk and coverage "
+            "at three operating points, the mean within-problem AUROC, the "
+            "usability rule, the C1, C2 and C3 band rules, the exploratory C2 "
+            "score and the pilot, interim, final and confirmation verdicts, every "
+            "number read from `tests/confidence-independent/prereg.json`. The "
+            "self-test reproduces the pre-registration's hand-worked and seeded "
+            "reference values by a second, exact-fraction path; its must-fail "
+            "controls show that ties counted as wins, runs resampled instead of "
+            "problems, a 95 per cent interval, a Wald interval, a dropped "
+            "usability rule and a dropped HIGH-coverage clause each give a "
+            "different answer, editing a locked leaf in a temporary copy moves "
+            "the output, and a roster lock catches a removed control. It makes no "
+            "model call and runs no live agent, and a pass proves the statistics "
+            "compute as locked, not that any candidate works."
+        ),
+        consumes=(
+            "control_ids",
+            "control_count",
+            "registered_surfaces",
+            "disclosed_bounds_anchors",
+        ),
+    ),
 )
 
 

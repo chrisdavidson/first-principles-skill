@@ -26,3 +26,10 @@ No mutation used `git stash`; after the last revert the file was byte-identical 
 | E1 | _auroc: ties counted as 1 | E1 | 1 | 0 |
 | F1 | check_b1: coverage loop over leaves dropped | F1 | 1 | 0 |
 | R1 | self_test: the P1 control call removed | R1 | 1 | 0 |
+
+## Registration
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| REG-GUARD live leg | `.github/workflows/validation.yml`: the `conf-eval (CONF-EVAL)` job deleted; `python3 scripts/check-registration.py` reports the battery gate without a CI job | REG-GUARD | 1 | 0 |
+| CONF-SURFACE | `scripts/_gate_registry.py`: the CONF-PREREG2 entry deleted without regenerating; `python3 scripts/gen-gate-docs.py --check` reports a battery gate id with no registry entry | CONF-SURFACE | 1 | 0 |
