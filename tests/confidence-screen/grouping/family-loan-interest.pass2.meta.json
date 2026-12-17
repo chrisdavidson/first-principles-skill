@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T04:59:03Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "95b262682329462b839e6be6791846e43799f7749f2eeb38feffc182ff9185df",
+   "started": "2026-12-17T04:58:59Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 10,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "family-loan-interest",
+ "prompt_sha256": "95b262682329462b839e6be6791846e43799f7749f2eeb38feffc182ff9185df",
+ "waits": []
+}

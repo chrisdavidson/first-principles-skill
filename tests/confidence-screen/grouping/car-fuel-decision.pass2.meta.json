@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T04:58:46Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "f4bc1c0784c7357a708ce939ce7b09746e29df75009b854dad2b6b6e617dd71c",
+   "started": "2026-12-17T04:58:41Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 10,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "car-fuel-decision",
+ "prompt_sha256": "f4bc1c0784c7357a708ce939ce7b09746e29df75009b854dad2b6b6e617dd71c",
+ "waits": []
+}

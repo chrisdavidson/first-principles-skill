@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T04:56:51Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "ead6d76a8464fb06048a013f55f1644e3f5683f1b9221b9ca498ee0fb9cac52d",
+   "started": "2026-12-17T04:56:41Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 4, 5, 6, 7, 8, 9\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 9,
+ "parsed": true,
+ "pass_seed": "1",
+ "problem": "h-repair-partner-routing",
+ "prompt_sha256": "ead6d76a8464fb06048a013f55f1644e3f5683f1b9221b9ca498ee0fb9cac52d",
+ "waits": []
+}

@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T04:53:58Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "8126fe1a26fa5f6c49d8750f80ef70800e02012092f3af40cc4a9362544cfab7",
+   "started": "2026-12-17T04:53:53Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 10,
+ "parsed": true,
+ "pass_seed": "1",
+ "problem": "equator-speed",
+ "prompt_sha256": "8126fe1a26fa5f6c49d8750f80ef70800e02012092f3af40cc4a9362544cfab7",
+ "waits": []
+}

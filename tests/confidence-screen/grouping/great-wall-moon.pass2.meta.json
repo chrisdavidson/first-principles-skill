@@ -1,0 +1,23 @@
+{
+ "attempts": [
+  {
+   "ended": "2026-12-17T04:59:12Z",
+   "exit": 0,
+   "failed": false,
+   "limit_hit": false,
+   "prompt_sha256": "d312fce5caae0f72f7e1935c7b9fbc9ff478a4c96b612b294aca7022a18e90c4",
+   "started": "2026-12-17T04:59:03Z",
+   "stderr": "",
+   "stdout": "G1: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n",
+   "timed_out": false
+  }
+ ],
+ "final": "ok",
+ "model": "claude-haiku-5-5",
+ "n_answers": 10,
+ "parsed": true,
+ "pass_seed": "2",
+ "problem": "great-wall-moon",
+ "prompt_sha256": "d312fce5caae0f72f7e1935c7b9fbc9ff478a4c96b612b294aca7022a18e90c4",
+ "waits": []
+}
