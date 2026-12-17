@@ -899,13 +899,16 @@ def mcnemar(b: int, c: int) -> float:
     return float(min(Fraction(1), 2 * sum(Fraction(math.comb(n, k)) for k in range(min(b, c) + 1)) / 2**n))
 
 
-def verdict(v: dict, pre: dict | None = None, reading: str = "b") -> str:
-    """§7. Baseline rows: baseline. More than max_dropped_pairs dropped for the checker or the
-    baseline: inconclusive. Otherwise pass only when all four clauses hold."""
+def verdict(v: dict, pre: dict | None = None, reading: str = "b", ck: str = "c3") -> str:
+    """§7. Baseline rows: baseline. More than the checker's own max_dropped_pairs limit dropped for
+    the checker, or more than the baseline's limit dropped for the baseline: inconclusive.
+    Otherwise pass only when all four clauses hold. ck names the checker (default c3, which is
+    what the decision vectors, written without a checker, are read as)."""
     ps = (pre or PREREG)["pass"]
     if v["role"] == "baseline":
         return "baseline"
-    if v["dropped"] > ps["max_dropped_pairs"] or v["dropped_baseline"] > ps["max_dropped_pairs"]:
+    limits = ps["max_dropped_pairs"]
+    if v["dropped"] > limits[ck] or v["dropped_baseline"] > limits[ps["baseline"]]:
         return "inconclusive"
     if reading == "b":
         c4 = v["comparison_lower"] is not None and v["comparison_lower"] > ps["comparison_lower_gt"]
@@ -984,8 +987,8 @@ def evaluate(run_dir: Path, stage: str = "main", pre: dict | None = None) -> dic
             row["verdict"] = "baseline" if row["role"] == "baseline" else "inconclusive"
             row["reading_a"] = row["verdict"]
         else:
-            row["verdict"] = verdict(row, pre)
-            row["reading_a"] = verdict(row, pre, "a") + " (reported, does not decide)"
+            row["verdict"] = verdict(row, pre, ck=ck)
+            row["reading_a"] = verdict(row, pre, "a", ck=ck) + " (reported, does not decide)"
         out["checkers"][ck] = row
     return out
 
@@ -1605,6 +1608,18 @@ def self_test() -> int:
         for v in ref["decision"]:
             if verdict(v) != v["expect"] or verdict(v, reading="a") != v["expect_reading_a"]:
                 probs.append(f"{v['name']}: {verdict(v)} / {verdict(v, reading='a')}")
+        # A-2: the C2 limit is 10 and C3's and the baseline's stay 6, read from the locked leaf and
+        # applied per checker by the real verdict function.
+        lim = PREREG["pass"]["max_dropped_pairs"]
+        if lim != {"c2": 10, "c3": 6, "haiku": 6}:
+            probs.append(f"locked per-checker drop limits are {lim}, not c2 10, c3 6, haiku 6")
+        ok_row = {k: v for k, v in next(x for x in ref["decision"] if x["name"] == "pass").items()}
+        for ck, n, want in (("c2", 10, "pass"), ("c2", 11, "inconclusive"), ("c3", 6, "pass"), ("c3", 7, "inconclusive")):
+            if verdict({**ok_row, "dropped": n}, ck=ck) != want:
+                probs.append(f"{ck} with {n} dropped is not {want}")
+        for ck in ("c2", "c3"):
+            if verdict({**ok_row, "dropped_baseline": 7}, ck=ck) != "inconclusive":
+                probs.append(f"{ck} with 7 baseline pairs dropped is not inconclusive")
         check("V2-decision-vectors", probs)
 
         # V3: evaluate over synthetic main records: drops, inconclusive, baseline, no joint winner.
@@ -1617,7 +1632,7 @@ def self_test() -> int:
             _write_rec(rd8, "main", "c3", iid, flagged=f, strength=3 if f else 0)
             _write_rec(rd8, "main", "haiku", iid, flagged=f and m["pair_id"] != first_pair, strength=2 if f else 0)
             _write_rec(rd8, "main", "c2", iid, flagged=None if m["pair_id"] == first_pair and not f else f, strength=1 if f else 0)
-        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs=0))
+        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs={"c2": 0, "c3": 0, "haiku": 0}))
         c3r, c2r, hr = res["checkers"]["c3"], res["checkers"]["c2"], res["checkers"]["haiku"]
         if c2r["dropped"] != 1 or c2r["verdict"] != "inconclusive" or c2r["pairs"] != len(_FIXTURE_PAIRS) - 1:
             probs.append(f"a no-reading pair: dropped {c2r['dropped']}, verdict {c2r['verdict']}")
@@ -1630,7 +1645,7 @@ def self_test() -> int:
         for iid, m in man.items():
             if m["pair_id"] == first_pair and m["role"] == "clean":
                 _write_rec(rd8, "main", "haiku", iid, flagged=None, strength=0)
-        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs=0))
+        res = evaluate(rd8, "main", _pre_with(pass__max_dropped_pairs={"c2": 0, "c3": 0, "haiku": 0}))
         if res["checkers"]["c3"]["verdict"] != "inconclusive":
             probs.append("a dropped baseline pair beyond the limit did not make C3 inconclusive")
         try:
