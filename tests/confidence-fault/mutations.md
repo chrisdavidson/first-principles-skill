@@ -43,3 +43,18 @@ Each mutation edits `scripts/conf-fault.py` in place, runs `python3 scripts/conf
 | 4 | `scripts/conf-fault.py` | select stops minimising the same-problem count | S1-selection-rule | 1 | 0 | identical |
 | 5 | `scripts/conf-fault.py` | leak_problems skips the review prompt | L1-leak-control | 1 | 0 | identical |
 | 6 | `scripts/conf-fault.py` | the R1 call removed | R1-roster-complete | 1 | 0 | identical |
+
+## Runner and evaluation (plan 104-06)
+
+Each mutation edits `scripts/conf-fault.py` in place, runs `python3 scripts/conf-fault.py --self-test`, restores the file from a copy, runs it again and compares the bytes. The runner controls call a stub `claude` binary only; X1 asserts every logged argv[0] is the stub.
+
+| # | File | Mutation | Failing | Mutated | Reverted | cmp |
+|---|------|----------|---------|---------|----------|-----|
+| 1 | `scripts/conf-fault.py` | Counter.take never refuses | E2-cap-refuses | 1 | 0 | identical |
+| 2 | `scripts/conf-fault.py` | the main-stage gate removed | E5-main-gate | 1 | 0 | identical |
+| 3 | `scripts/conf-fault.py` | preflight skips the delivery-guard hash | E6-preflight | 1 | 0 | identical |
+| 4 | `scripts/conf-fault.py` | smoke-report ignores the flag-none rule | E7-smoke-report | 1 | 0 | identical |
+| 5 | `scripts/conf-fault.py` | separation counts ties as 1 | V1-reference-vectors | 1 | 0 | identical |
+| 6 | `scripts/conf-fault.py` | clause 4 switched to reading (a) | V2-decision-vectors | 1 | 0 | identical |
+| 7 | `scripts/conf-fault.py` | dropped pairs counted as not flagged instead of dropped | V3-evaluate | 1 | 0 | identical |
+| 8 | `scripts/conf-fault.py` | the stub argv[0] assertion removed | X1-stub-only | 1 | 0 | identical |
