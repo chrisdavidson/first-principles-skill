@@ -639,10 +639,11 @@ wrong-bearing problems, the runs spent so far and the attempt number.
 PREREG_JSON_SHA256 = 0dbc367eab5c471b2bdd8da2c419901549161354a905bb09bdf07c34e713177d
 GROUPING_PROMPT_SHA256 = 7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902
 HANDCHECK_SHA256 = b6e964ac235a4e4d78c276fc892db44775968a4587b7ae7839d1f2ee757e0066
+GROUPING_INPUT_SHA256 = 1912534d0b6da0e125c3f062cd76c66021ed15b6cdee04b12d24940e720a3702
 REGISTERED = 2026-12-16
 ```
 
-The block pins `prereg.json`, the grouping prompt and the hand-check by sha256, and the registration date. `GROUPING_INPUT_SHA256`, the fingerprint of the checker's reference grouping-input code, joins it once that code exists, before the gate is registered.
+The block pins `prereg.json`, the grouping prompt and the hand-check by sha256, the registration date, and `GROUPING_INPUT_SHA256`: the sha256 of the source of the checker's reference functions `answer_section`, `grouping_input` and `parse_grouping` together with the constants they read, so any edit to how the grouping input is built or its reply parsed turns the gate red.
 
 ## 14. Amendments
 

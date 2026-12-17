@@ -16,3 +16,13 @@ No mutation used `git stash`; after the last revert the file was byte-identical 
 | B1 | c1_band: allowed to return above b0 | B1 | 1 | 0 |
 | V5 | clopper_pearson: replaced by a Wald interval | V5 | 1 | 0 |
 | R1 | self_test: the M4 control call removed | R1 | 1 | 0 |
+
+## scripts/check-confidence-independent-prereg.py
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| C1, M1 | answer_section: band-token substitution removed | C1, M1 | 1 | 0 |
+| F1 | check_b1: numeric comparison skipped | F1 | 1 | 0 |
+| E1 | _auroc: ties counted as 1 | E1 | 1 | 0 |
+| F1 | check_b1: coverage loop over leaves dropped | F1 | 1 | 0 |
+| R1 | self_test: the P1 control call removed | R1 | 1 | 0 |
