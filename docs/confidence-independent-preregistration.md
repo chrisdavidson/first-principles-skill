@@ -602,6 +602,7 @@ wrong-bearing problems, the runs spent so far and the attempt number.
 | `reference.decision.final.no_go_band_cap` | no go band cap | 0.75 | 2 | 160 | 20 | 100 | 5 | 0.02 | no-go | 311 | 400 | 90 | 30 | 0.01 |
 | `reference.decision.final.no_go_ci` | no go ci | 0.75 | 3 | 160 | 20 | 100 | 5 | 0 | no-go | 200 | 400 | 90 | 30 | 0.01 |
 | `reference.decision.final.no_go_degenerate` | no go degenerate | 0.75 | 1 | 160 | 20 | 100 | 5 | 0.02 | no-go | 400 | 400 | 90 | 30 | 0.01 |
+| `reference.decision.final.no_go_low_coverage` | no go low coverage | 0.75 | 3 | 160 | 20 | 70 | 3 | 0.02 | no-go | 200 | 400 | 90 | 30 | 0.01 |
 | `reference.decision.final.no_go_never_high` | no go never high | 0.75 | 3 | 160 | 20 | 0 | 0 | 0.02 | no-go | 200 | 400 | 90 | 30 | 0.01 |
 | `reference.decision.final.no_go_risk` | no go risk | 0.75 | 3 | 160 | 20 | 100 | 15 | 0.02 | no-go | 200 | 400 | 90 | 30 | 0.01 |
 
@@ -635,7 +636,7 @@ wrong-bearing problems, the runs spent so far and the attempt number.
 ## 13. Locked values
 
 ```prereg
-PREREG_JSON_SHA256 = 953cbdf7f0e93daa5a0129754378dd32ce3fc7b0ebfcad641d81117d8548ae94
+PREREG_JSON_SHA256 = 0dbc367eab5c471b2bdd8da2c419901549161354a905bb09bdf07c34e713177d
 GROUPING_PROMPT_SHA256 = 7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902
 HANDCHECK_SHA256 = b6e964ac235a4e4d78c276fc892db44775968a4587b7ae7839d1f2ee757e0066
 REGISTERED = 2026-12-16
@@ -645,7 +646,12 @@ The block pins `prereg.json`, the grouping prompt and the hand-check by sha256, 
 
 ## 14. Amendments
 
-None.
+**A-1, 2026-12-17, before any data.** The final decision vectors gain `no_go_low_coverage`: a
+candidate with HIGH runs at a selective risk below the baseline's but HIGH coverage under half the
+baseline's, expected no-go. It was added because a reverted mutation that removed the HIGH-coverage
+clause from `scripts/conf-eval.py` left every existing vector's verdict unchanged: the never-HIGH
+vector is decided by the empty-HIGH rule, not by the coverage clause. No go/no-go number changes;
+`PREREG_JSON_SHA256` in §13 is updated in the same commit, and the working is in the Appendix.
 
 ## 15. What the gate proves, and what it does not
 
@@ -740,6 +746,8 @@ problems, 0.01 skipped, interval lower end 0.02, AUROC 0.75, three bands with th
 - no go band cap: two bands, the largest 311, one more than the 310 correct runs.
 - no go risk: 15 wrong of 100 HIGH, risk 0.15, above the baseline's 0.125.
 - no go never high: no HIGH runs while the baseline has HIGH coverage 0.4.
+- no go low coverage (amendment A-1): candidate HIGH 70 runs with 3 wrong, risk 3/70 = 0.043
+  below 0.125, but coverage 70/400 = 0.175 below half of 0.4, which is 0.2.
 - inconclusive wrong: 79 wrong, below 80. inconclusive problems: 24 wrong-bearing problems, below
   25. inconclusive skips: 0.06 skipped, above 0.05, so the interval is not reported.
 

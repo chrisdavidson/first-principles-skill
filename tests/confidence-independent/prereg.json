@@ -366,6 +366,21 @@
      "n_wrong_problems": 30,
      "skipped_fraction": 0.01
     },
+    "no_go_low_coverage": {
+     "auroc": 0.75,
+     "bands_used": 3,
+     "base_high_n": 160,
+     "base_high_wrong": 20,
+     "cand_high_n": 70,
+     "cand_high_wrong": 3,
+     "ci_low": 0.02,
+     "expected": "no-go",
+     "max_band_runs": 200,
+     "n_runs": 400,
+     "n_wrong": 90,
+     "n_wrong_problems": 30,
+     "skipped_fraction": 0.01
+    },
     "no_go_never_high": {
      "auroc": 0.75,
      "bands_used": 3,
