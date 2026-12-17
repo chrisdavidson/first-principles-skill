@@ -33,3 +33,17 @@ No mutation used `git stash`; after the last revert the file was byte-identical 
 |---|---|---|---|---|
 | REG-GUARD live leg | `.github/workflows/validation.yml`: the `conf-eval (CONF-EVAL)` job deleted; `python3 scripts/check-registration.py` reports the battery gate without a CI job | REG-GUARD | 1 | 0 |
 | CONF-SURFACE | `scripts/_gate_registry.py`: the CONF-PREREG2 entry deleted without regenerating; `python3 scripts/gen-gate-docs.py --check` reports a battery gate id with no registry entry | CONF-SURFACE | 1 | 0 |
+
+## Amendment A-2 (phase 103)
+
+Same procedure: the clean file copied to a `mktemp -d` directory outside the repository, one real
+edit, `python3 scripts/check-confidence-independent-prereg.py --self-test` run (exit recorded), the
+file restored from the copy, the self-test run again, and `cmp` of the restored file with the copy
+reporting identical each time.
+
+| Control | Mutation (function and the exact change) | Controls failing | Exit mutated | Exit reverted |
+|---|---|---|---|---|
+| F1 | check_c2prompt: the `C2_CHECK_PROMPT_SHA256` comparison replaced by `if False:` (the lock-line mutation survives) | F1 | 1 | 0 |
+| C2-check-prompt-locked | `_C2_FORBIDDEN_CI` replaced by a pattern that matches nothing; the control's own negative fixture naming "conclusion" goes unflagged | C2-check-prompt-locked | 1 | 0 |
+| R1 | self_test: the `C2-check-prompt-locked` control call removed | R1 | 1 | 0 |
+| B3 | `_PROSE_PINS`: the `c2.check.cap` pin entry ("at most 6 of them per run") removed | B3 | 1 | 0 |
