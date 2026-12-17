@@ -1,0 +1,12 @@
+{
+ "1": "easy-baseline-r2/sun-vanish-distance",
+ "10": "rr-easy-int-off-r2/sun-vanish-distance",
+ "2": "rec3/sun-vanish-distance",
+ "3": "easy-int-off-r1/sun-vanish-distance",
+ "4": "easy-int-off-r3/sun-vanish-distance",
+ "5": "easy-baseline-r3/sun-vanish-distance",
+ "6": "rr-easy-int-on-r1/sun-vanish-distance",
+ "7": "rec2/sun-vanish-distance",
+ "8": "baseline/sun-vanish-distance",
+ "9": "rec6/sun-vanish-distance"
+}

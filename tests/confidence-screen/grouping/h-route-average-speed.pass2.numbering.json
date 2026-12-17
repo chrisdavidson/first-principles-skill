@@ -1,0 +1,15 @@
+{
+ "1": "hard-rec3/h-route-average-speed",
+ "10": "hard-baseline-r1/h-route-average-speed",
+ "11": "hard-int-on-r1/h-route-average-speed",
+ "12": "hard-rec6/h-route-average-speed",
+ "13": "hard-int-on-r2/h-route-average-speed",
+ "2": "hard-baseline-r4/h-route-average-speed",
+ "3": "hard-int-off-r3/h-route-average-speed",
+ "4": "hard-int-off-r1/h-route-average-speed",
+ "5": "hard-int-on-r3/h-route-average-speed",
+ "6": "hard-int-off-r2/h-route-average-speed",
+ "7": "hard-baseline-r3/h-route-average-speed",
+ "8": "hard-baseline-r2/h-route-average-speed",
+ "9": "hard-rec2/h-route-average-speed"
+}

@@ -1,0 +1,13 @@
+{
+ "1": "hard-int-on-r1/h-monthly-churn-table",
+ "10": "hard-int-off-r2/h-monthly-churn-table",
+ "11": "hard-baseline-r2/h-monthly-churn-table",
+ "2": "hard-int-off-r3/h-monthly-churn-table",
+ "3": "hard-rec3/h-monthly-churn-table",
+ "4": "hard-baseline-r1/h-monthly-churn-table",
+ "5": "hard-baseline-r3/h-monthly-churn-table",
+ "6": "hard-int-off-r1/h-monthly-churn-table",
+ "7": "hard-rec6/h-monthly-churn-table",
+ "8": "hard-rec2/h-monthly-churn-table",
+ "9": "hard-baseline-r4/h-monthly-churn-table"
+}

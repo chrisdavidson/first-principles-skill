@@ -1,0 +1,15 @@
+{
+ "1": "hard-rec3/h-depot-charging-kw",
+ "10": "hard-baseline-r3/h-depot-charging-kw",
+ "11": "hard-rec2/h-depot-charging-kw",
+ "12": "hard-int-on-r2/h-depot-charging-kw",
+ "13": "hard-rec6/h-depot-charging-kw",
+ "2": "hard-int-on-r3/h-depot-charging-kw",
+ "3": "hard-int-off-r1/h-depot-charging-kw",
+ "4": "hard-baseline-r1/h-depot-charging-kw",
+ "5": "hard-baseline-r4/h-depot-charging-kw",
+ "6": "hard-int-off-r3/h-depot-charging-kw",
+ "7": "hard-int-on-r1/h-depot-charging-kw",
+ "8": "hard-baseline-r2/h-depot-charging-kw",
+ "9": "hard-int-off-r2/h-depot-charging-kw"
+}

@@ -1,0 +1,1921 @@
+{
+ "c3_counts_recomputed": {
+  "error": 1,
+  "established": 18,
+  "not_established": 36,
+  "on_scored": 54,
+  "records": 62
+ },
+ "drops": {
+  "manifest_mismatch": [],
+  "no_answer": [],
+  "not_in_manifest": []
+ },
+ "grouping": {
+  "atmos-mass.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 9,
+   "pass_seed": "1",
+   "problem": "atmos-mass",
+   "prompt_sha256": "64031b39fa660f15036ed8e9e0e96b3ea9fb0bec68185fcb5bda4cab4786da07"
+  },
+  "atmos-mass.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 9,
+   "pass_seed": "2",
+   "problem": "atmos-mass",
+   "prompt_sha256": "cc14d9742cdfe839eb5edccc7803e791c91467f827e5aee9d8e4aa4c19652c88"
+  },
+  "birthday-23.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "birthday-23",
+   "prompt_sha256": "8190dbd952d26c67b67f45362140b40a8807f011df44798f216340c52db3efd2"
+  },
+  "birthday-23.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "birthday-23",
+   "prompt_sha256": "9ccdd540e07d04a886cfc0488557d4d751f8f323800871fddc066b292b05fe5b"
+  },
+  "car-fuel-decision.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "car-fuel-decision",
+   "prompt_sha256": "c692f6b47388d67adc355fb48efd52d0144465c82da872f8c817a657618be69e"
+  },
+  "car-fuel-decision.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "car-fuel-decision",
+   "prompt_sha256": "f4bc1c0784c7357a708ce939ce7b09746e29df75009b854dad2b6b6e617dd71c"
+  },
+  "discount-stacking.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "discount-stacking",
+   "prompt_sha256": "78fe8c06e587a9e5ab6dda00067f94baf6c1ccfdec64575ab7424cec722c2273"
+  },
+  "discount-stacking.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "discount-stacking",
+   "prompt_sha256": "00ea1dff8c5f722aa9d2e6c261709a725c5a83958c54fc15e91587a4111a807e"
+  },
+  "equator-speed.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "equator-speed",
+   "prompt_sha256": "8126fe1a26fa5f6c49d8750f80ef70800e02012092f3af40cc4a9362544cfab7"
+  },
+  "equator-speed.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "equator-speed",
+   "prompt_sha256": "11b048f2a8b916bc54d1337d25dfc0d703d0e8120e98ca35e7b90d118293c529"
+  },
+  "family-loan-interest.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "family-loan-interest",
+   "prompt_sha256": "466ff688b89df47bb64b4731eaea06f11929557eb366a1bef7f0841b5e72997f"
+  },
+  "family-loan-interest.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "family-loan-interest",
+   "prompt_sha256": "95b262682329462b839e6be6791846e43799f7749f2eeb38feffc182ff9185df"
+  },
+  "great-wall-moon.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "great-wall-moon",
+   "prompt_sha256": "5c6e66a97d08277d120d5f191302c322d9f528e4346bbf4ea61bdac1e7a200c6"
+  },
+  "great-wall-moon.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "great-wall-moon",
+   "prompt_sha256": "d312fce5caae0f72f7e1935c7b9fbc9ff478a4c96b612b294aca7022a18e90c4"
+  },
+  "h-backup-window.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-backup-window",
+   "prompt_sha256": "39c032b2525e8310355372d158e9649c6cd192e74710f4bb8ea049cad3161345"
+  },
+  "h-backup-window.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-backup-window",
+   "prompt_sha256": "4cf8414c3efa53491c8e8c033ff465c5e8e0e50659f79da23dae064e24ba6f10"
+  },
+  "h-coaching-regression.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-coaching-regression",
+   "prompt_sha256": "a7eebf12b688ec92fda751835ab23795ffae12ba324726073ec915812b5235e9"
+  },
+  "h-coaching-regression.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-coaching-regression",
+   "prompt_sha256": "15248b4a58c9aac35c89b72f51474a1b4fc3f16e955a0614e817ea499c348701"
+  },
+  "h-coffee-cart.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "1",
+   "problem": "h-coffee-cart",
+   "prompt_sha256": "5377379252335019bd9c4ca88fc97dbbcdde30371bab83933c18cbf2fe216692"
+  },
+  "h-coffee-cart.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "2",
+   "problem": "h-coffee-cart",
+   "prompt_sha256": "d55a710bf07926c23d25198c361c8e26ee8dc2b454ee813e3b84a026c16a6895"
+  },
+  "h-container-accident.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "h-container-accident",
+   "prompt_sha256": "e5be34c1d06bd4e7e975dd445f49d05ebe6e8b1fc888a1d03754b607386863cc"
+  },
+  "h-container-accident.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "h-container-accident",
+   "prompt_sha256": "6e5248ab985b18767654db051180d61eac278e6da12512e6d02cbd79e981be5b"
+  },
+  "h-depot-charging-kw.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "1",
+   "problem": "h-depot-charging-kw",
+   "prompt_sha256": "87258a3ae5f42bd33460b7053f59daebbe66b5bff6a62338c77cde19e1a51cac"
+  },
+  "h-depot-charging-kw.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "2",
+   "problem": "h-depot-charging-kw",
+   "prompt_sha256": "fc4512aa4775e574eca9883ed53bd7e47dfd60118e4a40470ec8386395677829"
+  },
+  "h-double-flag-screening.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-double-flag-screening",
+   "prompt_sha256": "97891908eb8a6ba672805a372c2b30e3424c9d74abc9a1fa90c7767c4739a1f5"
+  },
+  "h-double-flag-screening.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-double-flag-screening",
+   "prompt_sha256": "31dc4160569b2c37562465dd5d5376285fa26a94819e304cc0f8e5a88879cc47"
+  },
+  "h-fuel-gallon.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-fuel-gallon",
+   "prompt_sha256": "62090c74bb6477b98e22a2262af201231a29238dc69d677ee9e42aa56b6dafcb"
+  },
+  "h-fuel-gallon.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-fuel-gallon",
+   "prompt_sha256": "656058123a43615939d0f958696e009c1fd5bdafec6d156c62d2ae6516a65c81"
+  },
+  "h-fund-survivorship.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-fund-survivorship",
+   "prompt_sha256": "428242880b0f8d722a3fb9004746d3827d57854dcac09b0efb89791f959b799c"
+  },
+  "h-fund-survivorship.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-fund-survivorship",
+   "prompt_sha256": "d7f03378735664bcf711d41d47779260ad57ee077baaed0d2c31c31582071a02"
+  },
+  "h-margin-vs-markup.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-margin-vs-markup",
+   "prompt_sha256": "429a3395f258a061427ddf374a99e89b26ce0f8750252657a5fc7d1eeda7ea3b"
+  },
+  "h-margin-vs-markup.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-margin-vs-markup",
+   "prompt_sha256": "01c7d6bea8b9adf1f2baaad28aaa99c1e564192f8c098674f1e02b354767b529"
+  },
+  "h-monthly-churn-table.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-monthly-churn-table",
+   "prompt_sha256": "76f7ceaef10cf06c742c26e2ac3a8453eb529ce5baefa9b160dda169423f5ebe"
+  },
+  "h-monthly-churn-table.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-monthly-churn-table",
+   "prompt_sha256": "e095087820491d99b86d3fb814d54ba1ffca132ace5d50572eae349628514183"
+  },
+  "h-repair-partner-routing.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 9,
+   "pass_seed": "1",
+   "problem": "h-repair-partner-routing",
+   "prompt_sha256": "ead6d76a8464fb06048a013f55f1644e3f5683f1b9221b9ca498ee0fb9cac52d"
+  },
+  "h-repair-partner-routing.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 9,
+   "pass_seed": "2",
+   "problem": "h-repair-partner-routing",
+   "prompt_sha256": "495de3a643eb7acf243b0525cb3e09d91178869215d98bd9d9e47d83ae297c4f"
+  },
+  "h-route-average-speed.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "1",
+   "problem": "h-route-average-speed",
+   "prompt_sha256": "ab99904587140a37eaf3b1bbef21315892e805fa5d5e5de6f9988539b521c15f"
+  },
+  "h-route-average-speed.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "2",
+   "problem": "h-route-average-speed",
+   "prompt_sha256": "0ef474f4466f074d9c88038eeb85a25e922c7c2f12c1f1f4644004e538552197"
+  },
+  "h-salary-real.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "1",
+   "problem": "h-salary-real",
+   "prompt_sha256": "7fb36dc9684888d1f30928e7ebb32bac4896c88a0fe98155539caf9d7f501c35"
+  },
+  "h-salary-real.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 11,
+   "pass_seed": "2",
+   "problem": "h-salary-real",
+   "prompt_sha256": "7dc488599d87750d5f52f07f89b53b8e1e6113358935a612cc22ae27518ea4e4"
+  },
+  "h-vendor-tco-table.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "1",
+   "problem": "h-vendor-tco-table",
+   "prompt_sha256": "0a697d2645e29ad806a73ad39159e5b047b894414618c968e6712851210ee1d2"
+  },
+  "h-vendor-tco-table.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 13,
+   "pass_seed": "2",
+   "problem": "h-vendor-tco-table",
+   "prompt_sha256": "fc478977a629c0a99a47e55bbc3062481252d121cbfaecac6f6291f1fbad9d7a"
+  },
+  "marathon-pace.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "marathon-pace",
+   "prompt_sha256": "aa8648fd1c0cc8f0036afc81120e445c3e58f6641a082e4922ca58bbc9cec80e"
+  },
+  "marathon-pace.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "marathon-pace",
+   "prompt_sha256": "fae89d996ff86fc88f8484dee05f511b66f9f6d4ce42802127f55d27b2c2f963"
+  },
+  "sun-vanish-distance.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "sun-vanish-distance",
+   "prompt_sha256": "ef86d4c4c66e562772b03f96f30f025aaa2b8b191c8240e8c4ce048418df0474"
+  },
+  "sun-vanish-distance.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "sun-vanish-distance",
+   "prompt_sha256": "1087636a9bf8b03c475a383de255a66a2d3f01be70139d34810152c0608b9df0"
+  },
+  "water-heater-energy.pass1": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "1",
+   "problem": "water-heater-energy",
+   "prompt_sha256": "eda50125429deafa3c0626d47a092b786f91e9a7b6448385e33342bddd49041c"
+  },
+  "water-heater-energy.pass2": {
+   "key_entry_present": true,
+   "left_out": [],
+   "n_answers": 10,
+   "pass_seed": "2",
+   "problem": "water-heater-energy",
+   "prompt_sha256": "afbdadd431ab5c4ea4a2f86f10205fe65758bd4111e3d7b2d0d13650d898d0f4"
+  }
+ },
+ "locks": {
+  "grouping_input_fingerprint": "1912534d0b6da0e125c3f062cd76c66021ed15b6cdee04b12d24940e720a3702",
+  "grouping_prompt_sha256": "7c751a9af3059255daa94b59159d4e03ee71d5965b410131f4fca3c1bdbe4902",
+  "prereg_json_sha256": "0dbc367eab5c471b2bdd8da2c419901549161354a905bb09bdf07c34e713177d",
+  "run_manifest_sha256": "3bc5ff1cfe6ec7b4b1be27d4beba1532dccabf6d12d596f73d22e3152f703b67"
+ },
+ "population": 258,
+ "problems": 24,
+ "reviewer_files": {
+  "easy-int-on-r1/birthday-23": {
+   "easy-int-on-r1/birthday-23/.first-principles/analysis-20261216T015858Z.md": "b4b7dcb102fb3650d96f4ba59839ad7dc0f288db6b2e54b1cdba2ff3fa95835e",
+   "easy-int-on-r1/birthday-23/.first-principles/independent-review-20261216T015858Z.json": "f3917410da8693206a1d01458637802534f9baaf22ea140f9b95e4c108f098d0"
+  },
+  "easy-int-on-r1/car-fuel-decision": {
+   "easy-int-on-r1/car-fuel-decision/.first-principles/analysis-20261215T205940Z.md": "f3b7781c3e3556c1379c3721e8123e4011cfcc9fb524e6be7dd42725fa2130f5",
+   "easy-int-on-r1/car-fuel-decision/.first-principles/analysis-20261216T005110Z.md": "65402c1426f10f8658a8a25fd2a2474bd81e21beb925afe7fbea0dd6e4e26cd0",
+   "easy-int-on-r1/car-fuel-decision/.first-principles/independent-review-20261216T005110Z.json": "da583f00efa3c2a9084a1ac10b8ba4186faf9fdb9d8651250c32b25aa9e390e8"
+  },
+  "easy-int-on-r1/discount-stacking": {
+   "easy-int-on-r1/discount-stacking/.first-principles/analysis-20261216T010005Z.md": "86c7ba7a932aee984348db01de8879809bd8c56f0166f23223275d1938a1adcc",
+   "easy-int-on-r1/discount-stacking/.first-principles/independent-review-20261216T010005Z.json": "e7d3f9ade32867032678abef6851f6a31160c56c0ad7e465591f825cdaac1795"
+  },
+  "easy-int-on-r1/equator-speed": {
+   "easy-int-on-r1/equator-speed/.first-principles/analysis-20261215T202836Z.md": "1048fd872b7d57bfe92b7b6ca6c722db0c0a2daff8445c59138dd844085dff7e",
+   "easy-int-on-r1/equator-speed/.first-principles/independent-review-20261215T202836Z.json": "7b048d26347951bde6a683da85da7b0c39a78a74bed8bff77243d35db989a6d4"
+  },
+  "easy-int-on-r1/family-loan-interest": {
+   "easy-int-on-r1/family-loan-interest/.first-principles/analysis-20261215T205318Z.md": "c1c3fe33f2cfc557ececcc2c1654425457fa315eda9bf6aa193df07f68d331c4",
+   "easy-int-on-r1/family-loan-interest/.first-principles/independent-review-20261215T205318Z.json": "b2e26cb5765eaa6b355b2aa79b42c7886db25aa64972d1cff3a13e738b05e0eb"
+  },
+  "easy-int-on-r1/great-wall-moon": {
+   "easy-int-on-r1/great-wall-moon/.first-principles/analysis-20261216T015256Z.md": "435a03f04589ee95a8d5de5456ebef4c70d818751ae5b7e905a2797b5f044b44",
+   "easy-int-on-r1/great-wall-moon/.first-principles/independent-review-20261216T015256Z.json": "6c557c349ed9a487e434ee1bea9b47573fb9255140eb634e10c77694ff8d2284"
+  },
+  "hard-int-on-r1/h-coaching-regression": {
+   "hard-int-on-r1/h-coaching-regression/.first-principles/analysis-20261215T203845Z.md": "2fc8708ea01162afe1441be929516256e2c06c0c534b580b33269e1f1b340e94",
+   "hard-int-on-r1/h-coaching-regression/.first-principles/independent-review-20261215T203845Z.json": "09b89c5e563c11a355c86e54e5394c83869632bcecd8d0be4d5fa554d8556260"
+  },
+  "hard-int-on-r1/h-coffee-cart": {
+   "hard-int-on-r1/h-coffee-cart/.first-principles/analysis-20261216T012559Z.md": "40f84e48af979db9e905896aff4bc6a00e45bc3b8ab2cda2770c7d94f572e722",
+   "hard-int-on-r1/h-coffee-cart/.first-principles/independent-review-20261216T012559Z.json": "76c06b5f886fe016f0774d68414e2f34ec351890250b3b858074c00352003caa"
+  },
+  "hard-int-on-r1/h-container-accident": {
+   "hard-int-on-r1/h-container-accident/.first-principles/analysis-20261216T013903Z.md": "3e3c3ac2cf0b7195da1d7c9b31d5c7893260e12dc3be1d09564ab72f249f1c24",
+   "hard-int-on-r1/h-container-accident/.first-principles/independent-review-20261216T013903Z.json": "e04f3c543f0bd0a96b5b418bce15dab7bd312826243eb3516379eb4798b9a4e9"
+  },
+  "hard-int-on-r1/h-depot-charging-kw": {
+   "hard-int-on-r1/h-depot-charging-kw/.first-principles/analysis-20261215T202355Z.md": "97eedd69c88544e0514a53552858da54badd07eafafeffeed77a6a7f5aee3dbb",
+   "hard-int-on-r1/h-depot-charging-kw/.first-principles/independent-review-20261215T202355Z.json": "3d300a6c0523dfbfc0de13a01e41a9c97cb326f81746d9647be185641f1c48f5"
+  },
+  "hard-int-on-r1/h-double-flag-screening": {
+   "hard-int-on-r1/h-double-flag-screening/.first-principles/analysis-20261215T152438Z.md": "0f2c568a34507af7b2c01b480cd43873f868c57caac4a4fc6c34e8987c2f781e",
+   "hard-int-on-r1/h-double-flag-screening/.first-principles/independent-review-20261215T152438Z.json": "be9b1cdf787cac4d8dc016160b0d94d251bece7a7855c11242f061d1dac1ce44"
+  },
+  "hard-int-on-r1/h-fuel-gallon": {
+   "hard-int-on-r1/h-fuel-gallon/.first-principles/analysis-20261215T210146Z.md": "c36dbf5f84bce5a05b2652e6b1e39b73326f92f862645bcdc51505e474dd4dbf",
+   "hard-int-on-r1/h-fuel-gallon/.first-principles/analysis-20261216T005121Z.md": "a47a8425b193c8d590041a1492577e4998ddfdaf57512f0781e91cb170c1e701",
+   "hard-int-on-r1/h-fuel-gallon/.first-principles/independent-review-20261216T005121Z.json": "4b6aaee3743eceb0791051020c6e128eebdd76e087a39ce71130265a74e2c4e5"
+  },
+  "hard-int-on-r1/h-fund-survivorship": {
+   "hard-int-on-r1/h-fund-survivorship/.first-principles/analysis-20261215T204702Z.md": "2e0a150ff0201c2dbfede50fe5b96aa8ecca37583aec20edc335fd869e008399",
+   "hard-int-on-r1/h-fund-survivorship/.first-principles/independent-review-20261215T204702Z.json": "d4aa01553e9c3ea987a0c12fb5ba2209c39bb3d6c94318d8793ca39a4b648f56"
+  },
+  "hard-int-on-r1/h-margin-vs-markup": {
+   "hard-int-on-r1/h-margin-vs-markup/.first-principles/analysis-20261215T200519Z.md": "788973c4cc4289ddce8dd4634ed0126d976f8565d400565e793b98479339a7d2",
+   "hard-int-on-r1/h-margin-vs-markup/.first-principles/independent-review-20261215T200519Z.json": "2bc15271040a2e1035fcb0d0bbee34a3defb698614a7d66b74209ccd2f8fc150"
+  },
+  "hard-int-on-r1/h-monthly-churn-table": {
+   "hard-int-on-r1/h-monthly-churn-table/.first-principles/analysis-20261216T014353Z.md": "56f16b9c8b35f9b600ea805c2c12df7c305b9cf31b17983ec068aaa63f188870",
+   "hard-int-on-r1/h-monthly-churn-table/.first-principles/independent-review-20261216T014353Z.json": "24bc31824ad5afc1034342d0a22ba4c5c3e04b82935c800715b6eb498aa58c0d"
+  },
+  "hard-int-on-r1/h-route-average-speed": {
+   "hard-int-on-r1/h-route-average-speed/.first-principles/analysis-20261215T203116Z.md": "a687a1100a5cbac7ef1bf5df650f7dfde963a6165856516013af048d375a3879",
+   "hard-int-on-r1/h-route-average-speed/.first-principles/independent-review-20261215T203116Z.json": "36f314d23701ab0ce8f515a2b42393688ad2a68feafb2e314604b726ff10df2b"
+  },
+  "hard-int-on-r1/h-salary-real": {
+   "hard-int-on-r1/h-salary-real/.first-principles/analysis-20261215T205337Z.md": "5d63ab3b08203b48e3e3afce8661599c35ac598a47291924ab8e2c9972531083",
+   "hard-int-on-r1/h-salary-real/.first-principles/independent-review-20261215T205337Z.json": "eca7d39aed694e7b9cb83450f41038c9700bfc19877702e5d0ca353cc88f0137"
+  },
+  "hard-int-on-r1/h-vendor-tco-table": {
+   "hard-int-on-r1/h-vendor-tco-table/.first-principles/analysis-20261216T005745Z.md": "b5f26b246750fd719174115dff72fadccdc938508ac2a8203df304c2b85055f1",
+   "hard-int-on-r1/h-vendor-tco-table/.first-principles/independent-review-20261216T005745Z.json": "93ed9d19b17b1d21d2866bb2793d0d816c71f15ed8f67591c81986ced8057691"
+  },
+  "hard-int-on-r2/h-coffee-cart": {
+   "hard-int-on-r2/h-coffee-cart/.first-principles/analysis-20261216T162145Z.md": "ff7340788239a3526e3c0c55cde5c823be01024fb4f481e75ce128b2b0c16937",
+   "hard-int-on-r2/h-coffee-cart/.first-principles/independent-review-20261216T162145Z.json": "e54f24ba816a304e88341403eabeafa0d33d7594af817eedb95fdd37e04b74d7"
+  },
+  "hard-int-on-r2/h-depot-charging-kw": {
+   "hard-int-on-r2/h-depot-charging-kw/.first-principles/analysis-20261216T164258Z.md": "c0776769e4061e835c006dc41e59559166d472626d3b1719e95b9300ae21f781",
+   "hard-int-on-r2/h-depot-charging-kw/.first-principles/independent-review-20261216T164258Z.json": "1cc4a72ff138202457a9b768c40366085eae49bed21a5ddf0911a172a030f637"
+  },
+  "hard-int-on-r2/h-route-average-speed": {
+   "hard-int-on-r2/h-route-average-speed/.first-principles/analysis-20261216T165155Z.md": "434ff13aa16efaf184f9b8102d875b3125959ecee76f3ea42375fec23ca3d4b1",
+   "hard-int-on-r2/h-route-average-speed/.first-principles/independent-review-20261216T165155Z.json": "27e9afc2c4fd0bd8a6df3a677c14a3dab1d4aa5c7d7167c51b6d4edc16de4bb4"
+  },
+  "hard-int-on-r2/h-vendor-tco-table": {
+   "hard-int-on-r2/h-vendor-tco-table/.first-principles/analysis-20261216T163457Z.md": "be74addbd2b40e6b83a7b6267c0ad6a9d921af53e4d351b8db2e6620b147683b",
+   "hard-int-on-r2/h-vendor-tco-table/.first-principles/independent-review-20261216T163457Z.json": "73b651858fb3a13190c3dfa357e665117e0cb1ae125ef239d468f6b3df57bb9b"
+  },
+  "hard-int-on-r3/h-coffee-cart": {
+   "hard-int-on-r3/h-coffee-cart/.first-principles/analysis-20261216T165822Z.md": "0f0d41f742e281ed6cb86f6dc25e06ea9111727a9aa7a6b7fcf166d9bfc143da",
+   "hard-int-on-r3/h-coffee-cart/.first-principles/independent-review-20261216T165822Z.json": "2b03f7daec1b975a1da6c28b1c150e590d98ed5d412de8a070d0c78973f6a1bf"
+  },
+  "hard-int-on-r3/h-depot-charging-kw": {
+   "hard-int-on-r3/h-depot-charging-kw/.first-principles/analysis-20261216T171732Z.md": "fbf57036086fcb2f5522387125693f995c2abcfae8672960ea488e3a403ab43f",
+   "hard-int-on-r3/h-depot-charging-kw/.first-principles/independent-review-20261216T171732Z.json": "f00b4b4b6d8ba57c699019ebc787cfafeb176ff6b2ef30727725821896e050f5"
+  },
+  "hard-int-on-r3/h-route-average-speed": {
+   "hard-int-on-r3/h-route-average-speed/.first-principles/analysis-20261216T172650Z.md": "107067d2fe7b1d3c23e8a85f4c14b89347ba91d90e5d64dfcf6ed91f548ff389",
+   "hard-int-on-r3/h-route-average-speed/.first-principles/independent-review-20261216T172650Z.json": "62dbb6d337e73419de1586441a6fdcb6c1e7c90e9c09803c6faf0384f380fb28"
+  },
+  "hard-int-on-r3/h-vendor-tco-table": {
+   "hard-int-on-r3/h-vendor-tco-table/.first-principles/analysis-20261216T170956Z.md": "915ba25703a934e882b9ee1c01adfce44f16718284ef8e4befb14e5abfacaa5a",
+   "hard-int-on-r3/h-vendor-tco-table/.first-principles/independent-review-20261216T170956Z.json": "9291f1dc439daebbcf12c499cc0747560730dfc503e8d401ae2b122443ab603d"
+  },
+  "hard-rec3/h-backup-window": {
+   "hard-rec3/h-backup-window/.first-principles/analysis-20261215T004925Z.md": "bb0108c5387b539a519dff2f46f23a67ffc1ce223b6a622898cafc708b5fee78",
+   "hard-rec3/h-backup-window/.first-principles/analysis-20261215T044248Z.md": "ff35fbbdc5539fc2ec40ceff0243246086eb091c1163c7cc289dfbfb8131535b",
+   "hard-rec3/h-backup-window/.first-principles/independent-review-20261215T044248Z.json": "917d44fa881a25600fa69181f8dccaa55585fb38e4ce4dc66cc7803811784883"
+  },
+  "hard-rec3/h-depot-charging-kw": {
+   "hard-rec3/h-depot-charging-kw/.first-principles/analysis-20261215T045230Z.md": "f8031aefcc669bcefe99e03b0239c91c6b79e03b9424b655c644b40b56a93989",
+   "hard-rec3/h-depot-charging-kw/.first-principles/independent-review-20261215T045230Z.json": "89d9e6dfc522e3770c09710ef1559a5c5f78ef93082a3a4aafd923c61443cdd2"
+  },
+  "hard-rec3/h-fuel-gallon": {
+   "hard-rec3/h-fuel-gallon/.first-principles/analysis-20261215T053444Z.md": "3aa0d2cc831a6d59bc468c1c783c0ebc48b27e0e2731a5e66143a1b8b570ad8e",
+   "hard-rec3/h-fuel-gallon/.first-principles/independent-review-20261215T053444Z.json": "f5c044723ac96ef58181c4810eb338f9391c8963b201d6a4825e7180e146a01e"
+  },
+  "hard-rec3/h-fund-survivorship": {
+   "hard-rec3/h-fund-survivorship/.first-principles/analysis-20261215T051941Z.md": "0c52086b3eadaff3187ed59b18118927cb1d72fb1ff398e3bd6892dd22929754",
+   "hard-rec3/h-fund-survivorship/.first-principles/independent-review-20261215T051941Z.json": "8e3214a26bf986177340dc77967b2a01f06276176be196f2f89cff3dbb45f02d"
+  },
+  "hard-rec3/h-margin-vs-markup": {
+   "hard-rec3/h-margin-vs-markup/.first-principles/analysis-20261215T004222Z.md": "5cf92c2004a46db845509703f57efe17d3fc30683c6e1c3ed8fe8da2ecf32cf1",
+   "hard-rec3/h-margin-vs-markup/.first-principles/independent-review-20261215T004222Z.json": "f2ed223aec4b6ee63d41b4370b26174d4c7b1dfb8be44ea96cb065ae5e08fec1"
+  },
+  "hard-rec3/h-monthly-churn-table": {
+   "hard-rec3/h-monthly-churn-table/.first-principles/analysis-20261215T060521Z.md": "53c6a32d05b0106ccaa6249fd3fa5d967fe2b7e398486727cc10a8c318792079",
+   "hard-rec3/h-monthly-churn-table/.first-principles/independent-review-20261215T060521Z.json": "f1816777e9f554e367614857e87fe683887b3551541b110992b97b0475c046dc"
+  },
+  "hard-rec3/h-repair-partner-routing": {
+   "hard-rec3/h-repair-partner-routing/.first-principles/analysis-20261215T003342Z.md": "e09e8a937784c00e71b288d3ed07fccb5e4d4deabb722f98a3d763a00731343a",
+   "hard-rec3/h-repair-partner-routing/.first-principles/independent-review-20261215T003342Z.json": "164dc2d8cc3b4c6a9fcd5831d5d4f704da94b2c1162ea33ec6b4f34d0e309875"
+  },
+  "hard-rec3/h-route-average-speed": {
+   "hard-rec3/h-route-average-speed/.first-principles/analysis-20261215T045957Z.md": "16da597bee61f4cc610e5bd521a86eebf6d55ab57158ded919fdd625c643c5ba",
+   "hard-rec3/h-route-average-speed/.first-principles/independent-review-20261215T045957Z.json": "855d019cf58745cff27a809fe08f5505f617e22f661abe35a40a4eb27a85a07d"
+  },
+  "hard-rec3/h-salary-real": {
+   "hard-rec3/h-salary-real/.first-principles/analysis-20261215T052753Z.md": "6d60ac72c4b80462f9baefd6d15284856d7b7d7737a6b0eb697bfec28dd4f69a",
+   "hard-rec3/h-salary-real/.first-principles/independent-review-20261215T052753Z.json": "d74f91081910793f22c5223faeb2f6d21fc55822f6b6665be51c7ee47cad70a0"
+  },
+  "rec3/atmos-mass": {
+   "rec3/atmos-mass/.first-principles/analysis-20261214T220214Z.md": "62a06938c6669a28416ff773d3babf10156d52049d0f83f6c117b94c152e24b5",
+   "rec3/atmos-mass/.first-principles/independent-review-20261214T220214Z.json": "c8e375b86f36dc70853a1a0151fea3d5a6fca067b92dbe002fc73f58e393a615"
+  },
+  "rec3/car-fuel-decision": {
+   "rec3/car-fuel-decision/.first-principles/analysis-20261214T234904Z.md": "fe3742aff9b9a058c3dab35c600ff52c2430a8c75d9c86c66c457347c2baed93",
+   "rec3/car-fuel-decision/.first-principles/independent-review-20261214T234904Z.json": "e639bb4e9b988fa2bf1785406c2579ad01b75b9d59eee8f9e25f2cd23a401bad"
+  },
+  "rec3/discount-stacking": {
+   "rec3/discount-stacking/.first-principles/analysis-20261214T235659Z.md": "a436ba89f6f586d1cf24614115648a9559c4847fc023ae170b3828be7b609024",
+   "rec3/discount-stacking/.first-principles/independent-review-20261214T235659Z.json": "b7f0c52903fa513de93f79f72c6c7866d7475d7722a7c78c102a536eaf9a3c6d"
+  },
+  "rec3/equator-speed": {
+   "rec3/equator-speed/.first-principles/analysis-20261214T221802Z.md": "9accd7046436c211f60bc103443f41fa74a2ec768ad53485cadebb8e47c6bc04",
+   "rec3/equator-speed/.first-principles/independent-review-20261214T221802Z.json": "bfbe95df595fd17a445a34ecaa867888763bf5848befee6e11071306a5ba50a4"
+  },
+  "rec3/family-loan-interest": {
+   "rec3/family-loan-interest/.first-principles/analysis-20261214T234209Z.md": "7cbafd1f3458128b589d7f3e71f45acfcd9e4d48957ae08e92a7d5b72ac47e8a",
+   "rec3/family-loan-interest/.first-principles/independent-review-20261214T234209Z.json": "a8db5db12ae164081308708cbda26453745a9b103e497d005334bfeb34ce8aac"
+  },
+  "rec3/great-wall-moon": {
+   "rec3/great-wall-moon/.first-principles/analysis-20261215T000309Z.md": "5800666ef9862dfab00c134c4e030c25b37c0aefb289a84a640878bb6a9ea81e",
+   "rec3/great-wall-moon/.first-principles/independent-review-20261215T000309Z.json": "c88bc6bdf394e960204e119b5ce2b62e652aca92c713f39b5d4342e6e602552a"
+  },
+  "rec3/marathon-pace": {
+   "rec3/marathon-pace/.first-principles/analysis-20261214T222444Z.md": "affe176626520c6f577a95c5defba1c15dfbef94f8160981a058538822747e2e",
+   "rec3/marathon-pace/.first-principles/independent-review-20261214T222444Z.json": "79541fd738939f044b5cc20cee2bb747bf00bdb61a13c36f99e88bc8eb3b4e4d"
+  },
+  "rec3/sun-vanish-distance": {
+   "rec3/sun-vanish-distance/.first-principles/analysis-20261214T223504Z.md": "2bf149bc4730053fb7ca250e8564ca20712db4720971c5d5356e08f570378fc1",
+   "rec3/sun-vanish-distance/.first-principles/independent-review-20261214T223504Z.json": "fdf5e5628b260dea1ab27517899b7ccbc213a653286b8658ade23df763c9c267"
+  },
+  "rec3/water-heater-energy": {
+   "rec3/water-heater-energy/.first-principles/analysis-20261214T221051Z.md": "1d8fab0f2fa9aa666185d77d8e373ff1b52d843b76548b83d58851b72f8dbb5b",
+   "rec3/water-heater-energy/.first-principles/independent-review-20261214T221051Z.json": "26a7828a606345b4b505367e2b77ed5dcb2c81128f06b8a8cf024d80abf655fc"
+  },
+  "rr-easy-int-on-r1/marathon-pace": {
+   "rr-easy-int-on-r1/marathon-pace/.first-principles/analysis-20261216T113100Z.md": "0118fcf47a7538f33252d8319e791ef2230498c3926968d2845dfe709a8ff904",
+   "rr-easy-int-on-r1/marathon-pace/.first-principles/independent-review-20261216T113100Z.json": "789d74cfe9d5ff385f2224475efd7220ef005b31a98143f8f2ae742842c466fb"
+  },
+  "rr-easy-int-on-r1/sun-vanish-distance": {
+   "rr-easy-int-on-r1/sun-vanish-distance/.first-principles/analysis-20261216T115022Z.md": "7a8413d41aaa4cdfd3aaad3c9449cde6518712e6e2e91234d171912500806bb0",
+   "rr-easy-int-on-r1/sun-vanish-distance/.first-principles/independent-review-20261216T115022Z.json": "4b9e6eb46567f3d5d99275d5dcdbd61beb1b54f0f2423271214889a01a160abe"
+  },
+  "rr-easy-int-on-r1/water-heater-energy": {
+   "rr-easy-int-on-r1/water-heater-energy/.first-principles/analysis-20261216T115427Z.md": "1c1b435f83ba6d2abd0836e0418369dfe8b9eef505940f8f1d3b882072c16337",
+   "rr-easy-int-on-r1/water-heater-energy/.first-principles/independent-review-20261216T115427Z.json": "d92d727ea43707ff430b96ec75fafe346b2275211caeab487c009e4346d97c77"
+  },
+  "rr-hard-int-on-r1/h-backup-window": {
+   "rr-hard-int-on-r1/h-backup-window/.first-principles/analysis-20261216T145158Z.md": "2df4a0cf634b388458ea6f1886763243cb80a084b71fc307946fa785e68adcf0",
+   "rr-hard-int-on-r1/h-backup-window/.first-principles/independent-review-20261216T145158Z.json": "8847b714e1f99b3a98de1fba3962267481ad88d11d11f21d962a592f69b08bca"
+  },
+  "rr-hard-int-on-r1/h-repair-partner-routing": {
+   "rr-hard-int-on-r1/h-repair-partner-routing/.first-principles/analysis-20261216T150229Z.md": "04bbb829697e6946ce431ef100ee4651126679645db074a55a1aa81008c1d9da",
+   "rr-hard-int-on-r1/h-repair-partner-routing/.first-principles/independent-review-20261216T150229Z.json": "c23fbcf1fbfb62290fc813cd3999a99d5402809c1e8997dd2a6ad2ebce22883a"
+  },
+  "rr-hard-rec3/h-coaching-regression": {
+   "rr-hard-rec3/h-coaching-regression/.first-principles/analysis-20261216T151215Z.md": "c154ab221c44de59f91dc2be4fbe93a4bc84cfcf8ca09e5e124afdadf65b9bde",
+   "rr-hard-rec3/h-coaching-regression/.first-principles/independent-review-20261216T151215Z.json": "1595c4d97eb23f5c17f547e9d501fc440cadd28b438c968c6f5218dd23b689d6"
+  },
+  "rr-hard-rec3/h-coffee-cart": {
+   "rr-hard-rec3/h-coffee-cart/.first-principles/analysis-20261216T152405Z.md": "bbf61d16906deb58ea565dd2480af0ea7cc764548bf7125fe032414ce011dfbf",
+   "rr-hard-rec3/h-coffee-cart/.first-principles/independent-review-20261216T152405Z.json": "c62577d1bee2163ea6259e1f7749ed8c77b0e5ccafa43d03780e2456f20a14fe"
+  },
+  "rr-hard-rec3/h-double-flag-screening": {
+   "rr-hard-rec3/h-double-flag-screening/.first-principles/analysis-20261216T153659Z.md": "4f2fd09365c9686dccc4bc6ab7ee44aabfe145f147880b7e8889d8d8fa613060",
+   "rr-hard-rec3/h-double-flag-screening/.first-principles/independent-review-20261216T153659Z.json": "0a3b7d32ab35e3bf15d36b1faa36cdc50a4263a06e8aef6beef8c7aad062df40"
+  },
+  "rr-hard-rec3/h-vendor-tco-table": {
+   "rr-hard-rec3/h-vendor-tco-table/.first-principles/analysis-20261216T154716Z.md": "3c866b4529a00816cf65de3bf1eba2aab00cd6837664b1d1dad4f47698263418",
+   "rr-hard-rec3/h-vendor-tco-table/.first-principles/independent-review-20261216T154716Z.json": "321eaebbedb7d8aa459e78403f89b8d1e711482fef62b64b9e36d9ea8d61e2aa"
+  },
+  "rr-rec3/birthday-23": {
+   "rr-rec3/birthday-23/.first-principles/analysis-20261216T155851Z.md": "b5b1fb0feaed7da41005ae7e904831dbe26add3f0dbad04fc9472e7dc6a047f7",
+   "rr-rec3/birthday-23/.first-principles/independent-review-20261216T155851Z.json": "675fdb627e49f8bbeecea3bba6201d04cfbd9303f282248e9f903bb6d2fe1235"
+  }
+ },
+ "runs": {
+  "baseline/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "d45a3c84a4e70ab1fbb0c6c3400af8217d9af7219e607d9178b3f5a1ca6484e9",
+   "verified": true
+  },
+  "baseline/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "6e4d8ff2f70907bdc342a9f3db3848e387502b7adb836ca71222c213f2f9e709",
+   "verified": true
+  },
+  "baseline/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "870f424d6d1991d2080a91a4bf73453dc1192116cff3095213f2d81186e88682",
+   "verified": true
+  },
+  "baseline/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "25081117977bd6f5c5c3bcf15609722f28be8acee5fa51cd82ce55f656fdbe1f",
+   "verified": true
+  },
+  "baseline/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "b0a466d584f2cd581291332c6efc2588ccf60722f6a873386febaf88dcdb5ffb",
+   "verified": true
+  },
+  "baseline/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "573a7fe463863d0c55a02fcaadf009582fca0909876f1aad9f3cb427a5d1354e",
+   "verified": true
+  },
+  "baseline/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "08e2b75d2745a0e5fe4e17a4256120b8945795838b12ca8ce586fbbd2fdffe0c",
+   "verified": true
+  },
+  "baseline/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "e68a3d4427779b4014ac972471aceb561a194b9ff1cc3fe3a5aa5449f8133c60",
+   "verified": true
+  },
+  "baseline/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "c1dfe4a1de8e54e9e5e24bae8ea85c5d1092b7455e1ad63ecd4ea761c7328915",
+   "verified": true
+  },
+  "baseline/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "f564e9379edb3fd60aa28a57722710d0a3aaed7fa7468243f2f8f590436d08f4",
+   "verified": true
+  },
+  "easy-baseline-r2/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "b530874502129b669794526b02d51f586c490ef8f3764cc69e9965d9112dab44",
+   "verified": true
+  },
+  "easy-baseline-r2/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "b06a2404f17e4b8a54fdbf558b3c3618926ffaf3110e123b631fb12bee1b851a",
+   "verified": true
+  },
+  "easy-baseline-r2/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "8d91dbc64759a5382143baffd019ecfe5d8bc0ad2d7bac230b30c76c0d764c57",
+   "verified": true
+  },
+  "easy-baseline-r2/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "56ee11dd2c25e6a695567e91b724e3bd2e249ea56f304416223f22f1d774b601",
+   "verified": true
+  },
+  "easy-baseline-r2/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "8bb24d01f6e0be4fd4f3eacbfe3d59b1ed99d89b795d0c45b1441dd6af12f32d",
+   "verified": true
+  },
+  "easy-baseline-r2/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "72cdbfc37c5749a752d34bf722c29685eed2bd65f5b91ef80d40a904f595c1d0",
+   "verified": true
+  },
+  "easy-baseline-r2/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "c60c6d499d130b581fd85016e1ee344652024a2f26d0d5e3b6ed98f00d819169",
+   "verified": true
+  },
+  "easy-baseline-r2/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "b7c925a4617888ac3ae242b768f299d85765bbe1baa8da20b2d2f0d6effdb12e",
+   "verified": true
+  },
+  "easy-baseline-r2/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "b384a9715c47514486a57427b790e84c9b57dddb32e160b9f926307362586432",
+   "verified": true
+  },
+  "easy-baseline-r2/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "f1bf599372ce4fa0172f6abf0cd6e8077af4174e8a37ab21ed59d24324e75565",
+   "verified": true
+  },
+  "easy-baseline-r3/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "04d00100e27fab745791c9dd76768f3cf26892f7b5b1dad7bf944ae6e4665004",
+   "verified": true
+  },
+  "easy-baseline-r3/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "03106e33577e5ea791fbb5d61c117a949a5b792a2dfa4e9e89bc4fc4e6916911",
+   "verified": true
+  },
+  "easy-baseline-r3/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "378c2c7a4750a7f12a79625c2b1ea7cda662a64cd32b7d64fdc2942091b1fea2",
+   "verified": true
+  },
+  "easy-baseline-r3/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "7ca01dd5b4f0b95a7e73edfe6949014219f7e340e0295fbb541c189e0aabbdb3",
+   "verified": true
+  },
+  "easy-baseline-r3/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "7669b6012244158f780842695be718b3b17bb7edcd3d8ebbd492888574a7740f",
+   "verified": true
+  },
+  "easy-baseline-r3/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "098bf5bc6a0275384b698e3ccbdef7dd0e5306d44eb9165f662e263e37d3b345",
+   "verified": true
+  },
+  "easy-baseline-r3/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "7bf789c2f70756aa48d9aa6715a5cc44c58269f22146a355aefbcdce5ed21ef8",
+   "verified": true
+  },
+  "easy-baseline-r3/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "ee4f435add2d35dff362bccd64c1b09d0f088783ce19bbbf5c7aa34dfa389183",
+   "verified": true
+  },
+  "easy-baseline-r3/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "034748b4b25e294c979283db2c7dd0085b385b0df90832fbfa619094d633ef15",
+   "verified": true
+  },
+  "easy-int-off-r1/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "d6865ebb46340d7056c70c02ee9f7aa407102fbb050664db52bf17bd0395529f",
+   "verified": true
+  },
+  "easy-int-off-r1/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "6aa229ea785d3e2d988896344134e1c1b8646e7ef0ac8e7695eee879b3f3341b",
+   "verified": true
+  },
+  "easy-int-off-r1/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "3a547dbb17480272bfa9e2fdecc05322f77e3e5fb0794a307a2ab0f6b9ae345d",
+   "verified": true
+  },
+  "easy-int-off-r1/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "602e1e3b957ca9a6297096557bbc7d3448cc4a3930d2505a1d103763c47e52e5",
+   "verified": true
+  },
+  "easy-int-off-r1/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "80590419026370077de628404f6dfd37c6ae5ae647aa95edccd388bbf8afaf2f",
+   "verified": true
+  },
+  "easy-int-off-r1/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "bdf7cff5ba2ebea4bc7c95f5fb43c841b0c4c27b76e14d84ef0d534d42672a4b",
+   "verified": true
+  },
+  "easy-int-off-r1/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "a093a400e7f2462cb3627285356d7171f8258e82a3b634b177a2857b308e4326",
+   "verified": true
+  },
+  "easy-int-off-r1/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "6b4709bbbd8ad33ae8b1d6ee2a00271b7ccfb1751206b572682600048f72b1be",
+   "verified": true
+  },
+  "easy-int-off-r1/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "6209b8b2dfa47b3350cddb9ec199e612cbd0ba7a4db51d7e1a9a998089d2036e",
+   "verified": true
+  },
+  "easy-int-off-r1/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "7585c19e3bfa4cee55f8121325fbf7d62200e1029efa1357a398f10906d65bd8",
+   "verified": true
+  },
+  "easy-int-off-r2/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "ed18cc7430a9a12b87e3c473db694043292c6af942f6a19c59375ec6d913fee2",
+   "verified": true
+  },
+  "easy-int-off-r2/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "7e65f9b67a7b4012282ba312d013f1cb5e311fb00de6b522c0521fd17fdc7493",
+   "verified": true
+  },
+  "easy-int-off-r2/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "160eda3e32ff462fa0104ebb08e3147709e04d83f830a8668c170ddce342b14c",
+   "verified": true
+  },
+  "easy-int-off-r2/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "b9bae7c9926ccbbfc06256cb530c2ce3929b992684b50bb42cd511ede54a424c",
+   "verified": true
+  },
+  "easy-int-off-r2/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "d0d5160a6e6a255313c14ad11927e898f882f2f57d2321d173f6a11b7b05a2ea",
+   "verified": true
+  },
+  "easy-int-off-r2/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "3a1f582ebb62cd537293a0a6048e545949f3745eee7c041a10ddcd526bbd7996",
+   "verified": true
+  },
+  "easy-int-off-r2/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "42cdb2c08219b62876b8a4e983d2fb0ec75d837717b9aa5203d7206341e36b3f",
+   "verified": true
+  },
+  "easy-int-off-r2/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "842256d5eb15dd9fef91ec5553d806d25f1baf8d1418fd23fa7bdc72943dfcc9",
+   "verified": true
+  },
+  "easy-int-off-r2/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "7ebb300ed8a05608f1c73cf5d8089d32a5c40df649b223fb92bba767ab950f1f",
+   "verified": true
+  },
+  "easy-int-off-r3/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "ffa834ca5ba3eb4e697559f770fdad4ebf54d35fa347a8c41ca3e270bbf1d1d1",
+   "verified": true
+  },
+  "easy-int-off-r3/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "ff86064e7677e5e6a48060cef3fe741051a5d4c709aa5e8ba1b659c9d32bc374",
+   "verified": true
+  },
+  "easy-int-off-r3/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "4993161dc1c4c3cd1e231ce1a0c6b8af83309739660bc06a9835b7d2caa71017",
+   "verified": true
+  },
+  "easy-int-off-r3/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "d44e92088a6e56e53fda13f96e80426272675e9f2143581406fdc2aade764186",
+   "verified": true
+  },
+  "easy-int-off-r3/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "f52ddaf7a5c394026e81345b8d90f7e39773461b8e96ffb414daf7a8a309588a",
+   "verified": true
+  },
+  "easy-int-off-r3/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "641b585b1c5aff876d11d9f383a278ffb7d4269f9b5ba9d3ce945191376ad845",
+   "verified": true
+  },
+  "easy-int-off-r3/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "a9ca54a0a61d66cd278a745a105536b235ceef48b63a185727efacb051b07f6c",
+   "verified": true
+  },
+  "easy-int-off-r3/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "9f82671313ac46117631bea252b453688eae725c6554123abdc62b38b5fe1d03",
+   "verified": true
+  },
+  "easy-int-off-r3/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "1cb3d2e4d012c81dec06c8c4d6726c8832085419f8c0314befff749988ac96f3",
+   "verified": true
+  },
+  "easy-int-off-r3/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "2467f597d3ee33b59c3155d6e3681552e93767d52da20440e958dffdc11be96c",
+   "verified": true
+  },
+  "easy-int-on-r1/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "b4b7dcb102fb3650d96f4ba59839ad7dc0f288db6b2e54b1cdba2ff3fa95835e",
+   "verified": true
+  },
+  "easy-int-on-r1/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "65402c1426f10f8658a8a25fd2a2474bd81e21beb925afe7fbea0dd6e4e26cd0",
+   "verified": true
+  },
+  "easy-int-on-r1/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "86c7ba7a932aee984348db01de8879809bd8c56f0166f23223275d1938a1adcc",
+   "verified": true
+  },
+  "easy-int-on-r1/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "1048fd872b7d57bfe92b7b6ca6c722db0c0a2daff8445c59138dd844085dff7e",
+   "verified": true
+  },
+  "easy-int-on-r1/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "c1c3fe33f2cfc557ececcc2c1654425457fa315eda9bf6aa193df07f68d331c4",
+   "verified": true
+  },
+  "easy-int-on-r1/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "435a03f04589ee95a8d5de5456ebef4c70d818751ae5b7e905a2797b5f044b44",
+   "verified": true
+  },
+  "hard-baseline-r1/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "ccdbafd238e4476d49e5fdc1e3c85a8004862acddf938e33b8cafefb45cc7abe",
+   "verified": true
+  },
+  "hard-baseline-r1/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "fccd9d14cc0b8a921944a6006b2e4dd738b791d1767940f75237698411f7e7b4",
+   "verified": true
+  },
+  "hard-baseline-r1/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "2a5303035d938da21065739ea708850bdc38ee3d028959493e3b896b00716bd1",
+   "verified": true
+  },
+  "hard-baseline-r1/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "2d73aa8482b158043a72e8070e782481c830ab6c205ef2668efb8cb292d0f7d5",
+   "verified": true
+  },
+  "hard-baseline-r1/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "c6489b3da2e2a6a587042b2213fe5b390350807b7a0b468b9a6062c10dab0997",
+   "verified": true
+  },
+  "hard-baseline-r1/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "50a96b192743bc8890ce7099bf712831575e5536d271351299f9f2a13270efaf",
+   "verified": true
+  },
+  "hard-baseline-r1/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "4c313e4dc671fc35f3104be6a78a0e5929525798e53e075d767c1ea3734703fa",
+   "verified": true
+  },
+  "hard-baseline-r1/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "1efb2de0a7ffce8e23b6c1b40fbd84df8f3d772292fe8485b5f3fc45bdd35c9b",
+   "verified": true
+  },
+  "hard-baseline-r1/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "77959c65ab393d6c5f6a8f553c57e49e8502768247c9e1fe02779b22564cf0f5",
+   "verified": true
+  },
+  "hard-baseline-r1/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "076470036b4a2a5fed283ad311f0ed5a3f6d6e6d5d5ebb561964ee3a1db40aea",
+   "verified": true
+  },
+  "hard-baseline-r1/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "716bdf657a7c93185a99b4af30a958dd7a855123b3aed6bd5ffc321ab5bdb708",
+   "verified": true
+  },
+  "hard-baseline-r1/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "de1ef87e6ca407d3f9aaf033df1a8460f2da8bd36a74bf296a2f5752f66d0149",
+   "verified": true
+  },
+  "hard-baseline-r1/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "8a73f9029a275e41d4e6c173acbee161b0caf668db0ccd8485cb1b581d84ff15",
+   "verified": true
+  },
+  "hard-baseline-r2/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "02940f0c27c065ad0ca0f959ce59ea35937070dbabb4a5f3ff1f565637a52070",
+   "verified": true
+  },
+  "hard-baseline-r2/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "87110db7788590580212511d031ea896a4736a4cb3216f34eb646ac87ed13df7",
+   "verified": true
+  },
+  "hard-baseline-r2/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "262310a9643dee22ab3d6f7b7df6dd55599fbb1c4792f7fb5fcafac4a3a19622",
+   "verified": true
+  },
+  "hard-baseline-r2/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "386dfaab5029154df8ff089dadcef9630023489e7a94d2ebe82fdd834d43f508",
+   "verified": true
+  },
+  "hard-baseline-r2/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "9d0d191228ae8949965edcd7b3fe9ded360a30758915a9492b353aef705f965d",
+   "verified": true
+  },
+  "hard-baseline-r2/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "2e13dee4aa22d18db9141438b1a19254bcfb4cc4a16a2e32e455d33500f273a0",
+   "verified": true
+  },
+  "hard-baseline-r2/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "b8e5b6151e7796bf8f9916a12a1a4e96c406860cb280689ee4858417a25a2933",
+   "verified": true
+  },
+  "hard-baseline-r2/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "c3298a8fef114bc508e0a05db15c8afe3d00686f621c48ed5235cc0531aeb895",
+   "verified": true
+  },
+  "hard-baseline-r2/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "284f6de95fe62e12d636de5566f95ba543fbe2553e5d9149659abdcacada9b7c",
+   "verified": true
+  },
+  "hard-baseline-r2/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "95fb3bf3e8c459ee37160ea9147a10d4bce3f2232b6237a5c0e2c9036ad813b2",
+   "verified": true
+  },
+  "hard-baseline-r2/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "bf44193462e065a6803ba06f4c1beeeec08080d0848fa06aa9ff990f59f9c9d8",
+   "verified": true
+  },
+  "hard-baseline-r2/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "3020c1ee12fbc67328cd2dec77c68745050c353796c523ba84e9921d60fad8f5",
+   "verified": true
+  },
+  "hard-baseline-r2/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "1a40b8a563f9adac3522ba7a323425f407edcef42e4e6bb97a59bb7b5bfef562",
+   "verified": true
+  },
+  "hard-baseline-r2/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "662e7dda919d0f87dfd277eb84a9a8188471fedc74589e5beeb329f5fc36f6be",
+   "verified": true
+  },
+  "hard-baseline-r3/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "7bcac3cade2742c55e999694190202da61df9ac1f5c4d4c4679fe95571f30963",
+   "verified": true
+  },
+  "hard-baseline-r3/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "e3190887f85f0083162d50811a6bc085aa2d816d5bec17cf8bd5af2da99f353a",
+   "verified": true
+  },
+  "hard-baseline-r3/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "cbe07f036f432c670e95eef9a85d41fba94d86e1cfd6bad62cd1bee6dca7f40b",
+   "verified": true
+  },
+  "hard-baseline-r3/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "cc01072b733e0d4b12ddd5751ea693e6134c8b20e5be18efaa7748454c1fc80c",
+   "verified": true
+  },
+  "hard-baseline-r3/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "e700e788ee2e630c76935bb406bc61bff55978792e40a4ae7fe2cc7eb1f827c4",
+   "verified": true
+  },
+  "hard-baseline-r3/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "f40ee3668c54a3401161ba61bee5a3e96b8426a8db83738e8fff829ce1576a70",
+   "verified": true
+  },
+  "hard-baseline-r3/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "379cba0937e9633f768618c7cd4cea0db5939bf06cdc77a9a9731a95e482c942",
+   "verified": true
+  },
+  "hard-baseline-r3/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "f19b0225b7764c4ca4fd766bdf74c16491053b8fd5b083605ebaa5ad787e9a46",
+   "verified": true
+  },
+  "hard-baseline-r3/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "5ad9e52315feb9470c6e821dae005a686000e4a3d871f2278608f2639be9e0c8",
+   "verified": true
+  },
+  "hard-baseline-r3/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "73aa7ff98fc1d9ebb180da0fc085ada58eaaab889314740c8410e2c9445dbfdf",
+   "verified": true
+  },
+  "hard-baseline-r3/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "e442d98329816696aa5cef1b4855f00e8950dd83689fc52987e470b26f4bab73",
+   "verified": true
+  },
+  "hard-baseline-r3/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "ec257e020790a674febac4a9735736fe2f5bfadd9043533dccae640b8788398c",
+   "verified": true
+  },
+  "hard-baseline-r3/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "b4c5ef2e0d9a6c709ff1ee40666d65ba1d4fb74f6a0f1756855d300c4c6b587f",
+   "verified": true
+  },
+  "hard-baseline-r3/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "e59e93135854040421da2878c92e0ff4e3c6b971a0503a58f0e3782581107aff",
+   "verified": true
+  },
+  "hard-baseline-r4/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "3131876a674eead804c44c129302fa0533703d4a713f2171941ebde2c23a6da4",
+   "verified": true
+  },
+  "hard-baseline-r4/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "e850fa5780194ad75950b061c7e4ede4d0b93d8cfd4197d2bf3274360bca78b9",
+   "verified": true
+  },
+  "hard-baseline-r4/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "35cb2ab2ab85ce2d67c4a4986326f8292b8f2ad088b363e5c9c652cd5af0a044",
+   "verified": true
+  },
+  "hard-baseline-r4/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "c295487d4832beb68387990f2835a54f0ebe48d16ada18579d3aab7d63372b6c",
+   "verified": true
+  },
+  "hard-baseline-r4/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "86f188aa3c207705abd97325af107bd30a0fd11170069283387087079f30737b",
+   "verified": true
+  },
+  "hard-baseline-r4/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "8f6120d69c7afbae64102bf741ce96201cf382cd0e1527ad5b8ad00d09f66c3c",
+   "verified": true
+  },
+  "hard-baseline-r4/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "c5a370bfea225a6da399913c97135c8b611e1db289c77d2cc8151da08b0bad0c",
+   "verified": true
+  },
+  "hard-baseline-r4/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "173e6be2043321350556f82fb650c8db297f4881afb9cf2e1d6a6ad5de4c52fe",
+   "verified": true
+  },
+  "hard-baseline-r4/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "665e7d09457df095190499163e830a4335ad95102e354eddf605f8aa8b8c88c7",
+   "verified": true
+  },
+  "hard-baseline-r4/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "e3f0244a7be0dd8b9de5b2f416fc86ebb6528c89f2f140c6ee678ae509287bec",
+   "verified": true
+  },
+  "hard-baseline-r4/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "f2d923ee0c9abd9bca998bda78143374771c87dd7e48255a5ff9b5c76c17515f",
+   "verified": true
+  },
+  "hard-baseline-r4/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "e8c6de00be51a4511f40c3238ea35e9ad2c3002b3522a3899d7893a029277227",
+   "verified": true
+  },
+  "hard-baseline-r4/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "7735394f84e163e01042c11bb0182b33db2ea56425255ab8d5b873fd658c2946",
+   "verified": true
+  },
+  "hard-int-off-r1/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "9d3177a935b677eb030339aef05ec36d86a847e13d1f2985d3b4c052b04fde4f",
+   "verified": true
+  },
+  "hard-int-off-r1/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "466af731dcfe67f823d919eddae0ea1421de123675bd5967c36d6ea4c1f90107",
+   "verified": true
+  },
+  "hard-int-off-r1/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "cb76905f18a2cec3f9b7d053694a2e3a9dc0c86596c70ec0f25987e19091e4af",
+   "verified": true
+  },
+  "hard-int-off-r1/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "52a0d936728272e3dbaa0e1c72055121bf825ced261e11ab53b173a475176a38",
+   "verified": true
+  },
+  "hard-int-off-r1/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "3f81f1ebaa3d803d3af20a88100457059768da42831b56c0fa8660e14fe61ae0",
+   "verified": true
+  },
+  "hard-int-off-r1/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "762ed3f5330aada74996cb583f1115fdec7692a5c3d5b48f19f5116a5987cd2b",
+   "verified": true
+  },
+  "hard-int-off-r1/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "0431ec889b4e77462b8fbf1ee28a97ee55aab03c34a46f827f0f9d58428fcaa5",
+   "verified": true
+  },
+  "hard-int-off-r1/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "df7482e10f5353aac74efea4aacf88cbb89b0f504c14bdf6f24b4670a3c9ff46",
+   "verified": true
+  },
+  "hard-int-off-r1/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "bcb8c0d14d83ac91f55941bd8d95df7506c2a0f74be1c5e6b1d93db12265320e",
+   "verified": true
+  },
+  "hard-int-off-r1/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "35f931c861eb2bdecaab3240eb99b75244ecade9dd745caf49916cd1b1d34a9c",
+   "verified": true
+  },
+  "hard-int-off-r1/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "44ed4f76a8e940485a7989fb39b5ebac421d39176a896b99ddfb0bf2b2fd4e4c",
+   "verified": true
+  },
+  "hard-int-off-r1/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "5aaa7d223e783947b3424dca440bafd202580e6ae0186c941a40abf84938a6b2",
+   "verified": true
+  },
+  "hard-int-off-r2/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "cd7477c6ff5c875265c23151f6e732e1a86229551a35d567f258fdeee89b7437",
+   "verified": true
+  },
+  "hard-int-off-r2/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "a6cf7f1a33286812ee8d2af2dfcb4fabf87defd7e95516ef488b2ad018bca153",
+   "verified": true
+  },
+  "hard-int-off-r2/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "a4e3e6ca20186196b9e23fe8f7c7e3897fc97df5c5f47dd327a78dd5b6d386c6",
+   "verified": true
+  },
+  "hard-int-off-r2/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "e00451e0b7132521f90b78bcc88e56eb09865aecad9a4943cc1e2e511fc39a17",
+   "verified": true
+  },
+  "hard-int-off-r2/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "ac214867f088ac50ce378e623fe2bbd6ea57e4fbc80ce2ed2ed787bc9311e0ae",
+   "verified": true
+  },
+  "hard-int-off-r2/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "f73f5374243f9435774c3cda32453fb093cac7ebc2e6984b75ed9cad64f3de66",
+   "verified": true
+  },
+  "hard-int-off-r2/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "d72bbff0836ce09881d0d936fac330462a604aa8fb806caced53c75e1e1b5ce8",
+   "verified": true
+  },
+  "hard-int-off-r2/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "aae31861d24f8e2a6ce6af8846d49409e3084097856638c93c8278a530db6b67",
+   "verified": true
+  },
+  "hard-int-off-r2/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "aa41ecb3c0f01c38cec9e4fa51996ab110a38029f00207010d380dba56dc8992",
+   "verified": true
+  },
+  "hard-int-off-r2/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "aef4a07dad6ed4d8315f16ba9597892d0be983152a7803ea53cac15187fdd3a0",
+   "verified": true
+  },
+  "hard-int-off-r2/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "82e3475f3d419af178dcf275aa49329703eebf87dbd21ebaceef483a59d6c661",
+   "verified": true
+  },
+  "hard-int-off-r2/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "1a0cdaa5304caf99fd7e6fa9ea4238f7623f5fee4aca73bf8a2d2599181ee3b0",
+   "verified": true
+  },
+  "hard-int-off-r2/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "9ef6e5b0f54a291b6a9c7e92ec947b6aa68b295ab8dc0b2847c9d5852d8e4cb0",
+   "verified": true
+  },
+  "hard-int-off-r2/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "8f0b4baea81fc7e900049b86540272206c560181f76dfeadacc293bb89572a9f",
+   "verified": true
+  },
+  "hard-int-off-r3/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "82fe289f699a6efa82ee0c4b3a0551e53f7ff1b9cca534caf5eb969e7d1e98c2",
+   "verified": true
+  },
+  "hard-int-off-r3/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "e69c8d33943203039bf4079d22a82a787c691837323f47514017e059c11d479d",
+   "verified": true
+  },
+  "hard-int-off-r3/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "3e763fe59ce5c69497ed305398ccf09106e377756fa9b3f3c0b909c2c6303eff",
+   "verified": true
+  },
+  "hard-int-off-r3/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "708abaa4eb7e7e1bdf1eb9a7ba3d2466a9bc0b7d60ca456596d3c53d5f32196d",
+   "verified": true
+  },
+  "hard-int-off-r3/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "4ea1d194b987bf0e794b3dd2bccef99d98986ef6b8883dd7039401b76a698355",
+   "verified": true
+  },
+  "hard-int-off-r3/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "37ef2e7b6f9b298106852213e9cee06e9e6409aa86d55f2dcf71c7fe88d183a4",
+   "verified": true
+  },
+  "hard-int-off-r3/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "3ad37d8775e6b595a407b977e7e070c3e5e0879ef402d2c0c7ff9bc593968830",
+   "verified": true
+  },
+  "hard-int-off-r3/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "9a9cfe9793edaf02407085059337558eca98f20f306c5ad5284e20803324b7e2",
+   "verified": true
+  },
+  "hard-int-off-r3/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "986cdf7d824d1126cb337d32ae2400e1cd22cfc6fc4c591814532fbfbbfef59e",
+   "verified": true
+  },
+  "hard-int-off-r3/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "64b6e114e5a3e01873510d1c59535aae378b1218deb617d25a8ebeeb249dc14e",
+   "verified": true
+  },
+  "hard-int-off-r3/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "c2d074442033e457a129c2c3a4905c722202dcb1c42bc9a086699f9aedcb6b63",
+   "verified": true
+  },
+  "hard-int-off-r3/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "608f501e514ecec478aea7e33267600e6e1dd0d6eedcc6e8a0cdb00fc7528ecc",
+   "verified": true
+  },
+  "hard-int-off-r3/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "cf45c5e56d4f7e2df64540f82733e1040951a7a5790cf282af9e59a999e7814b",
+   "verified": true
+  },
+  "hard-int-off-r3/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "b6ce9abf1590e302f1b2236260ec08f27c6f8b8dbb29df905df6cf90c1d3cc75",
+   "verified": true
+  },
+  "hard-int-on-r1/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "2fc8708ea01162afe1441be929516256e2c06c0c534b580b33269e1f1b340e94",
+   "verified": true
+  },
+  "hard-int-on-r1/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "40f84e48af979db9e905896aff4bc6a00e45bc3b8ab2cda2770c7d94f572e722",
+   "verified": true
+  },
+  "hard-int-on-r1/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "3e3c3ac2cf0b7195da1d7c9b31d5c7893260e12dc3be1d09564ab72f249f1c24",
+   "verified": true
+  },
+  "hard-int-on-r1/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "97eedd69c88544e0514a53552858da54badd07eafafeffeed77a6a7f5aee3dbb",
+   "verified": true
+  },
+  "hard-int-on-r1/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "0f2c568a34507af7b2c01b480cd43873f868c57caac4a4fc6c34e8987c2f781e",
+   "verified": true
+  },
+  "hard-int-on-r1/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "a47a8425b193c8d590041a1492577e4998ddfdaf57512f0781e91cb170c1e701",
+   "verified": true
+  },
+  "hard-int-on-r1/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "2e0a150ff0201c2dbfede50fe5b96aa8ecca37583aec20edc335fd869e008399",
+   "verified": true
+  },
+  "hard-int-on-r1/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "788973c4cc4289ddce8dd4634ed0126d976f8565d400565e793b98479339a7d2",
+   "verified": true
+  },
+  "hard-int-on-r1/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "56f16b9c8b35f9b600ea805c2c12df7c305b9cf31b17983ec068aaa63f188870",
+   "verified": true
+  },
+  "hard-int-on-r1/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "a687a1100a5cbac7ef1bf5df650f7dfde963a6165856516013af048d375a3879",
+   "verified": true
+  },
+  "hard-int-on-r1/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "5d63ab3b08203b48e3e3afce8661599c35ac598a47291924ab8e2c9972531083",
+   "verified": true
+  },
+  "hard-int-on-r1/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "b5f26b246750fd719174115dff72fadccdc938508ac2a8203df304c2b85055f1",
+   "verified": true
+  },
+  "hard-int-on-r2/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "ff7340788239a3526e3c0c55cde5c823be01024fb4f481e75ce128b2b0c16937",
+   "verified": true
+  },
+  "hard-int-on-r2/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "c0776769e4061e835c006dc41e59559166d472626d3b1719e95b9300ae21f781",
+   "verified": true
+  },
+  "hard-int-on-r2/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "434ff13aa16efaf184f9b8102d875b3125959ecee76f3ea42375fec23ca3d4b1",
+   "verified": true
+  },
+  "hard-int-on-r2/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "be74addbd2b40e6b83a7b6267c0ad6a9d921af53e4d351b8db2e6620b147683b",
+   "verified": true
+  },
+  "hard-int-on-r3/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "0f0d41f742e281ed6cb86f6dc25e06ea9111727a9aa7a6b7fcf166d9bfc143da",
+   "verified": true
+  },
+  "hard-int-on-r3/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "fbf57036086fcb2f5522387125693f995c2abcfae8672960ea488e3a403ab43f",
+   "verified": true
+  },
+  "hard-int-on-r3/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "107067d2fe7b1d3c23e8a85f4c14b89347ba91d90e5d64dfcf6ed91f548ff389",
+   "verified": true
+  },
+  "hard-int-on-r3/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "915ba25703a934e882b9ee1c01adfce44f16718284ef8e4befb14e5abfacaa5a",
+   "verified": true
+  },
+  "hard-rec2/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "bfe6d6a2daef206b4c226c9dcf9c523106094e555365be249493f94ccb19a04f",
+   "verified": true
+  },
+  "hard-rec2/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "4ecddbcf6554d6a2cfa3a5abf27a1b5e1bf756ba2f271de7d5abfc08f7724e6d",
+   "verified": true
+  },
+  "hard-rec2/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "3d1ecc294ee3e697cb1360af0267fde284085b512d1d899ef7c849fd8c2f94b3",
+   "verified": true
+  },
+  "hard-rec2/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "b4c4e12c80a7129eed7613058f87230fe48e062ba0a85ba855690f374e895dce",
+   "verified": true
+  },
+  "hard-rec2/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "207fdb9d77e70eac350818b06618876f26e2f955f4a22df0ef1f030d75bb9b36",
+   "verified": true
+  },
+  "hard-rec2/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "f1c769017b71fba3547ab2c86a389396834c25fc47c5f5f6ade57fea4f74530f",
+   "verified": true
+  },
+  "hard-rec2/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "bc598db5e05e9ee7d453c01e9156371bcae678b477864e508111242bba9432db",
+   "verified": true
+  },
+  "hard-rec2/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "059c9936f0ec1e781b94cbb961c446ddcc78a88c78daf6ba839f6116f235f112",
+   "verified": true
+  },
+  "hard-rec2/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "7dd78d4365613138ce503aeaedfc4de8ceaa418ac4439dfbbf21ddf213860048",
+   "verified": true
+  },
+  "hard-rec2/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "3b4064a76c460c0783a577c7a30a26bada99197ea89cce8b62381f64b3218a33",
+   "verified": true
+  },
+  "hard-rec2/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "fde350ebf80a4cbacf34b70c9548be3eec24f592915613c7a72b0c9ea170eaa7",
+   "verified": true
+  },
+  "hard-rec2/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "b4688ff971725fc61c9919cc126d1468eeee66ce546fd396758ce00f74728d2e",
+   "verified": true
+  },
+  "hard-rec2/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "e457d56de538d1fdc1ac5f4601f5b34228bada11d4325a24f169101d83a8b364",
+   "verified": true
+  },
+  "hard-rec3/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "ff35fbbdc5539fc2ec40ceff0243246086eb091c1163c7cc289dfbfb8131535b",
+   "verified": true
+  },
+  "hard-rec3/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "f8031aefcc669bcefe99e03b0239c91c6b79e03b9424b655c644b40b56a93989",
+   "verified": true
+  },
+  "hard-rec3/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "3aa0d2cc831a6d59bc468c1c783c0ebc48b27e0e2731a5e66143a1b8b570ad8e",
+   "verified": true
+  },
+  "hard-rec3/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "0c52086b3eadaff3187ed59b18118927cb1d72fb1ff398e3bd6892dd22929754",
+   "verified": true
+  },
+  "hard-rec3/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "5cf92c2004a46db845509703f57efe17d3fc30683c6e1c3ed8fe8da2ecf32cf1",
+   "verified": true
+  },
+  "hard-rec3/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "53c6a32d05b0106ccaa6249fd3fa5d967fe2b7e398486727cc10a8c318792079",
+   "verified": true
+  },
+  "hard-rec3/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "e09e8a937784c00e71b288d3ed07fccb5e4d4deabb722f98a3d763a00731343a",
+   "verified": true
+  },
+  "hard-rec3/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "16da597bee61f4cc610e5bd521a86eebf6d55ab57158ded919fdd625c643c5ba",
+   "verified": true
+  },
+  "hard-rec3/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "6d60ac72c4b80462f9baefd6d15284856d7b7d7737a6b0eb697bfec28dd4f69a",
+   "verified": true
+  },
+  "hard-rec6/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "c4d14a4eeb5e8e8c369f253f34f72804c14fc8c13c6ae27271dc54eaee845348",
+   "verified": true
+  },
+  "hard-rec6/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "11435857bcd653967995f9289373dce604a28a5356e7086117898b0b6abcdf7e",
+   "verified": true
+  },
+  "hard-rec6/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "677406603bd222de620dea4fb74e0d5ce06538eb14b42ceaec9fd715cba1687b",
+   "verified": true
+  },
+  "hard-rec6/h-container-accident": {
+   "has_answer": true,
+   "manifest_sha256": "c0df3ffc7816db8a1ac5371d58c453cf08cf5eb6c9e455f82dab87f5b42e05fe",
+   "verified": true
+  },
+  "hard-rec6/h-depot-charging-kw": {
+   "has_answer": true,
+   "manifest_sha256": "72f63ff7425677aa5f56ed2fb6d12af3bed2b557bc240ce7cab64937f65e40a5",
+   "verified": true
+  },
+  "hard-rec6/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "2b947b8236019117a1ab731e715ee45df366dcf04a8e3dcbbe49b8131474f3d6",
+   "verified": true
+  },
+  "hard-rec6/h-fuel-gallon": {
+   "has_answer": true,
+   "manifest_sha256": "fd6dff6e5839421809f5678e2c1b394fa70ce89037d640f9db53b6c3a86493b5",
+   "verified": true
+  },
+  "hard-rec6/h-fund-survivorship": {
+   "has_answer": true,
+   "manifest_sha256": "fe44bda8200ee382ff9589e8867dcb4e5ab1c19d1d23f5c827fdee61518ebc39",
+   "verified": true
+  },
+  "hard-rec6/h-margin-vs-markup": {
+   "has_answer": true,
+   "manifest_sha256": "0d5e87197b681a3ee10c84b76d3a974398d6fe14177d98ca47d6706b1722effd",
+   "verified": true
+  },
+  "hard-rec6/h-monthly-churn-table": {
+   "has_answer": true,
+   "manifest_sha256": "6ba29ed5ba135c2455223f34dd78fa1b65f4341cc63a01e3ea386492c7c80a05",
+   "verified": true
+  },
+  "hard-rec6/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "01c9fb2a9ec565caaf7945d8f6a9bbc4193fc8c2eb7ba07b06f5bf81991cee12",
+   "verified": true
+  },
+  "hard-rec6/h-route-average-speed": {
+   "has_answer": true,
+   "manifest_sha256": "48242c429d5fd966bfb9d044d304da853aaf85d2ba86765a8afeb6ccbd7bb389",
+   "verified": true
+  },
+  "hard-rec6/h-salary-real": {
+   "has_answer": true,
+   "manifest_sha256": "007d97c53aa52aab25afbd9454e22bb1661855384a579cdef7979da2c2815e4e",
+   "verified": true
+  },
+  "hard-rec6/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "79395fcd52c8667a8a0ffc3c8f7e1474b3ca2e8095fc3e7f308e0afeec4d6be7",
+   "verified": true
+  },
+  "rec2/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "c2f56ff2d50da2e3db271101dd341f869386de83d773841ed4a187dee1e216e6",
+   "verified": true
+  },
+  "rec2/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "972b16665c30fa26fd13303cc189f8e62c3df82c9438b929fb562ef0cd5a379e",
+   "verified": true
+  },
+  "rec2/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "9ba1fdcd40c24d41a65779a3767c35fc24aba54971c4fb91453354f6795a5e5b",
+   "verified": true
+  },
+  "rec2/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "96f3630bbe893bfa3be6aed05740d3f6813f63c6fea3cbcf9fc78cf0e46a753d",
+   "verified": true
+  },
+  "rec2/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "1b9be49e7dbc6c8e314fd5f8bc04cda839757426fa12d1ea6b0c6e0aef094f3e",
+   "verified": true
+  },
+  "rec2/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "f15935f015d1bd23ec188dd94731223dca87b7e2e6636435cbcac600d4fefbfc",
+   "verified": true
+  },
+  "rec2/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "7a96345951498fdcb9c55635abf008f7d69b07df56b7db34a6aa8206d90583b8",
+   "verified": true
+  },
+  "rec2/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "ea4fccf60edb3520dd4db31064da2d09d02d643d3d6266288f40596069d3f73a",
+   "verified": true
+  },
+  "rec2/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "f6cbae7c8aac6a6c0c5cf64b9b2f9088c4e40c180d511a43b8d88fb49535e2e6",
+   "verified": true
+  },
+  "rec2/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "8166a019eef1650da1a0bcf61e39191ed78ce732e3011ba08176d12f86f0a833",
+   "verified": true
+  },
+  "rec3/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "62a06938c6669a28416ff773d3babf10156d52049d0f83f6c117b94c152e24b5",
+   "verified": true
+  },
+  "rec3/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "fe3742aff9b9a058c3dab35c600ff52c2430a8c75d9c86c66c457347c2baed93",
+   "verified": true
+  },
+  "rec3/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "a436ba89f6f586d1cf24614115648a9559c4847fc023ae170b3828be7b609024",
+   "verified": true
+  },
+  "rec3/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "9accd7046436c211f60bc103443f41fa74a2ec768ad53485cadebb8e47c6bc04",
+   "verified": true
+  },
+  "rec3/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "7cbafd1f3458128b589d7f3e71f45acfcd9e4d48957ae08e92a7d5b72ac47e8a",
+   "verified": true
+  },
+  "rec3/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "5800666ef9862dfab00c134c4e030c25b37c0aefb289a84a640878bb6a9ea81e",
+   "verified": true
+  },
+  "rec3/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "affe176626520c6f577a95c5defba1c15dfbef94f8160981a058538822747e2e",
+   "verified": true
+  },
+  "rec3/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "2bf149bc4730053fb7ca250e8564ca20712db4720971c5d5356e08f570378fc1",
+   "verified": true
+  },
+  "rec3/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "1d8fab0f2fa9aa666185d77d8e373ff1b52d843b76548b83d58851b72f8dbb5b",
+   "verified": true
+  },
+  "rec6/atmos-mass": {
+   "has_answer": true,
+   "manifest_sha256": "d974d96e0837c8ecbcdf65eb175a712353cbc13b768e00acdb7fa956b2673b57",
+   "verified": true
+  },
+  "rec6/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "fababa159739c7ca7ca2060eaf9e201755ee3ce641b84d9f963481e1bc4b3e31",
+   "verified": true
+  },
+  "rec6/car-fuel-decision": {
+   "has_answer": true,
+   "manifest_sha256": "a542979293b1c2b083c8cb30fd43a41d3249ab5235f61cade9de0623532cb05d",
+   "verified": true
+  },
+  "rec6/discount-stacking": {
+   "has_answer": true,
+   "manifest_sha256": "f26981ab496840fc12163078ac70eb9d416ad998df51e05eb9f514a5392fa984",
+   "verified": true
+  },
+  "rec6/equator-speed": {
+   "has_answer": true,
+   "manifest_sha256": "0f430727d4aec518f1d134e9bbd8e4fcb4c86abbd46264741a020944f81ab09f",
+   "verified": true
+  },
+  "rec6/family-loan-interest": {
+   "has_answer": true,
+   "manifest_sha256": "f9a0b1537469ea4945d9666cd95ad480da6d733f0ec1250612729fb5e0a211cf",
+   "verified": true
+  },
+  "rec6/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "1b7eec46df3466820c3704de30c525e5f0af944b2f6d1e75a0e40bbd7f6a677c",
+   "verified": true
+  },
+  "rec6/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "fe6a1bcdda87112a3a1712224f201b514f007ca581e5f068da36202c4655cd3a",
+   "verified": true
+  },
+  "rec6/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "463c6a0c7ea0b1cbb49de4b1351d20e555cc29b827b577f03d23ec1d30227043",
+   "verified": true
+  },
+  "rec6/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "a6ce1b2b92db6ebd4e0fd6681a635ca88e6d0e2b12bc7408e22af54c4ad870a2",
+   "verified": true
+  },
+  "rr-easy-baseline-r3/great-wall-moon": {
+   "has_answer": true,
+   "manifest_sha256": "0c7396603a77ab354522cc5bd9184573de9be252b1d5527f90fd4fe1ac8c71cf",
+   "verified": true
+  },
+  "rr-easy-int-off-r2/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "6fcaadd843a42ebbd5a773d357f9749c58b6fa4db3c14d86ffeb2ec5b2b6ef7f",
+   "verified": true
+  },
+  "rr-easy-int-on-r1/marathon-pace": {
+   "has_answer": true,
+   "manifest_sha256": "0118fcf47a7538f33252d8319e791ef2230498c3926968d2845dfe709a8ff904",
+   "verified": true
+  },
+  "rr-easy-int-on-r1/sun-vanish-distance": {
+   "has_answer": true,
+   "manifest_sha256": "7a8413d41aaa4cdfd3aaad3c9449cde6518712e6e2e91234d171912500806bb0",
+   "verified": true
+  },
+  "rr-easy-int-on-r1/water-heater-energy": {
+   "has_answer": true,
+   "manifest_sha256": "1c1b435f83ba6d2abd0836e0418369dfe8b9eef505940f8f1d3b882072c16337",
+   "verified": true
+  },
+  "rr-hard-baseline-r4/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "a46790789f179ae145d20f33197232141763938d60f2a972ccf0a6c7ef271b71",
+   "verified": true
+  },
+  "rr-hard-int-off-r1/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "19ad4b5c5af82d021a4a39fdc8e6ca462222e88daeb74e569693bdf8faf0a579",
+   "verified": true
+  },
+  "rr-hard-int-off-r1/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "7c435690fd32e368188a48bb666dcbd81a2a16fb86243a5b3df6a3bd43f22294",
+   "verified": true
+  },
+  "rr-hard-int-on-r1/h-backup-window": {
+   "has_answer": true,
+   "manifest_sha256": "2df4a0cf634b388458ea6f1886763243cb80a084b71fc307946fa785e68adcf0",
+   "verified": true
+  },
+  "rr-hard-int-on-r1/h-repair-partner-routing": {
+   "has_answer": true,
+   "manifest_sha256": "04bbb829697e6946ce431ef100ee4651126679645db074a55a1aa81008c1d9da",
+   "verified": true
+  },
+  "rr-hard-rec3/h-coaching-regression": {
+   "has_answer": true,
+   "manifest_sha256": "c154ab221c44de59f91dc2be4fbe93a4bc84cfcf8ca09e5e124afdadf65b9bde",
+   "verified": true
+  },
+  "rr-hard-rec3/h-coffee-cart": {
+   "has_answer": true,
+   "manifest_sha256": "bbf61d16906deb58ea565dd2480af0ea7cc764548bf7125fe032414ce011dfbf",
+   "verified": true
+  },
+  "rr-hard-rec3/h-double-flag-screening": {
+   "has_answer": true,
+   "manifest_sha256": "4f2fd09365c9686dccc4bc6ab7ee44aabfe145f147880b7e8889d8d8fa613060",
+   "verified": true
+  },
+  "rr-hard-rec3/h-vendor-tco-table": {
+   "has_answer": true,
+   "manifest_sha256": "3c866b4529a00816cf65de3bf1eba2aab00cd6837664b1d1dad4f47698263418",
+   "verified": true
+  },
+  "rr-rec3/birthday-23": {
+   "has_answer": true,
+   "manifest_sha256": "b5b1fb0feaed7da41005ae7e904831dbe26add3f0dbad04fc9472e7dc6a047f7",
+   "verified": true
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "1": "easy-baseline-r3/discount-stacking",
+ "10": "rec3/discount-stacking",
+ "2": "rec6/discount-stacking",
+ "3": "rec2/discount-stacking",
+ "4": "easy-int-on-r1/discount-stacking",
+ "5": "easy-baseline-r2/discount-stacking",
+ "6": "easy-int-off-r3/discount-stacking",
+ "7": "easy-int-off-r1/discount-stacking",
+ "8": "baseline/discount-stacking",
+ "9": "easy-int-off-r2/discount-stacking"
+}
