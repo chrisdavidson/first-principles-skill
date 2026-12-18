@@ -13,6 +13,16 @@ installed session.
 
 ## [Unreleased]
 
+### Changed — reading guide no longer calls the band "how sure"
+
+`how-to-read.md` (the guide delivered beside every report) described the band as "how sure the
+analysis is" and told readers to "act when the band is HIGH". The agent's own definition is how
+much is still outstanding, and the band separated right from wrong answers only weakly when measured
+(`docs/confidence-screen-result.md`). The guide now says the band is how much is outstanding, that a
+HIGH band is not a measured chance the answer is right, and to spot-check the input relied on most;
+one sentence was shortened to stay inside the guide's word ceiling. The agent body, rubric, templates
+and the persona contract are unchanged. Not released: no version stamp moved.
+
 ### Measured — option C gap probe, stopped at its rule, not adopted
 
 To get wrong answers for testing confidence signals, one needed number was removed from each of 20
