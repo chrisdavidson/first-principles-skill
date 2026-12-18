@@ -13,6 +13,16 @@ installed session.
 
 ## [Unreleased]
 
+### Measured — option C gap probe, stopped at its rule, not adopted
+
+To get wrong answers for testing confidence signals, one needed number was removed from each of 20
+numeric problems and the agent (Haiku 5.5, reviewer off) was run on each. **0 of 20** runs gave a
+number without noting the gap, against a stop rule of fewer than 4, so the probe stopped
+(`docs/confidence-gap-probe-result.md`). The agent, its hook and the version were not changed.
+
+- Spend: 20 agent runs, about $0.43 as reported. Evidence and the probe script in
+  `tests/confidence-gap-probe/`; no gate registered.
+
 ## [9.22.1] — 2026-12-17
 
 Patch release: **measurement records and test tooling only.** The agent body, rubric, templates,
