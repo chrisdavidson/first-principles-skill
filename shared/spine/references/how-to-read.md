@@ -7,7 +7,7 @@ and in what order.
 
 Read the `## Answer` block first: in the reader report it is the one-page Executive Summary.
 "The question" says what was asked; the "Recommendation", what to do; "Key findings" and "Value
-and risks", why and at what cost; the "Band (from §6)", how sure the analysis is (HIGH, MEDIUM or
+and risks", why and at what cost; the "Band (from §6)", how much is still outstanding (HIGH, MEDIUM or
 LOW); "Would change it", what evidence would move it; "Next steps", the actions in order. Each
 line names its chain, such as (chain C2), so a doubtful claim can be traced.
 
@@ -22,8 +22,8 @@ line names its chain, such as (chain C2), so a doubtful claim can be traced.
   unproven. Then look in the "Ground Truths" for any id written as `GT-N?`: that fact was not
   verified.
 
-A persona view for your role, if one sits beside the report, summarises what the analysis
-offers you; the six sections remain the source.
+A persona view beside the report summarises it for your role; the six sections remain the
+source.
 
 ## Audit path for high-stakes decisions
 
@@ -50,7 +50,7 @@ Follow one claim back to its evidence:
 
 ## When to act and when to dig
 
-Act when the Answer's band is HIGH and no ground truth the Conclusion rests on is marked `?`.
+A HIGH band with no `?`-marked ground truth means the rubric found nothing outstanding. It is not a measured chance that the answer is right, so spot-check the one input you rely on most.
 Section 6's `**Pre-check:**` line lists those inputs under `?-marked`; its `Inputs ceiling` only
 caps the band, and the `**Confidence:**` line is the band itself.
 
