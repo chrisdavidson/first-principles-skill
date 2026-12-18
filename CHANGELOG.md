@@ -13,6 +13,13 @@ installed session.
 
 ## [Unreleased]
 
+## [9.22.2] — 2026-12-17
+
+Patch release: **the reading guide no longer calls the confidence band "how sure".** Only
+`how-to-read.md`, the guide delivered beside every report, changes in the shipped tree; the agent
+body, rubric, templates, skills, persona contract and delivery guard are byte-identical to 9.22.1.
+It also carries the record of the option C gap probe, a measurement that changed nothing shipped.
+
 ### Changed — reading guide no longer calls the band "how sure"
 
 `how-to-read.md` (the guide delivered beside every report) described the band as "how sure the

@@ -3,7 +3,7 @@ name: fishbone
 description: Runs a focused fishbone only — breadth-first cause-category map. Invoke via /fishbone only.
 disable-model-invocation: true
 metadata:
-  version: "9.22.1"
+  version: "9.22.2"
 license: MIT
 ---
 # Focused Fishbone Mode
