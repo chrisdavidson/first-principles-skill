@@ -3,7 +3,7 @@ name: inversion
 description: Runs a focused inversion only — enumerates failure preconditions. Invoke via /inversion only.
 disable-model-invocation: true
 metadata:
-  version: "9.22.1"
+  version: "9.22.2"
 license: MIT
 ---
 # Focused Inversion Mode
