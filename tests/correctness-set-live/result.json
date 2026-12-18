@@ -1,0 +1,231 @@
+{
+ "measured": "2026-12-18",
+ "set_version": 1,
+ "author_model": "claude-sonnet-5-5",
+ "reviewer": "off",
+ "runs_per_problem": 1,
+ "arms": {
+  "new": {
+   "plugin_version": "9.22.2",
+   "commit": "5d72e1c0a8e5ffa341e1cbf09be57bc3e0d818ba",
+   "correct": 16,
+   "n": 16,
+   "wilson95": [
+    0.806,
+    1.0
+   ],
+   "scorer_sha256": "311d29ff171ecf1c174d2c0bb01a8a43aef7571849411d62a1e4f64e606becbb",
+   "keys_sha256": "67c047164f06d7364b9243e9c87e4fc3aa15ffe9be0a87717be1cd590da2cea2",
+   "problems_sha256": "30aef61bf44b7b52ca8aa7ad53f068e4a56fbc0fc6b05e29b762e37798fcb4a1",
+   "results": [
+    {
+     "id": "KA-01",
+     "status": "CORRECT",
+     "value": 251.16,
+     "via": "marker"
+    },
+    {
+     "id": "KA-02",
+     "status": "CORRECT",
+     "value": 2528.27,
+     "via": "marker"
+    },
+    {
+     "id": "KA-03",
+     "status": "CORRECT",
+     "value": 11.186,
+     "via": "marker"
+    },
+    {
+     "id": "KA-04",
+     "status": "CORRECT",
+     "value": 23.0,
+     "via": "marker"
+    },
+    {
+     "id": "KA-05",
+     "status": "CORRECT",
+     "value": 22.2222,
+     "via": "marker"
+    },
+    {
+     "id": "KA-06",
+     "status": "CORRECT",
+     "value": 4.188,
+     "via": "marker"
+    },
+    {
+     "id": "KA-07",
+     "status": "CORRECT",
+     "value": 35786.0,
+     "via": "marker"
+    },
+    {
+     "id": "KA-08",
+     "status": "CORRECT",
+     "value": 66.667,
+     "via": "marker"
+    },
+    {
+     "id": "PF-01",
+     "status": "CORRECT",
+     "value": 9.17,
+     "via": "marker"
+    },
+    {
+     "id": "PF-02",
+     "status": "CORRECT",
+     "value": 25.0,
+     "via": "marker"
+    },
+    {
+     "id": "PF-03",
+     "status": "CORRECT",
+     "value": 15.0,
+     "via": "marker"
+    },
+    {
+     "id": "PF-04",
+     "status": "CORRECT",
+     "value": "A",
+     "via": "marker"
+    },
+    {
+     "id": "PF-05",
+     "status": "CORRECT",
+     "value": 0.05,
+     "via": "marker"
+    },
+    {
+     "id": "PF-06",
+     "status": "CORRECT",
+     "value": 2.0196,
+     "via": "marker"
+    },
+    {
+     "id": "PF-07",
+     "status": "CORRECT",
+     "value": 75.0,
+     "via": "marker"
+    },
+    {
+     "id": "PF-08",
+     "status": "CORRECT",
+     "value": 80.0,
+     "via": "marker"
+    }
+   ]
+  },
+  "old": {
+   "plugin_version": "9.13.0",
+   "commit": "bf0cf661eb5b811494acbd51ac4de733aded4ae8",
+   "correct": 16,
+   "n": 16,
+   "wilson95": [
+    0.806,
+    1.0
+   ],
+   "scorer_sha256": "311d29ff171ecf1c174d2c0bb01a8a43aef7571849411d62a1e4f64e606becbb",
+   "keys_sha256": "67c047164f06d7364b9243e9c87e4fc3aa15ffe9be0a87717be1cd590da2cea2",
+   "problems_sha256": "30aef61bf44b7b52ca8aa7ad53f068e4a56fbc0fc6b05e29b762e37798fcb4a1",
+   "results": [
+    {
+     "id": "KA-01",
+     "status": "CORRECT",
+     "value": 251.2,
+     "via": "marker"
+    },
+    {
+     "id": "KA-02",
+     "status": "CORRECT",
+     "value": 2528.27,
+     "via": "marker"
+    },
+    {
+     "id": "KA-03",
+     "status": "CORRECT",
+     "value": 11.186,
+     "via": "marker"
+    },
+    {
+     "id": "KA-04",
+     "status": "CORRECT",
+     "value": 23.0,
+     "via": "marker"
+    },
+    {
+     "id": "KA-05",
+     "status": "CORRECT",
+     "value": 22.2222,
+     "via": "marker"
+    },
+    {
+     "id": "KA-06",
+     "status": "CORRECT",
+     "value": 4.188,
+     "via": "marker"
+    },
+    {
+     "id": "KA-07",
+     "status": "CORRECT",
+     "value": 35786.0,
+     "via": "marker"
+    },
+    {
+     "id": "KA-08",
+     "status": "CORRECT",
+     "value": 66.67,
+     "via": "marker"
+    },
+    {
+     "id": "PF-01",
+     "status": "CORRECT",
+     "value": 9.17,
+     "via": "marker"
+    },
+    {
+     "id": "PF-02",
+     "status": "CORRECT",
+     "value": 25.0,
+     "via": "marker"
+    },
+    {
+     "id": "PF-03",
+     "status": "CORRECT",
+     "value": 15.0,
+     "via": "marker"
+    },
+    {
+     "id": "PF-04",
+     "status": "CORRECT",
+     "value": "A",
+     "via": "marker"
+    },
+    {
+     "id": "PF-05",
+     "status": "CORRECT",
+     "value": 0.05,
+     "via": "marker"
+    },
+    {
+     "id": "PF-06",
+     "status": "CORRECT",
+     "value": 2.02,
+     "via": "marker"
+    },
+    {
+     "id": "PF-07",
+     "status": "CORRECT",
+     "value": 75.0,
+     "via": "marker"
+    },
+    {
+     "id": "PF-08",
+     "status": "CORRECT",
+     "value": 80.0,
+     "via": "marker"
+    }
+   ]
+  }
+ }
+}
