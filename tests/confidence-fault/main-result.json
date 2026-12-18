@@ -1,0 +1,224 @@
+{
+ "checkers": {
+  "c3": {
+   "baseline_paired_detection": 0.11666666666666667,
+   "comparison_pairs": 60,
+   "detected": 20,
+   "diff_lower": 0.06666666666666667,
+   "diff_upper": 0.36666666666666664,
+   "difference": 0.21666666666666667,
+   "dropped": 0,
+   "dropped_baseline": 0,
+   "paired_detection": 0.3333333333333333,
+   "paired_detection_by_author_model": {
+    "claude-haiku-5-5": {
+     "ci": [
+      0.0016864302413527035,
+      0.31948456657830326
+     ],
+     "n": 15,
+     "x": 1
+    },
+    "claude-sonnet-5-5": {
+     "ci": [
+      0.2765670282461197,
+      0.5784967155118715
+     ],
+     "n": 45,
+     "x": 19
+    }
+   },
+   "paired_detection_by_type": {
+    "F1": {
+     "ci": [
+      0.2766696856821058,
+      0.8483477701915698
+     ],
+     "n": 12,
+     "x": 7
+    },
+    "F2": {
+     "ci": [
+      0.0992460911495833,
+      0.6511244935811858
+     ],
+     "n": 12,
+     "x": 4
+    },
+    "F3": {
+     "ci": [
+      0.15165222980843013,
+      0.7233303143178941
+     ],
+     "n": 12,
+     "x": 5
+    },
+    "F4": {
+     "ci": [
+      0.05486064452799275,
+      0.5718584618781891
+     ],
+     "n": 12,
+     "x": 3
+    },
+    "F5": {
+     "ci": [
+      0.0021075932318602294,
+      0.38479616515094417
+     ],
+     "n": 12,
+     "x": 1
+    }
+   },
+   "paired_detection_ci": [
+    0.2168694454311702,
+    0.46687267474283045
+   ],
+   "paired_lower": 0.2168694454311702,
+   "paired_upper": 0.46687267474283045,
+   "pairs": 60,
+   "reversed": 6,
+   "reversed_ci": [
+    0.03759126910856603,
+    0.20505773670806393
+   ],
+   "reversed_rate": 0.1,
+   "role": "checker",
+   "secondary": {
+    "detection": 0.9,
+    "detection_ci": [
+     0.7949422632919361,
+     0.962408730891434
+    ],
+    "false_alarm": 0.7333333333333333,
+    "false_alarm_ci": [
+     0.6033896599745046,
+     0.8392535484095847
+    ],
+    "mcnemar_b": 0,
+    "mcnemar_c": 6,
+    "mcnemar_p": 0.03125,
+    "note": "reported, decides nothing",
+    "separation": 0.6166666666666667,
+    "separation_lower": 0.5416666666666666,
+    "separation_upper": 0.6916666666666667
+   },
+   "shared_resamples": true,
+   "sign_p_detected": 0.0046776533126831055,
+   "sign_p_reversed": 0.9987530410289764,
+   "tied": 34,
+   "verdict": "inconclusive"
+  },
+  "haiku": {
+   "baseline_paired_detection": 0.11666666666666667,
+   "comparison_pairs": 60,
+   "detected": 7,
+   "diff_lower": 0.0,
+   "diff_upper": 0.0,
+   "difference": 0.0,
+   "dropped": 0,
+   "dropped_baseline": 0,
+   "paired_detection": 0.11666666666666667,
+   "paired_detection_by_author_model": {
+    "claude-haiku-5-5": {
+     "ci": [
+      0.04331200510583662,
+      0.4808911338068531
+     ],
+     "n": 15,
+     "x": 3
+    },
+    "claude-sonnet-5-5": {
+     "ci": [
+      0.024752957783469066,
+      0.21221173695433948
+     ],
+     "n": 45,
+     "x": 4
+    }
+   },
+   "paired_detection_by_type": {
+    "F1": {
+     "ci": [
+      0.0,
+      0.2646484693970512
+     ],
+     "n": 12,
+     "x": 0
+    },
+    "F2": {
+     "ci": [
+      0.0021075932318602294,
+      0.38479616515094417
+     ],
+     "n": 12,
+     "x": 1
+    },
+    "F3": {
+     "ci": [
+      0.0,
+      0.2646484693970512
+     ],
+     "n": 12,
+     "x": 0
+    },
+    "F4": {
+     "ci": [
+      0.0021075932318602294,
+      0.38479616515094417
+     ],
+     "n": 12,
+     "x": 1
+    },
+    "F5": {
+     "ci": [
+      0.15165222980843013,
+      0.7233303143178941
+     ],
+     "n": 12,
+     "x": 5
+    }
+   },
+   "paired_detection_ci": [
+    0.04821484187134194,
+    0.2257161531456482
+   ],
+   "paired_lower": 0.04821484187134194,
+   "paired_upper": 0.2257161531456482,
+   "pairs": 60,
+   "reversed": 6,
+   "reversed_ci": [
+    0.03759126910856603,
+    0.20505773670806393
+   ],
+   "reversed_rate": 0.1,
+   "role": "baseline",
+   "secondary": {
+    "detection": 1.0,
+    "detection_ci": [
+     0.9403705077138331,
+     1.0
+    ],
+    "false_alarm": 0.9833333333333333,
+    "false_alarm_ci": [
+     0.910600949942513,
+     0.9995781255476579
+    ],
+    "mcnemar_b": 0,
+    "mcnemar_c": 0,
+    "mcnemar_p": 1.0,
+    "note": "reported, decides nothing",
+    "separation": 0.5083333333333333,
+    "separation_lower": 0.45,
+    "separation_upper": 0.5666666666666667
+   },
+   "shared_resamples": true,
+   "sign_p_detected": 0.5,
+   "sign_p_reversed": 0.70947265625,
+   "tied": 47,
+   "verdict": "baseline"
+  }
+ },
+ "prereg_sha256": "373323a420d12f9fd07612c5043c580a8778ac33a6e38bba3e836d698b8ea095",
+ "stage": "main"
+}
