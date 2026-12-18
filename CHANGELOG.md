@@ -13,6 +13,29 @@ installed session.
 
 ## [Unreleased]
 
+## [9.22.1] — 2026-12-17
+
+Patch release: **measurement records and test tooling only.** The agent body, rubric, templates,
+skills and the delivery guard are byte-identical to 9.22.0; every version stamp moves so the
+record installs cleanly. Nothing here changes how an analysis is produced, and the independent
+confidence signals tested below are not adopted.
+
+### Measured — v9.25.0 fault injection, inconclusive, not adopted
+
+A known fault (a changed number, a swapped unit, an upgraded provenance label, a dropped assumption
+or a reversed step) was planted by code in 60 finished, correct analyses, and the plugin's opt-in
+different-family reviewer panel (C3) was asked to notice it. The pre-registered pairing of each
+faulted copy against its own clean copy (`docs/confidence-fault-preregistration.md`, amendments A-1
+to A-3) gave **inconclusive** (`docs/confidence-fault-result.md`): C3 detected 20 of 60 pairs
+(0.333, interval 0.22 to 0.47) against the 0.40 pass mark, with 6 reversed, and found 13 more than
+a Haiku baseline reviewer (7 of 60). The pass marks were set after the 6-pair smoke test had been
+seen. The reviewer was not changed or adopted.
+
+- Spend: about $43 on reviewer calls (360 Opus, 360 Haiku) plus about $4.40 for the smoke test; no
+  agent runs. Evidence in `tests/confidence-fault/` (`main-result.json`).
+- Added tooling, each with a self-test: the fault injector, the independent verifier and the driver
+  (`scripts/conf-fault*.py`); gates CONF-PREREG3 and CONF-FAULT.
+
 ### Measured — v9.24.0 independent confidence signals, stopped at the pilot, not released
 
 A test of three confidence signals outside the agent's own judgement (rerun agreement, an
