@@ -13,6 +13,17 @@ installed session.
 
 ## [Unreleased]
 
+### Measured — correctness set, first live run: 16 of 16 on both 9.22.2 and 9.13.0
+
+The 16-problem release correctness set (CORRECT-01) was run live for the first time, one run per
+problem on 9.22.2 and on 9.13.0 (Sonnet 5.5, reviewer off). Both scored **16 of 16** by the
+committed scorer, against a pass mark of 13, so the stage-2 repeats were not run
+(`docs/correctness-set-live-result.md`). Both arms are at the ceiling, so the run cannot show the
+newer release is more correct, and it covers no open-ended analysis or reviewer behaviour. The
+agent, its hook and the version were not changed.
+
+- Evidence: `tests/correctness-set-live/result.json`; 32 agent runs, cost not recorded.
+
 ## [9.22.2] — 2026-12-17
 
 Patch release: **the reading guide no longer calls the confidence band "how sure".** Only
