@@ -333,6 +333,22 @@ def _load_harness():
 
 QH = _load_harness()
 
+
+def _load_strip_xrefs() -> Callable[[str], str]:
+    """`strip_xrefs` from check-summary-block.py, loaded the way the harness is."""
+    path = REPO_ROOT / "scripts" / "check-summary-block.py"
+    spec = importlib.util.spec_from_file_location("_sb_for_provenance_rollup", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"error: cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.strip_xrefs
+
+
+# XREF-01: a linked working file is read as its unlinked original.
+_STRIP_XREFS: Callable[[str], str] = _load_strip_xrefs()
+
 # The harness names this module relies on. Asserted by
 # `harness_surface_problems()` so a rename there is caught loudly instead of
 # skipping a check silently.
@@ -761,6 +777,7 @@ _ROLLUP_LOCATOR: RollupLocator = find_rollup
 
 def read_document(name: str, text: str) -> DocReading:
     """Read one analysis document: presence, check 2, check 3."""
+    text = _STRIP_XREFS(text)
     try:
         sections = QH._slice_sections(text)
     except QH.SectionResolutionError as exc:
@@ -2170,6 +2187,7 @@ INJECTIONS: tuple[str, ...] = (
     "kept-row-dropped",
     "locator-never",
     "locator-everywhere",
+    "xref-strip-disabled",
 )
 
 # The control group each injection must be caught BY (WR-06). A failure from
@@ -2189,7 +2207,37 @@ _INJECTION_GROUP: dict[str, str] = {
     "kept-row-dropped": "retirement",
     "locator-never": "line-format-pin",
     "locator-everywhere": "line-format-pin",
+    "xref-strip-disabled": "xref",
 }
+
+
+_XREF_DIR = REPO_ROOT / "tests" / "xref-v9"
+_XREF_SLUGS: tuple[str, ...] = (
+    "software-systems",
+    "personal-general",
+    "estimate-fermi",
+    "product-business-2",
+)
+
+
+def xref_problems() -> list[str]:
+    """read_document over a linked twin must equal read_document over its source."""
+    problems: list[str] = []
+    for slug in _XREF_SLUGS:
+        src = REPO_ROOT / "shared" / "examples" / f"{slug}.md"
+        twin = _XREF_DIR / f"{slug}.linked.md"
+        a = read_document(slug, src.read_text(encoding="utf-8"))
+        b = read_document(slug, twin.read_text(encoding="utf-8"))
+        if a.population == 0:
+            problems.append(f"{slug}: source reads an empty section 3 (vacuous comparison)")
+        if a != b:
+            problems.append(f"{slug}: linked twin reads differently from its source")
+    return problems
+
+
+def _inject_strip_disabled(text: str) -> str:
+    """The cross-reference normalisation stubbed to the identity."""
+    return text
 
 
 def _inject_always_pass(rollup: Rollup, population: list[GroundTruth]) -> list[str]:
@@ -2291,7 +2339,8 @@ def _inject_locator_everywhere(section3: str) -> Rollup | None:
 def _run_controls(injection: str | None) -> list[str]:
     """Run every control group, with `injection` (if any) active."""
     global _SECTION3_PARSER, _CHECK2, _TEMPLATE_READ_CENSUS, _ROLLUP_LOCATOR
-    global _EXEMPLAR_TEXT, _TEMPLATE_ONLY_SURFACES
+    global _EXEMPLAR_TEXT, _TEMPLATE_ONLY_SURFACES, _STRIP_XREFS
+    saved_strip = _STRIP_XREFS
     saved_parser, saved_check2, saved_census = (
         _SECTION3_PARSER,
         _CHECK2,
@@ -2322,6 +2371,8 @@ def _run_controls(injection: str | None) -> list[str]:
         _ROLLUP_LOCATOR = _inject_locator_never
     elif injection == "locator-everywhere":
         _ROLLUP_LOCATOR = _inject_locator_everywhere
+    elif injection == "xref-strip-disabled":
+        _STRIP_XREFS = _inject_strip_disabled
     elif injection is not None:
         raise SystemExit(f"error: unknown injection {injection!r}; one of {INJECTIONS}")
 
@@ -2340,6 +2391,7 @@ def _run_controls(injection: str | None) -> list[str]:
         problems += [f"[fixture] {p}" for p in fixture_problems()]
         problems += [f"[report-only] {p}" for p in report_only_problems()]
         problems += [f"[exemplar] {p}" for p in exemplar_problems()]
+        problems += [f"[xref] {p}" for p in xref_problems()]
         return problems
     finally:
         _SECTION3_PARSER, _CHECK2, _TEMPLATE_READ_CENSUS = (
@@ -2349,6 +2401,7 @@ def _run_controls(injection: str | None) -> list[str]:
         )
         _EXEMPLAR_TEXT, _TEMPLATE_ONLY_SURFACES = saved_exemplar_text, saved_surfaces
         _ROLLUP_LOCATOR = saved_locator
+        _STRIP_XREFS = saved_strip
 
 
 def self_test(injection: str | None = None) -> int:

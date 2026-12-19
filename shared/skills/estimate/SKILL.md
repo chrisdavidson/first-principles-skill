@@ -3,7 +3,7 @@ name: estimate
 description: Runs a focused estimate only — magnitude rebuild from units. Invoke via /estimate only.
 disable-model-invocation: true
 metadata:
-  version: "9.22.2"
+  version: "9.23.0"
 license: MIT
 ---
 # Focused Estimate Mode

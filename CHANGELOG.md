@@ -13,6 +13,26 @@ installed session.
 
 ## [Unreleased]
 
+## [9.23.0] — 2026-12-19
+
+Minor release: **ground-truth, success-criterion and chain ids in the reader report and working file
+are clickable links**, in the Markdown and in the PDF. The agent body gains a delivery step (the
+later steps are renumbered), the report page template changes (blue underlined links, Contents
+listing the numbered sections only) and the guide and index links in the report PDF point at
+their sibling PDFs. The 9.23.0 tag is this release; the "v9.23.0 … not released" entry further
+down names an earlier milestone that was never shipped under that number.
+
+### Added — clickable cross-references in the reader report and working file
+
+Every ground truth, success criterion and chain mention in the reader report and the working
+file now links to its definition, in Markdown and in the PDF. This is a new delivery step 8; the
+later steps are renumbered 9 and 10. A token the file defines nowhere stays plain text, and SCn
+links exist only where a file defines `- SCn —` bullets. Fenced blocks, the H1 title and inline
+code are untouched, and the pass is idempotent. SUMM-BLOCK, PERSONA-GATE and PROV-ROLLUP read
+linked files through `strip_xrefs`. FIG-GATE gained the controls X01 to X07 (counts as generated).
+The Markdown-previewer reading is in `docs/xref-markdown-preview.md`. Assumption ids and figures
+are not linked.
+
 ### Measured — correctness set, first live run: 16 of 16 on both 9.22.2 and 9.13.0
 
 The 16-problem release correctness set (CORRECT-01) was run live for the first time, one run per

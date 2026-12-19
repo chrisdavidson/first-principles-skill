@@ -41,9 +41,9 @@ fi
 TEMP_TEMPLATE=$(mktemp)
 awk '/^```latex$/ { f = 1; next } f && /^```$/ { exit } f' "$TEMPLATE_PATH" > "$TEMP_TEMPLATE"
 
-# Render PDF
+# Render PDF (the last sed expression turns the report's cross-reference anchors into pandoc spans so the PDF's internal links resolve)
 OUTPUT_PDF="${REPORT_MD%.md}.eisvogel.pdf"
-sed 's/ · \[Working file\][(][^)]*)//; s/](HOW-TO-READ\.md)/](HOW-TO-READ.pdf)/g; s/](INDEX\.md)/](INDEX.pdf)/g; s/\[\([^]]*\)\](\([^)]*\)\.md)/\1/g' "$REPORT_MD" | \
+sed 's/ · \[Working file\][(][^)]*)//; s/](HOW-TO-READ\.md)/](HOW-TO-READ.pdf)/g; s/](INDEX\.md)/](INDEX.pdf)/g; s/\[\([^]]*\)\](\([^)]*\)\.md)/\1/g; s/<span id="\([^"]*\)"><\/span>/[]{#\1}/g' "$REPORT_MD" | \
   pandoc -f commonmark_x \
     --template="$TEMP_TEMPLATE" \
     --pdf-engine=xelatex \

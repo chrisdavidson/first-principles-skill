@@ -16,7 +16,7 @@ fixture JSON -- never from the drawn SVG geometry. FIG-01 through FIG-05 name
 the requirements this mechanises; this module's own finding codes are
 FIG-EXTRACT, FIG-FIXTURE, FIG-COMPILE, FIG-METADATA, FIG-GTS, FIG-CHAINS,
 FIG-EDGES, FIG-CONCL-EDGES, FIG-CELLS, FIG-OVERFLOW, FIG-SVG, FIG-FONT,
-FIG-ANCHOR and FIG-LAYOUT.
+FIG-ANCHOR, FIG-LAYOUT, FIG-ESPAGE and FIG-XREF.
 
 Since backlog 999.195 it also compiles the PDF page template
 (`shared/spine/references/report-layout.md`, extracted with the same awk
@@ -26,6 +26,18 @@ example and the reading guide, and asserts each one yields a real PDF. Commit
 PDF failed for three days with the battery GREEN, because nothing here read
 that file. Controls L02 and L03 must fail: the frozen 45f6244a template, and
 the shipped template with a content-valued `document(author:)` injected.
+
+Phase 107 gates the agent's cross-reference step (delivery step 8). Controls
+X01 and X02 extract the step-6, step-8 and step-9 shell blocks from
+`shared/spine/SKILL-body.md` (and its generated twin), run them verbatim, and
+require the output to equal the committed twins under `tests/xref-v9/`, every
+`href="#x"` in a `pandoc -f gfm -t html` rendering to meet exactly one
+`id="x"`, fenced blocks to be unchanged, a rerun to change nothing, and every
+Markdown internal link to reach the PDF as a resolving typst label. X03 to X07
+must each fail for FIG-XREF alone: a dangling `](#gt-9)`, the fence rule
+removed, the rerun guard removed, the PDF label rewrite removed, and the
+defined-ids-only rule removed. Editing any of the four shared examples used as
+twin sources requires regenerating the twins (see tests/xref-v9/README.md).
 
 Two-layer BLOCKED design (see Pitfall 1 in the phase research): this script's
 own `--self-test`/`--render` exit with code 1 (RED, since Phase 89 plan 01;
@@ -107,6 +119,7 @@ FINDING_CODES: tuple[str, ...] = (
     "FIG-ANCHOR",
     "FIG-LAYOUT",
     "FIG-ESPAGE",
+    "FIG-XREF",
 )
 
 _EXEMPT_FROM_OBSERVATION = frozenset(
@@ -886,6 +899,7 @@ def _u04_code_registry_complete() -> str | None:
     }  # U05
     observed |= {"FIG-LAYOUT"}  # L02, L03
     observed |= {"FIG-ESPAGE"}  # L05
+    observed |= {"FIG-XREF"}  # X03-X07
 
     lib_text, _extract_findings = extract_library(LIBRARY)
     _mutated, anchor_findings = apply_mutation(
@@ -1132,6 +1146,459 @@ def _l05_no_pagebreak_fails() -> str | None:
     return None
 
 
+# ---------------------------------------------------------------------------
+# Cross-reference step (phase 107): the agent's step 8, run verbatim
+# ---------------------------------------------------------------------------
+
+_STEP6 = "6. **Write the Markdown reader report"
+_STEP8 = "8. **Link the cross-references"
+_STEP9 = "9. **Render the PDF reader report"
+_SH_OPEN = "   ```sh"
+_SH_CLOSE = "   ```"
+_SPAN_RE = re.compile(r'<span id="([^"]+)"></span>')
+_PDF_LABEL_SED = r'; s/<span id="\([^"]*\)"><\/span>/[]{#\1}/g'
+
+
+class XrefExtractError(Exception):
+    """FIG-EXTRACT: a step block could not be read from the shipped body."""
+
+
+def extract_step_block(body_text: str, heading_prefix: str) -> str:
+    """The first three-space-indented ```sh fence after the one numbered
+    heading that starts with `heading_prefix`, dedented by three spaces."""
+    lines = body_text.split("\n")
+    heads = [i for i, line in enumerate(lines) if line.startswith(heading_prefix)]
+    if len(heads) != 1:
+        raise XrefExtractError(
+            f"FIG-EXTRACT: expected one heading {heading_prefix!r}, found {len(heads)}"
+        )
+    i = heads[0] + 1
+    while i < len(lines) and lines[i] != _SH_OPEN:
+        i += 1
+    if i >= len(lines):
+        raise XrefExtractError(f"FIG-EXTRACT: no sh fence after {heading_prefix!r}")
+    block: list[str] = []
+    i += 1
+    while i < len(lines) and lines[i] != _SH_CLOSE:
+        block.append(lines[i].removeprefix("   "))
+        i += 1
+    if i >= len(lines):
+        raise XrefExtractError(f"FIG-EXTRACT: unclosed sh fence after {heading_prefix!r}")
+    return "\n".join(block) + "\n"
+
+
+def xref_program(step8_block: str) -> str:
+    """The awk program between the `XR='` line and the line holding only `'`."""
+    lines = step8_block.split("\n")
+    starts = [i for i, line in enumerate(lines) if line.endswith("XR='")]
+    if len(starts) != 1:
+        raise XrefExtractError(f"FIG-EXTRACT: expected one XR=' line, found {len(starts)}")
+    for j in range(starts[0] + 1, len(lines)):
+        if lines[j] == "'":
+            return "\n".join(lines[starts[0] + 1 : j])
+    raise XrefExtractError("FIG-EXTRACT: the XR program has no closing quote line")
+
+
+def report_sed(step9_block: str) -> str:
+    """The single-quoted program of the first `sed '...' "$R"` in step 9."""
+    m = re.search(r"sed '([^']*)' \"\$R\"", step9_block)
+    if m is None:
+        raise XrefExtractError("FIG-EXTRACT: no sed program over $R in step 9")
+    return m.group(1)
+
+
+def run_step(
+    block: str, subs: dict[str, str], env_root: Path, cwd: Path
+) -> subprocess.CompletedProcess:
+    """Run one extracted step block with its placeholders filled in literally."""
+    for key, value in subs.items():
+        block = block.replace(key, value)
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(env_root))
+    return subprocess.run(
+        ["bash", "-c", block],
+        env=env,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+
+
+def _plugin_root(td: Path) -> Path:
+    """A stand-in plugin root whose report-layout.md is the shared source."""
+    root = td / "plugin-root"
+    (root / "references").mkdir(parents=True)
+    (root / "references" / "report-layout.md").write_bytes(LAYOUT.read_bytes())
+    return root
+
+
+def _fenced_blocks(text: str) -> list[list[str]]:
+    blocks: list[list[str]] = []
+    cur: list[str] | None = None
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            if cur is None:
+                cur = [line]
+            else:
+                cur.append(line)
+                blocks.append(cur)
+                cur = None
+        elif cur is not None:
+            cur.append(line)
+    if cur is not None:
+        blocks.append(cur)
+    return blocks
+
+
+def xref_expected_ids(text: str) -> set[str]:
+    """Ids a working file defines, outside fences, by independent Python
+    transcription of the three definition predicates (independent of the step-8 program)."""
+    ids: set[str] = set()
+    fenced = False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        m = re.match(r"- \*\*GT-(\d+)\??\*\*", line)
+        if m:
+            ids.add(f"gt-{m.group(1)}")
+        m = re.match(r"- SC(\d+) ", line)
+        if m:
+            ids.add(f"sc{m.group(1)}")
+        m = re.match(r"### Conclusion C(\d+):", line)
+        if m:
+            ids.add(f"c{m.group(1)}")
+    return ids
+
+
+def xref_findings(before: str, after: str, again: str, subject: str = "xref") -> list[Finding]:
+    """Check one linked working file or report against its unlinked source.
+
+    Anchors equal the defined ids once each; fenced blocks are unchanged; a
+    second pass changes nothing; every `](#x)` targets a defined id; and in a
+    `pandoc -f gfm -t html` rendering every `href="#x"` has exactly one
+    `id="x"`. The last is the Markdown-previewer test as pandoc's GFM reader
+    sees it; GitHub's client-side `user-content-` id prefix is not modelled."""
+    out: list[Finding] = []
+
+    def bad(detail: str) -> None:
+        out.append(Finding("FIG-XREF", subject, detail))
+
+    expected = xref_expected_ids(before)
+    anchors = _SPAN_RE.findall(after)
+    if set(anchors) != expected or len(anchors) != len(set(anchors)):
+        bad(f"anchors {sorted(anchors)} differ from defined ids {sorted(expected)}")
+    if _fenced_blocks(before) != _fenced_blocks(after):
+        bad("fenced block changed by the pass")
+    if again != after:
+        bad("rerun differs from the first run")
+    for target in sorted(set(re.findall(r"\]\(#([^)]*)\)", after))):
+        if target not in expected:
+            bad(f"undefined id linked: #{target}")
+    html = subprocess.run(
+        ["pandoc", "-f", "gfm", "-t", "html"],
+        input=after,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if html.returncode != 0:
+        bad(f"pandoc gfm render failed: {html.stderr.strip()[:120]}")
+        return out
+    ids = [m for m in re.findall(r'\bid="([^"]*)"', html.stdout)]
+    for href in sorted(set(re.findall(r'href="#([^"]*)"', html.stdout))):
+        n = ids.count(href)
+        if n != 1:
+            bad(f"dangling href #{href}: {n} matching id attributes in the GFM rendering")
+    return out
+
+
+def _internal_link_count(md_text: str) -> int:
+    result = subprocess.run(
+        ["pandoc", "-f", "commonmark_x", "-t", "json"],
+        input=md_text,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    def walk(node) -> int:
+        n = 0
+        if isinstance(node, dict):
+            if node.get("t") == "Link" and node["c"][2][0].startswith("#"):
+                n += 1
+            for v in node.values():
+                n += walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                n += walk(v)
+        return n
+
+    return walk(json.loads(result.stdout))
+
+
+_XREF_LINKS_EXPR = (
+    "let ls = query(link).filter(l => type(l.dest) == label); "
+    "(ls.len(), ls.all(l => query(l.dest).len() == 1))"
+)
+
+
+def xref_pdf_findings(
+    report_md_text: str, sed_program: str, layout_text: str, workdir: Path
+) -> list[Finding]:
+    """Push a linked report through step 9's sed and the page template into
+    typst source: every internal Markdown link must be a typst link to a label
+    that exists exactly once, and the source must compile."""
+    subject = "linked report"
+    sed = subprocess.run(
+        ["sed", sed_program],
+        input=report_md_text,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    n_md = _internal_link_count(report_md_text)
+    template = workdir / "layout.typ"
+    template.write_text(layout_text, encoding="utf-8")
+    typ = workdir / "report.typ"
+    conv = subprocess.run(
+        [
+            "pandoc", "-f", "commonmark_x", f"--template={template}", "-t", "typst",
+            "-M", "title=Fixture", "-M", "date=1 January 2026", "-o", str(typ),
+        ],
+        input=sed.stdout,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if conv.returncode != 0:
+        return [Finding("FIG-XREF", subject, f"pandoc exit {conv.returncode} to typst")]
+    ev = subprocess.run(
+        ["typst", "eval", "--root", str(workdir), _XREF_LINKS_EXPR, "--in", str(typ)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ev.returncode != 0:
+        first = next(iter(ev.stderr.strip().split("\n")), "")
+        return [Finding("FIG-XREF", subject, f"no PDF label resolves: typst eval failed: {first}")]
+    try:
+        n_typ, resolved = json.loads(ev.stdout.strip())
+    except (ValueError, TypeError):
+        return [Finding("FIG-XREF", subject, f"unreadable typst eval output {ev.stdout.strip()!r}")]
+    out: list[Finding] = []
+    if n_md == 0 or n_typ != n_md:
+        out.append(
+            Finding("FIG-XREF", subject, f"typst has {n_typ} internal links, Markdown has {n_md}")
+        )
+    if not resolved:
+        out.append(Finding("FIG-XREF", subject, "no PDF label for at least one internal link"))
+    comp = subprocess.run(
+        ["typst", "compile", "--root", str(workdir), str(typ), str(workdir / "report.pdf")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if comp.returncode != 0:
+        first = next(iter(comp.stderr.strip().split("\n")), "")
+        out.append(Finding("FIG-XREF", subject, f"no PDF label: typst compile failed: {first}"))
+    return out
+
+
+BODY = REPO_ROOT / "shared" / "spine" / "SKILL-body.md"
+BODY_TWIN = REPO_ROOT / "first-principles" / "agents" / "first-principles.md"
+XREF_DIR = REPO_ROOT / "tests" / "xref-v9"
+_EX = REPO_ROOT / "shared" / "examples"
+XREF_FIXTURES: tuple[tuple[Path, Path], ...] = (
+    (XREF_DIR / "xref-edge.md", XREF_DIR / "xref-edge.linked.md"),
+) + tuple(
+    (_EX / f"{slug}.md", XREF_DIR / f"{slug}.linked.md")
+    for slug in ("software-systems", "personal-general", "estimate-fermi", "product-business-2")
+)
+
+# Each is the start of exactly one line of the shipped step-8 awk program (or,
+# for X06, of the step-9 report command); apply_mutation raises FIG-ANCHOR when
+# a body edit makes one match zero or several lines.
+_XREF_MUTATION_ANCHORS: dict[str, str] = {
+    "X04": "/^ ? ? ?```/ { f = !f; if (NR != FNR) print; next }",
+    "X05": "line = $0; skip = (",
+    "X06": 'R="<report>"; P="${R%.md}.pdf"',
+    "X07": "if (b !~ /[A-Za-z0-9#-]/",
+}
+_EDGE_SRC, _EDGE_TWIN = XREF_FIXTURES[0]
+_SS_SRC, _SS_TWIN = XREF_FIXTURES[1]
+_ANALYSIS_NAME = "analysis-20990101T000000Z.md"
+
+
+def _step8() -> str:
+    return extract_step_block(BODY.read_text(encoding="utf-8"), _STEP8)
+
+
+def _run_awk(prog: str, text: str, td: Path) -> str:
+    f = td / "w.md"
+    f.write_bytes(text.encode("utf-8"))
+    r = subprocess.run(["awk", prog, str(f), str(f)], capture_output=True, check=True)
+    return r.stdout.decode("utf-8")
+
+
+def _x01_shipped_xref_step_on_fixtures() -> str | None:
+    block = _step8()
+    twin_block = extract_step_block(BODY_TWIN.read_text(encoding="utf-8"), _STEP8)
+    if block != twin_block:
+        return "generated agent's step 8 block differs from the shared source's"
+    problems: list[str] = []
+    for src, twin in XREF_FIXTURES:
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            f = tdp / _ANALYSIS_NAME
+            f.write_bytes(src.read_bytes())
+            subs = {"<path>": str(f), "<report>": ""}
+            root = _plugin_root(tdp)
+            r1 = run_step(block, subs, root, tdp)
+            if r1.returncode != 0:
+                problems.append(f"{_relpath(src)}: step exit {r1.returncode}: {r1.stderr[:120]}")
+                continue
+            first = f.read_bytes()
+            run_step(block, subs, root, tdp)
+            second = f.read_bytes()
+        if first != twin.read_bytes():
+            problems.append(f"{_relpath(twin)}: differs from fresh step-8 output")
+        for fnd in xref_findings(
+            src.read_text(encoding="utf-8"),
+            first.decode("utf-8"),
+            second.decode("utf-8"),
+            _relpath(twin),
+        ):
+            problems.append(f"{fnd.subject}: {fnd.detail}")
+    return "; ".join(problems) or None
+
+
+def _shipped_pipeline(src: Path, td: Path) -> tuple[str, str] | str:
+    """Run steps 6, 8 and 9 on a copy of `src`; return (linked report text,
+    pdf path) or an error string."""
+    body = BODY.read_text(encoding="utf-8")
+    work = td / ".first-principles"
+    work.mkdir()
+    f = work / _ANALYSIS_NAME
+    f.write_bytes(src.read_bytes())
+    root = _plugin_root(td)
+    r6 = run_step(extract_step_block(body, _STEP6), {"<path>": str(f), "<title>": "Fixture"}, root, td)
+    report = r6.stdout.strip()
+    if r6.returncode != 0 or not report:
+        return f"step 6 failed: {r6.stderr[:120]}"
+    r8 = run_step(_step8(), {"<path>": str(f), "<report>": report}, root, td)
+    if r8.returncode != 0:
+        return f"step 8 failed: {r8.stderr[:120]}"
+    r9 = run_step(extract_step_block(body, _STEP9), {"<report>": report}, root, td)
+    pdf = r9.stdout.strip()
+    if r9.returncode != 0 or not pdf or not Path(pdf).is_file():
+        return f"step 9 printed no pdf: {r9.stderr[:120]}"
+    if not Path(pdf).read_bytes().startswith(b"%PDF-"):
+        return "step 9 output is not a PDF"
+    return Path(report).read_text(encoding="utf-8"), pdf
+
+
+def _x02_shipped_pipeline_pdf_links() -> str | None:
+    sed = report_sed(extract_step_block(BODY.read_text(encoding="utf-8"), _STEP9))
+    layout = _awk_extract(LAYOUT)
+    problems: list[str] = []
+    for src in (_EDGE_SRC, _SS_SRC):
+        with tempfile.TemporaryDirectory() as td:
+            got = _shipped_pipeline(src, Path(td))
+            if isinstance(got, str):
+                problems.append(f"{_relpath(src)}: {got}")
+                continue
+            work = Path(td) / "pdfcheck"
+            work.mkdir()
+            for fnd in xref_pdf_findings(got[0], sed, layout, work):
+                problems.append(f"{_relpath(src)}: {fnd.detail}")
+    return "; ".join(problems) or None
+
+
+def _must_fail(findings: list[Finding], needle: str) -> str | None:
+    codes = {f.code for f in findings}
+    if codes != {"FIG-XREF"}:
+        return f"expected {{'FIG-XREF'}}, got {sorted(codes)}: {[f.detail for f in findings][:3]}"
+    if not any(needle in f.detail for f in findings):
+        return f"no finding mentions {needle!r}: {[f.detail for f in findings][:3]}"
+    return None
+
+
+def _mutated_program(cid: str, build: Callable[[str], str]) -> tuple[str | None, str | None]:
+    prog = xref_program(_step8())
+    mutated, anchor_findings = apply_mutation(prog, _XREF_MUTATION_ANCHORS[cid], build)
+    if anchor_findings:
+        return None, "; ".join(f"{f.code} {f.detail}" for f in anchor_findings)
+    if mutated == prog:
+        return None, "mutation changed nothing"
+    return mutated, None
+
+
+def _x03_broken_target_fails() -> str | None:
+    twin = _EDGE_TWIN.read_text(encoding="utf-8")
+    bad = twin.rstrip("\n") + "\n\nSee [GT-9](#gt-9) for the list.\n"
+    err = _must_fail(xref_findings(_EDGE_SRC.read_text(encoding="utf-8"), bad, bad), "dangling href")
+    if err:
+        return err
+    with tempfile.TemporaryDirectory() as td:
+        sed = report_sed(extract_step_block(BODY.read_text(encoding="utf-8"), _STEP9))
+        pdf = xref_pdf_findings(bad, sed, _awk_extract(LAYOUT), Path(td))
+    if not pdf:
+        return "a dangling #gt-9 link reached the PDF without a finding"
+    return None
+
+
+def _x04_fence_rule_removed_fails() -> str | None:
+    prog, err = _mutated_program("X04", lambda _l: "")
+    if err:
+        return err
+    with tempfile.TemporaryDirectory() as td:
+        src = _SS_SRC.read_text(encoding="utf-8")
+        out = _run_awk(prog, src, Path(td))
+    return _must_fail(xref_findings(src, out, out), "fenced block changed")
+
+
+def _x05_rerun_guard_removed_fails() -> str | None:
+    prog, err = _mutated_program("X05", lambda _l: 'line = $0; skip = 0; head = ""; id = defid(line)')
+    if err:
+        return err
+    with tempfile.TemporaryDirectory() as td:
+        src = _SS_SRC.read_text(encoding="utf-8")
+        first = _run_awk(prog, src, Path(td))
+        second = _run_awk(prog, first, Path(td))
+    return _must_fail(xref_findings(src, first, second), "rerun differs")
+
+
+def _x06_pdf_label_rewrite_removed_fails() -> str | None:
+    step9 = extract_step_block(BODY.read_text(encoding="utf-8"), _STEP9)
+    mutated, anchor_findings = apply_mutation(
+        step9, _XREF_MUTATION_ANCHORS["X06"], lambda line: line.replace(_PDF_LABEL_SED, "")
+    )
+    if anchor_findings:
+        return "; ".join(f"{f.code} {f.detail}" for f in anchor_findings)
+    if mutated == step9:
+        return "mutation changed nothing"
+    sed = report_sed(mutated)
+    linked = _EDGE_TWIN.read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as td:
+        return _must_fail(xref_pdf_findings(linked, sed, _awk_extract(LAYOUT), Path(td)), "no PDF label")
+
+
+def _x07_defined_ids_only_removed_fails() -> str | None:
+    prog, err = _mutated_program(
+        "X07", lambda line: line.replace(" && (slug(tok) in def)", "")
+    )
+    if err:
+        return err
+    with tempfile.TemporaryDirectory() as td:
+        src = _EDGE_SRC.read_text(encoding="utf-8")
+        out = _run_awk(prog, src, Path(td))
+    return _must_fail(xref_findings(src, out, out), "undefined id linked")
+
+
 _CONTROLS: tuple[tuple[str, Callable[[], str | None]], ...] = (
     (("P01", _p01_shipped_library_all_fixtures_clean),)
     + tuple(
@@ -1152,6 +1619,13 @@ _CONTROLS: tuple[tuple[str, Callable[[], str | None]], ...] = (
         ("L03", _l03_content_author_fails),
         ("L04", _l04_executive_summary_one_page),
         ("L05", _l05_no_pagebreak_fails),
+        ("X01", _x01_shipped_xref_step_on_fixtures),
+        ("X02", _x02_shipped_pipeline_pdf_links),
+        ("X03", _x03_broken_target_fails),
+        ("X04", _x04_fence_rule_removed_fails),
+        ("X05", _x05_rerun_guard_removed_fails),
+        ("X06", _x06_pdf_label_rewrite_removed_fails),
+        ("X07", _x07_defined_ids_only_removed_fails),
     )
 )
 
@@ -1192,22 +1666,31 @@ def describe() -> dict:
             _relpath(TWIN),
             _relpath(LAYOUT),
             _relpath(LAYOUT_TWIN),
+            _relpath(BODY),
+            _relpath(BODY_TWIN),
         ],
         "checked_files": [_relpath(FIXTURE_DIR / name) for name in FIXTURES]
         + [_relpath(LAYOUT_BROKEN)]
         + [_relpath(path) for path in LAYOUT_INPUTS]
-        + [_relpath(ES_FIXTURE)],
+        + [_relpath(ES_FIXTURE)]
+        + list(
+            dict.fromkeys(
+                _relpath(p) for pair in XREF_FIXTURES for p in pair
+            )
+        ),
         "locked_constants": {
             "MAX_WIDTH_PT": MAX_WIDTH_PT,
             "FONTS": list(FONTS),
             "mutation_anchors": [
                 anchor for _cid, anchor, _build, _expected in _MUTATIONS
             ],
+            "xref_mutation_anchors": list(_XREF_MUTATION_ANCHORS.values()),
         },
         "derived_counts": {
             "finding_codes": len(FINDING_CODES),
             "mutations": len(_MUTATIONS),
             "example_fixtures": len(glob.glob(EXAMPLES_GLOB)),
+            "xref_fixtures": len(XREF_FIXTURES),
         },
         "disclosed_bounds_anchors": sorted(
             [
@@ -1220,6 +1703,9 @@ def describe() -> dict:
                 "page-template-proven-to-compile-not-to-look-right",
                 "pandoc-absent-is-blocked-not-pass",
                 "executive-summary-one-page-proven-on-one-worst-case-fixture",
+                "xref-proven-on-five-fixtures-not-every-live-report",
+                "markdown-anchors-read-with-pandoc-gfm-html-not-github-or-vscode",
+                "xref-step-run-verbatim-from-shipped-body",
             ]
         ),
     }

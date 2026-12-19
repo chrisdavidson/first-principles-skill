@@ -369,8 +369,9 @@ then the six sections, then the process-output appendix.
    { print; prev = $0 }' "$F" | cat -s; } > "$R" && echo "$R"
    ```
 
-   If it fails or prints no path, skip steps 7 and 8: the working file stays the reader's copy,
-   and the final message says the reader reports were not produced and why.
+   If it fails or prints no path, skip steps 7 and 9, run step 8 with `<report>` left empty so the
+   working file is still linked, and the final message says the reader reports were not produced
+   and why.
 
    Then copy the reading guide beside the reports — whether or not the report above was written
    — filling in `<path>` with the path step 1 printed:
@@ -426,14 +427,79 @@ then the six sections, then the process-output appendix.
    ```
 
    Run it once; a figure that is not drawn leaves no file and no link and the report is otherwise
-   unchanged, and a rerun replaces the links rather than adding to them; the output lines above are what step 9 reports; neither report is edited by hand.
+   unchanged, and a rerun replaces the links rather than adding to them; the output lines above are what step 10 reports; neither report is edited by hand.
 
-8. **Render the PDF reader report** from the Markdown report with pandoc and the typst engine,
+8. **Link the cross-references.** Anchor each definition of a ground truth, success criterion
+   and chain, and link each later mention of it, in the working file and in the Markdown report,
+   in place, filling in `<path>` with the path step 1 printed and `<report>` with the path
+   step 6 printed, or leaving `<report>` empty when step 6 printed none:
+
+   ```sh
+   F="<path>"; R="<report>"; XR='
+   function slug(t) { t = tolower(t); sub(/[?]$/, "", t); return t }
+   function defid(l) {
+     if (l ~ /^- \*\*GT-[0-9]+[?]?\*\*/) { match(l, /GT-[0-9]+[?]?/); return slug(substr(l, RSTART, RLENGTH)) }
+     if (l ~ /^- SC[0-9]+ /) { match(l, /SC[0-9]+/); return slug(substr(l, RSTART, RLENGTH)) }
+     if (l ~ /^### Conclusion C[0-9]+:/) { match(l, /C[0-9]+/); return slug(substr(l, RSTART, RLENGTH)) }
+     return ""
+   }
+   function link1(s,    out, tok, b, a, n) {
+     out = ""
+     while (match(s, /GT-[0-9]+[?]?|SC[0-9]+|C[0-9]+/)) {
+       tok = substr(s, RSTART, RLENGTH); n = RLENGTH
+       b = RSTART > 1 ? substr(s, RSTART - 1, 1) : (out == "" ? " " : substr(out, length(out), 1))
+       a = substr(s, RSTART + n, 1)
+       if (b !~ /[A-Za-z0-9#-]/ && a !~ /[A-Za-z0-9]/ && (slug(tok) in def) && (out substr(s, 1, RSTART - 1)) !~ /:\/\/[^ ]*$/) out = out substr(s, 1, RSTART - 1) "[" tok "](#" slug(tok) ")"
+       else out = out substr(s, 1, RSTART + n - 1)
+       s = substr(s, RSTART + n)
+     }
+     return out s
+   }
+   function linkify(s,    n, p, i, out) {
+     n = split(s, p, "`"); out = ""
+     for (i = 1; i <= n; i++) out = out (i > 1 ? "`" : "") ((i % 2 == 1 || (i == n && n % 2 == 0)) ? link1(p[i]) : p[i])
+     return out
+   }
+   FNR == 1 { f = 0 }
+   /^ ? ? ?```/ { f = !f; if (NR != FNR) print; next }
+   f { if (NR != FNR) print; next }
+   /^# / { if (NR != FNR) print; next }
+   NR == FNR {
+     id = defid($0); if (id != "") def[id] = 1
+     s = $0
+     while (match(s, /<span id="[^"]*"><\/span>/)) { id = substr(s, RSTART + 10, RLENGTH - 19); def[id] = 1; anch[id] = 1; s = substr(s, RSTART + RLENGTH) }
+     next
+   }
+   {
+     line = $0; skip = ($0 ~ /\]\(/ || $0 ~ /<span id=/); head = ""; id = defid(line)
+     if (id != "" && (id in anch)) id = ""
+     if (id != "") {
+       match(line, /^- \*\*GT-[0-9]+[?]?\*\*|^- SC[0-9]+|^### Conclusion C[0-9]+/)
+       pfx = substr(line, 1, 1) == "-" ? 2 : 4
+       head = substr(line, 1, pfx) "<span id=\"" id "\"></span>" substr(line, pfx + 1, RLENGTH - pfx)
+       line = substr(line, RLENGTH + 1); anch[id] = 1
+     }
+     print head (skip ? line : linkify(line))
+   }
+   '
+   for X in "$F" "$R"; do
+     [ -s "$X" ] || continue
+     awk "$XR" "$X" "$X" > "$X.tmp" && [ -s "$X.tmp" ] && mv "$X.tmp" "$X"
+     rm -f "$X.tmp"
+   done
+   ```
+
+   Run it once; a rerun changes nothing. It never edits a fenced block, so the structured summary
+   is unchanged, and a ground truth, success criterion or chain that the file defines nowhere stays
+   plain text. If it fails the files are left as they were and the delivery carries on: it never
+   blocks the reports. The persona memos, the reading guide and the folder index are not touched.
+
+9. **Render the PDF reader report** from the Markdown report with pandoc and the typst engine,
    using the page template carried in the [report layout](${CLAUDE_PLUGIN_ROOT}/references/report-layout.md),
    filling in `<report>` with the path step 6 printed:
 
    ```sh
-   R="<report>"; P="${R%.md}.pdf"; S="${R%.md}.layout.typ"; E="${R%.md}.pandoc-err"; awk '/^```typst$/ { f = 1; next } f && /^```$/ { exit } f' "${CLAUDE_PLUGIN_ROOT}/references/report-layout.md" > "$S" && sed 's/ · \[Working file\][(][^)]*)//; s/](HOW-TO-READ\.md)/](..\/..\/guides\/HOW-TO-READ.pdf)/g; s/](INDEX\.md)/](..\/..\/guides\/INDEX.pdf)/g; s/\[\([^]]*\)\](\([^)]*\)\.md)/\1/g' "$R" | pandoc -f commonmark_x --template="$S" --pdf-engine=typst --resource-path="${R%/*}" -M title="$(sed -n '1s/^# //p' "$R")" -M date="$(date -u '+%-d %B %Y')" -o "$P" 2>"$E"; rc=$?; grep -q 'Could not fetch resource' "$E" && rc=1; rm -f "$S" "$E"; if [ "$rc" -eq 0 ]; then echo "$P"; else rm -f "$P"; fi
+   R="<report>"; P="${R%.md}.pdf"; S="${R%.md}.layout.typ"; E="${R%.md}.pandoc-err"; awk '/^```typst$/ { f = 1; next } f && /^```$/ { exit } f' "${CLAUDE_PLUGIN_ROOT}/references/report-layout.md" > "$S" && sed 's/ · \[Working file\][(][^)]*)//; s/](HOW-TO-READ\.md)/](HOW-TO-READ.pdf)/g; s/](INDEX\.md)/](INDEX.pdf)/g; s/\[\([^]]*\)\](\([^)]*\)\.md)/\1/g; s/^\(#\{1,6\} \)<span id="\([^"]*\)"><\/span>\(.*\)$/\1\3 {#\2}/; s/<span id="\([^"]*\)"><\/span>/[]{#\1}/g' "$R" | pandoc -f commonmark_x --template="$S" --pdf-engine=typst --resource-path="${R%/*}" -M title="$(sed -n '1s/^# //p' "$R")" -M date="$(date -u '+%-d %B %Y')" -o "$P" 2>"$E"; rc=$?; grep -q 'Could not fetch resource' "$E" && rc=1; rm -f "$S" "$E"; if [ "$rc" -eq 0 ]; then echo "$P"; else rm -f "$P"; fi
    ```
 
    Run it once. If it fails — pandoc or typst not installed, most often, or a figure could not be
@@ -453,7 +519,8 @@ then the six sections, then the process-output appendix.
    final message leaves it out. The guide is not Read or edited; only its shipped copy is
    rendered. In both PDFs, the links to the guide and the index point at their PDFs, the report
    PDF drops the working-file entry, which has no PDF, and any other link to a `.md` file becomes
-   plain text, so a PDF links only to PDFs.
+   plain text, so a PDF links only to PDFs. Each anchor step 8 added becomes a PDF label, so the internal
+   links work in the PDF too.
 
    Then write the folder index, which lists every analysis in the folder and links its reports,
    its persona memos and its working file. Fill in `<path>` with the path step 1 printed:
@@ -465,22 +532,22 @@ then the six sections, then the process-output appendix.
    Run it once, whether or not the reports were written. It prints the path of `INDEX.md` and
    of `INDEX.pdf` if that was rendered. If it prints nothing, carry on: the index never blocks
    the reports, and the final message leaves it out.
-9. **Your final message is a short pointer, not the analysis:** the path of the Markdown report,
+10. **Your final message is a short pointer, not the analysis:** the path of the Markdown report,
    then of the PDF report or the reason it was not produced, then the path of each figure step 7
    printed as `figure:` or, for each `skipped` line, the figure's name (evidence trace /
    assumption verdict matrix) and its reason, then the path of the working file; then, if step 6
    printed it, the path of the reading guide `HOW-TO-READ.md` (and of `HOW-TO-READ.pdf`, if
-   step 8 printed it), as the place a reader deciding
+   step 9 printed it), as the place a reader deciding
    what to do with the analysis should start; then the path of `INDEX.md` (and of `INDEX.pdf`)
-   if step 8 printed it, as the page that links every file in the folder; the
+   if step 9 printed it, as the page that links every file in the folder; the
    top-of-response disclosure repeated from step 3, if any; a line stating that the working file
    is the complete analysis and the reports are its reader copies, that each must be read in full,
    and that this message is not the analysis; and the Conclusion's recommendation
    and confidence in one or two sentences. Do not paste the document into it, and do not paste
    the structured summary into it either. If assembly did not complete, name whichever of
-   `"<path>.answer"` or `"<path>.process"` is still present, and skip steps 6 to 8.
+   `"<path>.answer"` or `"<path>.process"` is still present, and skip steps 6 to 9.
    **Every path in this message comes from the shell, never from you.** First turn the paths
-   steps 1 and 5–8 printed into absolute ones with one Bash call, listing each printed path in
+   steps 1 and 5–9 printed into absolute ones with one Bash call, listing each printed path in
    place of the placeholder:
    `for p in <each path printed above>; do printf '%s/%s\n' "$(pwd -P)" "$p"; done`. Copy each
    line it prints into the message character for character. Do not shorten, rewrite or
