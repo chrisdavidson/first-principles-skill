@@ -190,6 +190,40 @@ BLOCK_FENCE: str = _SCHEMA_FOR_CONSTANTS["block"]["fence"]
 _FENCE_OPEN_RE = re.compile(r"^ {0,3}(?P<ticks>`{3,})(?P<info>.*)$")
 _FENCE_CLOSE_RE = re.compile(r"^ {0,3}(?P<ticks>`{3,})\s*$")
 
+_XREF_SPAN_RE = re.compile(r'<span id="(?:gt-\d+|sc\d+|c\d+)"></span>')
+_XREF_LINK_RE = re.compile(r"\[(GT-\d+\??|SC\d+|C\d+)\]\(#([a-z]+-?\d+)\)")
+
+
+def _xref_unlink(m: re.Match[str]) -> str:
+    tok = m.group(1)
+    return tok if m.group(2) == tok.lower().rstrip("?") else m.group(0)
+
+
+def strip_xrefs(text: str) -> str:
+    """Reverse the delivery pass that anchors and links GT/SC/C ids.
+
+    Outside fenced blocks only: drop each ``<span id="gt-N|scN|cN"></span>``
+    and turn each ``[TOK](#slug)`` whose target is its own token's slug back
+    into ``TOK``. Any other link is left alone; line endings are preserved.
+    """
+    out: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines(keepends=True):
+        bare = line.rstrip("\r\n")
+        if fence is None:
+            m = _FENCE_OPEN_RE.match(bare)
+            if m:
+                fence = m.group("ticks")
+            else:
+                line = _XREF_SPAN_RE.sub("", line)
+                line = _XREF_LINK_RE.sub(_xref_unlink, line)
+        else:
+            cm = _FENCE_CLOSE_RE.match(bare)
+            if cm and len(cm.group("ticks")) >= len(fence):
+                fence = None
+        out.append(line)
+    return "".join(out)
+
 
 class _Block(NamedTuple):
     start: int
@@ -2426,6 +2460,7 @@ def check_report(
     """Detection -> placement -> parse -> schema -> null-mode -> internal
     invariants -> cross-checks. Never raises on a malformed report; raises
     SchemaError only for a schema problem."""
+    text = strip_xrefs(text)  # XREF-01: read a linked working file as its unlinked original
     if schema is None:
         schema = load_schema(DEFAULT_SCHEMA)
     blocks = find_blocks(text)
@@ -4605,6 +4640,69 @@ def _c35_precheck_without_rests_on_key_fails() -> str | None:
     return None
 
 
+_XREF_DIR = REPO_ROOT / "tests" / "xref-v9"
+_XREF_TWINS: tuple[tuple[str, Path], ...] = (
+    ("xref-edge", _XREF_DIR / "xref-edge.md"),
+    *(
+        (slug, REPO_ROOT / "shared" / "examples" / f"{slug}.md")
+        for slug in (
+            "software-systems",
+            "personal-general",
+            "estimate-fermi",
+            "product-business-2",
+        )
+    ),
+)
+
+
+def _xr1_strip_round_trip() -> str | None:
+    """strip_xrefs(linked twin) is byte-identical to its source for every
+    committed twin, and is a no-op on every unlinked worked example."""
+    for slug, src in _XREF_TWINS:
+        twin = _XREF_DIR / f"{slug}.linked.md"
+        linked = twin.read_text(encoding="utf-8")
+        original = src.read_text(encoding="utf-8")
+        if linked == original:
+            return f"{slug}: twin carries no links (fixture is stale or empty)"
+        if strip_xrefs(linked) != original:
+            return f"{slug}: strip_xrefs(twin) differs from its source"
+    for surface in EXEMPLAR_SURFACES:
+        for path in sorted(surface.glob("*.md")):
+            body = path.read_text(encoding="utf-8")
+            if strip_xrefs(body) != body:
+                return f"strip_xrefs changed an unlinked example: {path.name}"
+    return None
+
+
+def _xr2_linked_twin_same_findings() -> str | None:
+    """A linked working file yields the same finding codes as its source."""
+    schema = load_schema(DEFAULT_SCHEMA)
+    for slug, src in _XREF_TWINS[1:]:
+        twin = (_XREF_DIR / f"{slug}.linked.md").read_text(encoding="utf-8")
+        a = sorted(
+            f.code for f in check_report(src.read_text(encoding="utf-8"), exemplar=True, schema=schema)
+        )
+        b = sorted(f.code for f in check_report(twin, exemplar=True, schema=schema))
+        if a != b:
+            return f"{slug}: finding codes differ, source {a!r} vs twin {b!r}"
+    return None
+
+
+def _xr3_strip_identity_stub_fails() -> str | None:
+    """With strip_xrefs stubbed to the identity the linked twin loses its
+    ground-truth declarations, so the normalisation is load-bearing."""
+    twin = (_XREF_DIR / "software-systems.linked.md").read_text(encoding="utf-8")
+    real = globals()["strip_xrefs"]
+    globals()["strip_xrefs"] = lambda t: t
+    try:
+        codes = {f.code for f in check_report(twin, exemplar=True)}
+    finally:
+        globals()["strip_xrefs"] = real
+    if "SB-GROUND-TRUTH" not in codes:
+        return f"identity stub did not surface SB-GROUND-TRUTH: {sorted(codes)!r}"
+    return None
+
+
 _CONTROLS: tuple[tuple[str, Callable[[], str | None]], ...] = (
     ("C01", _c01_example_block_is_clean),
     ("C02", _c02_missing_block_is_rejected),
@@ -4662,6 +4760,9 @@ _CONTROLS: tuple[tuple[str, Callable[[], str | None]], ...] = (
     ("X2-cross-check-ablation", _x2_cross_check_ablation),
     ("X3-precheck-comparator-stub", _x3_precheck_comparator_stub),
     ("X4-exemplar-precheck-floor", _x4_exemplar_precheck_floor),
+    ("XR1-strip-round-trip", _xr1_strip_round_trip),
+    ("XR2-linked-twin-same-findings", _xr2_linked_twin_same_findings),
+    ("XR3-strip-identity-stub-fails", _xr3_strip_identity_stub_fails),
 )
 
 

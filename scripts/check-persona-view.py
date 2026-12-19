@@ -325,6 +325,8 @@ def _read_section6_band(section6_text: str) -> str | None:
 
 def source_facts(analysis_text: str) -> SourceFacts:
     sbmod = sb()
+    # XREF-01: a linked working file reads as its unlinked original.
+    analysis_text = sbmod.strip_xrefs(analysis_text)
     qhmod = qh()
     try:
         sections = qhmod._slice_sections(analysis_text)
@@ -1901,6 +1903,52 @@ def _ex_reach_id_mutation() -> str | None:
     return None
 
 
+_XREF_DIR = REPO_ROOT / "tests" / "xref-v9"
+_XREF_SLUGS = (
+    "software-systems",
+    "personal-general",
+    "estimate-fermi",
+    "product-business-2",
+)
+
+
+def _xr1_linked_source_same_findings() -> str | None:
+    """Every persona fixture reads clean against the linked twin of its
+    source, and the source facts (numbers, ground truths, chains) of every
+    twin equal those of its unlinked source."""
+    roster = _load_roster_from_contract()
+    for name, src in FIXTURES:
+        twin = _XREF_DIR / f"{Path(src).stem}.linked.md"
+        if not twin.is_file():
+            continue
+        findings = check_view(
+            (FIXTURE_DIR / name).read_text(), twin.read_text(), Path(src).name, roster
+        )
+        if findings:
+            return f"{name} against linked twin: expected zero findings, got {findings}"
+    for slug in _XREF_SLUGS:
+        a = source_facts((REPO_ROOT / "shared" / "examples" / f"{slug}.md").read_text())
+        b = source_facts((_XREF_DIR / f"{slug}.linked.md").read_text())
+        if a != b:
+            return f"{slug}: source facts differ between source and linked twin"
+    return None
+
+
+def _xr2_bypass_breaks_declarations() -> str | None:
+    """Must-fail: reading a linked twin's section 3 without the strip loses
+    the ground-truth declarations the unlinked source has."""
+    qhmod = qh()
+    sbmod = sb()
+    text = (_XREF_DIR / "software-systems.linked.md").read_text()
+    raw = dict(sbmod._gt_declarations(qhmod._slice_sections(text).get(3, "")))
+    clean = dict(source_facts(text).gt_declared)
+    if not clean:
+        return "no ground-truth declarations read from the stripped twin"
+    if raw == clean:
+        return "bypassing strip_xrefs left the declarations unchanged"
+    return None
+
+
 _CONTROLS: tuple[tuple[str, Callable[[], str | None]], ...] = (
     (
         ("P01", _p01_fixtures_clean),
@@ -1929,6 +1977,8 @@ _CONTROLS: tuple[tuple[str, Callable[[], str | None]], ...] = (
         ("EX-REACH-ID", _ex_reach_id_mutation),
         ("EX-REACH-EMPTY", _ex_reach_empty),
         ("EX-REACH-ROSTER", _ex_reach_roster_mismatch),
+        ("XR1-linked-source-same-findings", _xr1_linked_source_same_findings),
+        ("XR2-bypass-breaks-declarations", _xr2_bypass_breaks_declarations),
     )
 )
 

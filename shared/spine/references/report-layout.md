@@ -92,7 +92,10 @@ variables, filled from the `-M title=` and `-M date=` arguments; `$body$` is the
 #set list(indent: 0.4em, body-indent: 0.5em, spacing: 0.6em)
 #set enum(indent: 0.4em, body-indent: 0.5em, spacing: 0.6em)
 #set terms(hanging-indent: 1.5em)
-#show link: set text(fill: navy)
+// Links: a blue distinct from the navy headings, underlined, so a reader sees them without hovering.
+#let link-blue = rgb("#1558c0")
+#show link: set text(fill: link-blue)
+#show link: it => underline(offset: 1.5pt, stroke: 0.5pt + link-blue, it)
 
 // Level 1 is the report title; level 2 the numbered sections; level 3 below.
 #show heading: set text(fill: navy, hyphenate: false)
@@ -156,7 +159,11 @@ variables, filled from the `-M title=` and `-M date=` arguments; `$body$` is the
 
 // Table of contents
 #heading(level: 1, outlined: false, [Contents])
-#outline(title: none, indent: 1em)
+// Contents: the numbered sections only (the document title and the per-chain and per-dead-end
+// headings are left out; the chains are reached through the links).
+#show heading.where(level: 1): set heading(outlined: false)
+#show outline.entry: set block(above: 1em)
+#outline(title: none, depth: 2, indent: 1em)
 
 #pagebreak()
 

@@ -169,7 +169,7 @@ same package as the report and the reading guide. Fill in `<view>` with the path
 written:
 
 ```sh
-V="<view>"; P="${V%.md}.pdf"; S="${V%.md}.layout.typ"; E="${V%.md}.pandoc-err"; awk '/^```typst$/ { f = 1; next } f && /^```$/ { exit } f' "${CLAUDE_PLUGIN_ROOT}/references/report-layout.md" > "$S" && sed 's/](\(report-[0-9TZ]*\)\.md)/](\1.pdf)/g; s/](INDEX\.md)/](INDEX.pdf)/g; s/\[\([^]]*\)\](\([^)]*\)\.md)/\1/g' "$V" | pandoc -f commonmark_x --template="$S" --pdf-engine=typst -M title="$(sed -n '1s/^# //p' "$V")" -M date="$(date -u '+%-d %B %Y')" -o "$P" 2>"$E"; rc=$?; rm -f "$S" "$E"; if [ "$rc" -eq 0 ] && [ -s "$P" ]; then echo "$P"; else rm -f "$P"; fi
+V="<view>"; P="${V%.md}.pdf"; S="${V%.md}.layout.typ"; E="${V%.md}.pandoc-err"; awk '/^```typst$/ { f = 1; next } f && /^```$/ { exit } f' "${CLAUDE_PLUGIN_ROOT}/references/report-layout.md" > "$S" && sed 's/](\(report-[0-9TZ]*\)\.md)/](\1.pdf)/g; s/](INDEX\.md)/](INDEX.pdf)/g; s/\[\([^]]*\)\](\([^)]*\)\.md)/\1/g; s/\[\([^]]*\)\](#[^)]*)/\1/g' "$V" | pandoc -f commonmark_x --template="$S" --pdf-engine=typst -M title="$(sed -n '1s/^# //p' "$V")" -M date="$(date -u '+%-d %B %Y')" -o "$P" 2>"$E"; rc=$?; rm -f "$S" "$E"; if [ "$rc" -eq 0 ] && [ -s "$P" ]; then echo "$P"; else rm -f "$P"; fi
 ```
 
 Run it once per view. Every file it touches starts with `persona-`. In the PDF, the Basis
