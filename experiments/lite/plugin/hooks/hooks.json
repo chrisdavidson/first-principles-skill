@@ -1,0 +1,8 @@
+{
+  "description": "After check: refuses to finish, at most twice, while the report is missing or fails the checker. After decide: saves the reply.",
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/check.py\" --hook", "timeout": 20 } ] }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "first-principles-lite",
+  "version": "0.5.0",
+  "description": "First-principles analysis in two commands: check finds mistakes and works out figures cheaply; decide gives advice on Opus. Both save a report.",
+  "author": {
+    "name": "Christopher Davidson"
+  },
+  "license": "MIT"
+}
