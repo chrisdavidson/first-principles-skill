@@ -9,6 +9,20 @@ Installs update on the version number, not on content, so every release raises t
 
 ## [Unreleased]
 
+## [10.1.0]
+
+### Added
+
+- `/first-principles:diagnose` finds out why something went wrong or keeps happening, on Opus. It keeps
+  the useful parts of 9.x's `five-whys` and `fishbone`: list causes widely before digging, ask whether
+  the problem would have happened without each one, and say what evidence would tell them apart.
+
+### Changed
+
+- `decide` now also compares doing nothing and combining options, considers how people will react, and
+  names early signs that the plan is failing. These come from `trade-off`, `second-order` and
+  `pre-mortem`.
+
 ## [10.0.0]
 
 Major release: **the plugin is now two commands, `check` and `decide`.** It replaces the five-phase
