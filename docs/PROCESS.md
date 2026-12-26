@@ -1,5 +1,8 @@
 # Process Contract
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 **Milestone:** v9.0.0 Conformance (Phase 22)
 **Recorded:** 2026-09-08
 **Status:** Standing governing record. Inherited by every future milestone — no expiry, no

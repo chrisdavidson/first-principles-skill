@@ -1,6 +1,9 @@
 <!-- generated-by: gsd-doc-writer -->
 # Development
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 This guide covers the full contributor workflow: editing canonical source files, running the sync pipeline, passing validation gates, and submitting changes.
 
 ## Prerequisites

@@ -1,13 +1,11 @@
 .planning/
 .claude/
 .first-principles/
-scripts/__pycache__/
-scripts/*.pyc
 __pycache__/
 generated/
 docs/history/
 
-# Local Python virtualenv for the validation scripts (uv-managed, never published).
+# Local Python virtualenv for the tests (uv-managed, never published).
 # Recreate with `uv sync --group dev`; pyproject.toml + uv.lock are the tracked recipe.
 .venv/
 .uv-cache/

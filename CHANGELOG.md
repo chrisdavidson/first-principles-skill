@@ -4,14 +4,39 @@ All notable changes to this project are documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**Version stamps move in lockstep.** Plugin installs are version-gated, not content-gated,
-so every release bumps every stamp together — each `shared/skills/*/SKILL.md` source (the
-companion skills, the `first-principles-analysis` launcher and the `persona` skill),
-`shared/spine/SKILL.meta.yml`, `.claude-plugin/marketplace.json`, and
-`first-principles/.claude-plugin/plugin.json`. A body edit without a bump never reaches an
-installed session.
+Installs update on the version number, not on content, so every release raises the version in
+`first-principles/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` together.
 
 ## [Unreleased]
+
+## [10.0.0]
+
+Major release: **the plugin is now two commands, `check` and `decide`.** It replaces the five-phase
+agent and every 9.x command. 9.23.0 stays available at its tag; the README says how to install it.
+
+### Added
+
+- `/first-principles:check` finds mistakes in a document, tests a claim or works out a figure. Opus
+  plans, Haiku does the work, and a script checks the arithmetic.
+- `/first-principles:decide` gives advice on a decision, on Opus.
+- A Stop hook that sends `check` back, at most twice, while its report is missing or fails the script,
+  and saves `decide`'s reply as a report.
+
+### Removed
+
+- The `first-principles:first-principles` agent, so Claude no longer starts an analysis by itself.
+- `first-principles-analysis`, the thirteen technique and phase commands, and `persona`.
+- PDF reports, numbered facts and reasoning chains, and the reference files and worked examples.
+- The delivery hook and its optional review (`FP_REVIEW`).
+- `shared/`, `scripts/`, the pre-commit hooks and the checks that built and guarded the 9.x plugin.
+  `docs/` and `tests/` stay as records.
+
+### Measured
+
+Version 0.5 of this design against 9.23.0 on 16 new problems, with the pass rule fixed first. Blind
+judges preferred it on 8 of 8 decisions (32 of 32 votes), and both versions got 8 of 8 checking tasks
+right. Average cost fell from $1.57 to $0.27 for a decision and from $1.13 to $0.04 for a check. The
+README lists what this does not show.
 
 ## [9.23.0] — 2026-12-19
 

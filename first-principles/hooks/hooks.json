@@ -1,17 +1,8 @@
 {
-  "description": "first-principles delivery guard (backlog 999.196): refuses the first-principles agent's stop, at most twice per run, until its analysis file is assembled and its reader report exists; then, only when FP_REVIEW=on is set (off by default), has the delivered analysis reviewed in a fresh context by a model of a different family from every model the author used, read from its transcript (majority of three; when that cannot be established, the reviewer falls back to Opus and the disclosure says independence is unconfirmed) and refuses the stop once more on majority objections, capping the confidence band at the reviewers' majority band.",
+  "description": "After check: refuses to finish, at most twice, while the report is missing or fails the checker. After decide: saves the reply.",
   "hooks": {
-    "SubagentStop": [
-      {
-        "matcher": "first-principles:first-principles",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/delivery-guard.py\"",
-            "timeout": 420
-          }
-        ]
-      }
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/check.py\" --hook", "timeout": 20 } ] }
     ]
   }
 }

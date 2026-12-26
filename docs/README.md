@@ -1,5 +1,8 @@
 # docs/ — Documentation Index
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 > **Retrieving removed documents.** On 2026-08-16 this directory was pruned of 34 historical
 > milestone documents — per-milestone verdicts, protocols, findings, and superseded plans whose
 > conclusions are already carried by the prose in this index, by `requirements-traceability.md`,

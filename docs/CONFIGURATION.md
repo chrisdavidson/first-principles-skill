@@ -1,6 +1,9 @@
 <!-- generated-by: gsd-doc-writer -->
 # Configuration
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 This document covers all configurable fields, invariants, and environment options for the
 first-principles-skills plugin — from the orchestrating agent's frontmatter through the
 focused-mode skill stubs, the sync pipeline, and the pre-commit and CI gates.
