@@ -1,6 +1,9 @@
 <!-- generated-by: gsd-doc-writer -->
 # Architecture
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 This document describes the source-of-truth layout, the generation pipeline, plugin registration, the five-phase agent methodology, the measurement subsystem (inventory), and the canonical CI and pre-commit gate inventory for the first-principles-skills plugin.
 
 ## Overview

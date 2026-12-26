@@ -2,5 +2,6 @@
   "default": false,
   "MD003": true,
   "MD040": true,
-  "MD041": true
+  // Off: the planner and decide are prompts, and a heading would change the text that was tested.
+  "MD041": false
 }

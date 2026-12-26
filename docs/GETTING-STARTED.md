@@ -1,6 +1,9 @@
 <!-- generated-by: gsd-doc-writer -->
 # Getting Started
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 This guide walks you through installing the first-principles plugin and invoking the agent and companion skills for the first time.
 
 ## Prerequisites

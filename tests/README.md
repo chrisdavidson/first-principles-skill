@@ -1,5 +1,8 @@
 # `tests/` — what is load-bearing, and what is archive
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 **Decision (2026-08-16, audit stream 4): keep all 550 tracked files. Nothing is deleted.**
 What was missing was never the disk space — it was the ability to tell, for any one file, whether
 something reads it. That is what this document supplies, and it is re-derivable rather than

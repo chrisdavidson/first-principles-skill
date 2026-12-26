@@ -4,6 +4,9 @@
 
 # Evidence
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 What has actually been measured about this agent — with sample sizes, dates, and
 the known blind spots of every instrument that produced a number.
 

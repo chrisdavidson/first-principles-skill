@@ -1,6 +1,9 @@
 <!-- generated-by: gsd-doc-writer -->
 # Testing
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 This document covers how to run every CI gate and the pre-commit gate locally (including offline `--self-test` modes), the anti-masking measurement invariants, and what the pre-commit gate checks. See [`docs/v8.7-constraint-teardown.md`](v8.7-constraint-teardown.md) for the retirement of the body-budget gate that used to fire alongside it.
 
 For the full at-a-glance gate inventory — every gate mapped to its owning script and job name — see [docs/ARCHITECTURE.md#ci-and-pre-commit-gate-inventory](ARCHITECTURE.md#ci-and-pre-commit-gate-inventory).

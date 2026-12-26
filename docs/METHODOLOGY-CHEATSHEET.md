@@ -1,5 +1,8 @@
 # First Principles Methodology — Cheat Sheet
 
+> **Record of 9.x and earlier.** This describes the plugin that version 10.0 replaced. Some links and
+> commands only work at the [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+
 One-page orientation to the 5-phase methodology, its artifacts, and its 8+5 skill roster. The
 agent body (`first-principles/agents/first-principles.md`, sourced from `shared/spine/SKILL-body.md`)
 is the authoritative spec — this page orients, it does not define.
