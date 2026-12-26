@@ -1,6 +1,6 @@
 ---
 name: check
-description: Checks a document, data file, claim or calculation from first principles, finds what is wrong and works out the right figures. Opus plans, Haiku does the work. For a decision or advice, use decide; for why something went wrong, use diagnose.
+description: Checks a document, data file, claim or calculation from first principles, finds what is wrong and works out the right figures. Opus plans, Haiku does the work. For a decision or advice, use decide.
 disable-model-invocation: true
 license: MIT
 model: haiku

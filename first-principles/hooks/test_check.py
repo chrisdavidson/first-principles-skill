@@ -65,8 +65,7 @@ def test_hook_finds_report_when_shell_moved(tmp_path, monkeypatch, capsys):
     check.hook()
     assert capsys.readouterr().out == ""
 
-@pytest.mark.parametrize("skill", ["decide", "diagnose"])
-def test_reply_is_saved_once(skill, tmp_path, monkeypatch, capsys):
+def test_decide_saves_the_reply_once(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(check.tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
     t = tmp_path / "t.jsonl"
@@ -74,7 +73,7 @@ def test_reply_is_saved_once(skill, tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"transcript_path": str(t), "cwd": str(tmp_path), "session_id": "s", "last_assistant_message": text})))
         check.hook(); return capsys.readouterr().out, len(list(tmp_path.glob(".first-principles/analysis-*.md")))
     line = lambda skill, minute: json.dumps({"type": "user", "timestamp": f"2026-01-01T00:0{minute}:00Z", "message": {"content": f"<command-name>/first-principles:{skill}</command-name>"}}) + "\n"
-    t.write_text(line("check", 1) + line(skill, 2))
+    t.write_text(line("check", 1) + line("decide", 2))
     assert stop("Which town?") == ("", 0)                    # a question back is not the answer
     out, n = stop("word " * 200)
     assert "Saved to" in out and "block" not in out and n == 1
@@ -92,5 +91,4 @@ def test_planner_name_matches():
     root = check.Path(__file__).resolve().parents[1]
     name = json.loads((root / ".claude-plugin/plugin.json").read_text())["name"]
     assert f'"{name}:planner"' in (root / "skills/check/SKILL.md").read_text()
-    skills = [p.parent.name for p in (root / "skills").glob("*/SKILL.md")]
-    assert skills and all(check.re.fullmatch(check.SKILL, f"{name}:{s}") for s in skills)
+    assert check.re.fullmatch(check.SKILL, f"{name}:check") and check.re.fullmatch(check.SKILL, f"{name}:decide")

@@ -4,16 +4,15 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-A Claude Code plugin with three slash-only commands. The whole plugin is `first-principles/`, and it is
+A Claude Code plugin with two slash-only commands. The whole plugin is `first-principles/`, and it is
 edited by hand; nothing is generated.
 
 | File | What it does |
 |---|---|
 | `skills/check/SKILL.md` | Runs on Haiku. Calls the planner, does the work, writes the report and a `.calc` file |
 | `skills/decide/SKILL.md` | A one-paragraph prompt on Opus. The reply is the report |
-| `skills/diagnose/SKILL.md` | The same shape as `decide`, for finding causes |
 | `agents/planner.md` | Runs on Opus. Writes the plan for `check` |
-| `hooks/check.py` | Checks a report's length, stated confidence and arithmetic. As the Stop hook, sends `check` back at most twice and saves the reply from `decide` or `diagnose` |
+| `hooks/check.py` | Checks a report's length, stated confidence and arithmetic. As the Stop hook, sends `check` back at most twice and saves `decide`'s reply |
 | `hooks/test_check.py` | Tests for the hook, the checker and the version numbers |
 
 ## Commands

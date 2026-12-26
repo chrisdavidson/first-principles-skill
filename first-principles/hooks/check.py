@@ -4,7 +4,7 @@
 check.py REPORT.md   print problems, exit 1 if there are any
 check.py --hook      Stop hook. After the check skill: refuse the stop, at most MAX_BLOCKS
                      times, while the report is missing or fails. After the decide
-                     or diagnose skill: save the reply as the report, once, and never refuse.
+                     skill: save the reply as the report, once, and never refuse.
 
 The hook does nothing unless this session ran one of those skills, and lets the stop
 through on any internal error.
@@ -24,8 +24,8 @@ from pathlib import Path
 
 MAX_BLOCKS = 2
 MAX_WORDS = 1200
-SKILL = r"first-principles:(check|decide|diagnose)"
-MIN_ANSWER = 150  # words; a shorter reply from decide or diagnose is a question to the user, not the answer
+SKILL = r"first-principles:(check|decide)"
+MIN_ANSWER = 150  # words; a shorter decide reply is a question to the user, not the answer
 
 BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 UNARY = {ast.USub: operator.neg, ast.UAdd: operator.pos}
@@ -98,7 +98,7 @@ def problems(report):
 
 
 def last_invocation(transcript):
-    """(start time, skill) of the latest check, decide or diagnose run in this session, or None."""
+    """(start time, skill) of the latest check or decide run in this session, or None."""
     found = None
     for line in Path(transcript).read_text(encoding="utf-8", errors="replace").splitlines():
         if "first-principles:" not in line:
@@ -140,7 +140,7 @@ def hook():
     started, skill = last_invocation(event["transcript_path"]) or (None, None)
     if not started:
         return
-    if skill != "check":
+    if skill == "decide":
         return save_answer(event, started)
     since = datetime.fromisoformat(started.replace("Z", "+00:00")).timestamp()
     here = Path(event["cwd"])  # moves when the shell does, so look in the project folder and above too

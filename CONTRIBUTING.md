@@ -1,6 +1,6 @@
 # Contributing
 
-The plugin is the `first-principles/` folder: three skills, one planning agent and one Python hook.
+The plugin is the `first-principles/` folder: two skills, one planning agent and one Python hook.
 Edit it directly. Nothing is generated.
 
 Before you open a pull request:

@@ -3,17 +3,16 @@
 [![Validation](https://github.com/chrisdavidson/first-principles-skill/actions/workflows/validation.yml/badge.svg)](https://github.com/chrisdavidson/first-principles-skill/actions/workflows/validation.yml) [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 A Claude Code plugin that works a problem out from facts instead of from what is usual or from what
-the request presumes. It has three commands:
+the request presumes. It has two commands:
 
 | Command | Use it to | How it runs |
 |---|---|---|
 | `/first-principles:check <what to check>` | Find mistakes in a document, test a claim, or work out a figure from data | Opus writes a short plan, Haiku does the work, and a script checks that the arithmetic adds up |
-| `/first-principles:decide <the decision>` | Get advice on a decision | Opus does all of it |
-| `/first-principles:diagnose <the problem>` | Find out why something went wrong or keeps happening | Opus does all of it |
+| `/first-principles:decide <the decision>` | Get advice on a decision, or on why something keeps going wrong | Opus does all of it |
 
-Each saves a report you can act on in five minutes to `.first-principles/analysis-<UTC timestamp>.md` in
+Both save a report you can act on in five minutes to `.first-principles/analysis-<UTC timestamp>.md` in
 the current folder. Add `.first-principles/` to `.gitignore` if you do not want reports tracked.
-No command starts unless you type it.
+Neither command starts unless you type it.
 
 ## Install
 
@@ -22,8 +21,8 @@ No command starts unless you type it.
 /plugin install first-principles@first-principles-skill
 ```
 
-You need `python3` on your path. It runs the arithmetic check and the hook that saves the reply
-from `decide` and `diagnose`.
+You need `python3` on your path. It runs the arithmetic check and the hook that saves `decide`'s
+reply.
 
 ## Upgrading from 9.x
 
@@ -33,8 +32,8 @@ of `/first-principles:first-principles-analysis`.
 | In 9.x | In 10.x |
 |---|---|
 | The five-phase agent, which Claude could start by itself | Removed. Type `check` or `decide` |
-| `five-whys` and `fishbone` | Use `diagnose` (10.1 and later) |
-| The other eleven technique commands, such as `pre-mortem` | Removed. `decide` asks for the main idea of `pre-mortem`, `trade-off` and `second-order` |
+| `five-whys` and `fishbone` | Removed. Ask `decide` why it is happening |
+| The other eleven technique commands, such as `pre-mortem` | Removed. From 10.1, `decide` asks for the main idea of `pre-mortem`, `trade-off` and `second-order` |
 | Reader views (`persona`) and PDF reports | Removed |
 | Numbered facts and reasoning chains in the report | Removed. The report is plain prose |
 
@@ -62,7 +61,8 @@ stronger evidence for it. The checking tasks were too easy to separate them, and
 got all eight right, so there is no evidence yet that `check` is more accurate than just asking. The
 judges were Claude models, and eight decisions is a small sample.
 
-`diagnose`, and the sentence 10.1 adds to `decide`, have not been compared with anything yet.
+Version 10.1 adds one sentence to `decide`. In the same kind of blind test it was preferred to 10.0 on
+6 of 8 new decisions, the fewest that would have kept it, in 26 of 32 votes.
 
 ## Repository
 

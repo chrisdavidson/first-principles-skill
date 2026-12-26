@@ -11,17 +11,22 @@ Installs update on the version number, not on content, so every release raises t
 
 ## [10.1.0]
 
-### Added
-
-- `/first-principles:diagnose` finds out why something went wrong or keeps happening, on Opus. It keeps
-  the useful parts of 9.x's `five-whys` and `fishbone`: list causes widely before digging, ask whether
-  the problem would have happened without each one, and say what evidence would tell them apart.
-
 ### Changed
 
 - `decide` now also compares doing nothing and combining options, considers how people will react, and
-  names early signs that the plan is failing. These come from `trade-off`, `second-order` and
-  `pre-mortem`.
+  names early signs that the plan is failing. These ideas come from 9.x's `trade-off`, `second-order`
+  and `pre-mortem`.
+- The description of `decide` says it also takes questions about why something keeps going wrong.
+
+### Measured
+
+Blind votes on 16 new problems, one answer per version, with the rule fixed first: a change stays only
+if it wins at least 6 of its 8 problems. The judges were Claude models.
+
+- The new sentence in `decide`, against 10.0: 6 of 8 decisions, 26 of 32 votes. Kept, with none to
+  spare.
+- A separate `diagnose` command built from `five-whys` and `fishbone`, against 10.0's `decide`: 1 of 8
+  root-cause problems, 9 of 32 votes. Not added.
 
 ## [10.0.0]
 

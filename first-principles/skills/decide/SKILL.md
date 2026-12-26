@@ -1,6 +1,6 @@
 ---
 name: decide
-description: Works through a decision or a request for advice from first principles, on Opus, and saves the answer. For finding mistakes in a document or working out a figure, use check; for why something went wrong, use diagnose.
+description: Works through a decision, a request for advice or why something keeps going wrong, from first principles, on Opus, and saves the answer. For finding mistakes in a document or working out a figure, use check.
 disable-model-invocation: true
 license: MIT
 model: opus
