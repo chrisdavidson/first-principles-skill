@@ -8,7 +8,7 @@ the request presumes. It has two commands:
 | Command | Use it to | How it runs |
 |---|---|---|
 | `/first-principles:check <what to check>` | Find mistakes in a document, test a claim, or work out a figure from data | Opus writes a short plan, Haiku does the work, and a script checks that the arithmetic adds up |
-| `/first-principles:decide <the decision>` | Get advice on a decision | Opus does all of it |
+| `/first-principles:decide <the decision>` | Get advice on a decision, or on why something keeps going wrong | Opus does all of it |
 
 Both save a report you can act on in five minutes to `.first-principles/analysis-<UTC timestamp>.md` in
 the current folder. Add `.first-principles/` to `.gitignore` if you do not want reports tracked.
@@ -29,10 +29,11 @@ reply.
 Version 10 replaces the old plugin, and the old commands are gone. Use `decide` or `check` in place
 of `/first-principles:first-principles-analysis`.
 
-| In 9.x | In 10.0 |
+| In 9.x | In 10.x |
 |---|---|
 | The five-phase agent, which Claude could start by itself | Removed. Type `check` or `decide` |
-| Thirteen technique commands, such as `five-whys` and `pre-mortem` | Removed |
+| `five-whys` and `fishbone` | Removed. Ask `decide` why it is happening |
+| The other eleven technique commands, such as `pre-mortem` | Removed. From 10.1, `decide` asks for the main idea of `pre-mortem`, `trade-off` and `second-order` |
 | Reader views (`persona`) and PDF reports | Removed |
 | Numbered facts and reasoning chains in the report | Removed. The report is plain prose |
 
@@ -59,6 +60,9 @@ What this does not show: the two versions usually gave the same advice, and 9.23
 stronger evidence for it. The checking tasks were too easy to separate them, and a plain prompt also
 got all eight right, so there is no evidence yet that `check` is more accurate than just asking. The
 judges were Claude models, and eight decisions is a small sample.
+
+Version 10.1 adds one sentence to `decide`. In the same kind of blind test it was preferred to 10.0 on
+6 of 8 new decisions, the fewest that would have kept it, in 26 of 32 votes.
 
 ## Repository
 
