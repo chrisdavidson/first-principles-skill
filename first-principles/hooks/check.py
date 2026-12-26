@@ -80,7 +80,9 @@ def problems(report):
     words = len(text.split())
     if words > MAX_WORDS:
         out.append(f"the report is {words} words; the limit is {MAX_WORDS}. Cut what does not affect the decision")
-    if not re.search(r"\b(high|medium|low|moderate)\b[^.\n]{0,40}confiden|confiden[^.\n]{0,60}\b(high|medium|low|moderate)\b", text, re.I):
+    level = r"\b(high|medium|low|moderate)\b"
+    heading = rf"^#+[^\n]*confiden[^\n]*\n\W*{level}"  # the level can open the text under a confidence heading
+    if not re.search(rf"{level}[^.\n]{{0,40}}confiden|confiden[^.\n]{{0,60}}{level}|{heading}", text, re.I | re.M):
         out.append("the report does not say how confident it is (high, medium or low)")
     calc = report.with_suffix(".calc")
     if not calc.exists():

@@ -14,6 +14,10 @@ def write(d, report=GOOD, calc=CALC):
 
 def test_good(tmp_path): assert check.problems(write(tmp_path)) == []
 
+def test_confidence_under_a_heading(tmp_path):
+    assert check.problems(write(tmp_path, "Do it.\n\n## Confidence\n\n**High** on the arithmetic.\n")) == []
+    assert check.problems(write(tmp_path, "Do it.\n\n## Confidence\n\nWe looked. Costs are low.\n")) != []
+
 @pytest.mark.parametrize("report,calc,expect", [
     (GOOD, CALC.replace("300", "310"), "is wrong"),
     (GOOD, "__import__('os') = 1", "not plain arithmetic"),
