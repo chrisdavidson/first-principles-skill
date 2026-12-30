@@ -18,4 +18,5 @@ claude --plugin-dir ./first-principles        # try your change in a session
   the pull request what you ran and what came out.
 - **Claims.** Back a factual claim about the plugin with something that would fail if it were false.
 
-`docs/` and `tests/` are records of 9.x and earlier. Leave them as they are.
+`docs/` is the record of 9.x and earlier. Leave it as it is. The old tests and their recorded runs are at
+the `v9.23.0` tag.

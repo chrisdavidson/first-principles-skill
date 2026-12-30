@@ -9,6 +9,11 @@ Installs update on the version number, not on content, so every release raises t
 
 ## [Unreleased]
 
+### Removed
+
+- The 9.x `tests/` folder. None of it tested the current plugin, and most of it needed code removed in
+  10.0.0. It is still at the `v9.23.0` tag. The plugin's own tests are in `first-principles/hooks/`.
+
 ## [10.2.0]
 
 ### Added

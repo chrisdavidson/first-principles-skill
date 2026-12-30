@@ -70,9 +70,10 @@ Version 10.1 adds one sentence to `decide`. In the same kind of blind test it wa
 ## Repository
 
 - `first-principles/` is the plugin. Edit it directly; nothing is generated.
-- `docs/` and `tests/` are the records of 9.x and earlier. They describe the old plugin, and some of
-  their links and commands only work at the
-  [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0).
+- `docs/` is the record of 9.x and earlier. It describes the old plugin, and some of its links and
+  commands only work at the
+  [`v9.23.0` tag](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0), which also has
+  the old tests and their recorded runs.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to work on it and [CHANGELOG.md](CHANGELOG.md) for history.
 
