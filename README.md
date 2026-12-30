@@ -11,7 +11,9 @@ the request presumes. It has two commands:
 | `/first-principles:decide <the decision>` | Get advice on a decision, or on why something keeps going wrong | Opus does all of it |
 
 Both save a report you can act on in five minutes to `.first-principles/analysis-<UTC timestamp>.md` in
-the current folder. Add `.first-principles/` to `.gitignore` if you do not want reports tracked.
+the current folder. If
+[pandoc](https://pandoc.org/installing.html) and [typst](https://github.com/typst/typst#installation) are
+installed, a PDF is saved beside it. Add `.first-principles/` to `.gitignore` if you do not want reports tracked.
 Neither command starts unless you type it.
 
 ## Install
@@ -22,7 +24,7 @@ Neither command starts unless you type it.
 ```
 
 You need `python3` on your path. It runs the arithmetic check and the hook that saves `decide`'s
-reply.
+reply. For PDFs you also need `pandoc` and `typst`. Without them you still get the Markdown report.
 
 ## Upgrading from 9.x
 
@@ -34,7 +36,8 @@ of `/first-principles:first-principles-analysis`.
 | The five-phase agent, which Claude could start by itself | Removed. Type `check` or `decide` |
 | `five-whys` and `fishbone` | Removed. Ask `decide` why it is happening |
 | The other eleven technique commands, such as `pre-mortem` | Removed. From 10.1, `decide` asks for the main idea of `pre-mortem`, `trade-off` and `second-order` |
-| Reader views (`persona`) and PDF reports | Removed |
+| Reader views (`persona`) | Removed |
+| PDF reports | Back in 10.2 in a shorter form, without the cover, contents page, evidence figures, reading guide or index |
 | Numbered facts and reasoning chains in the report | Removed. The report is plain prose |
 
 To stay on 9.23.0, install from its tag instead:

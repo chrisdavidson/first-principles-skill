@@ -13,7 +13,8 @@ edited by hand; nothing is generated.
 | `skills/decide/SKILL.md` | A one-paragraph prompt on Opus. The reply is the report |
 | `agents/planner.md` | Runs on Opus. Writes the plan for `check` |
 | `hooks/check.py` | Checks a report's length, stated confidence and arithmetic. As the Stop hook, sends `check` back at most twice and saves `decide`'s reply |
-| `hooks/test_check.py` | Tests for the hook, the checker and the version numbers |
+| `hooks/pdf.py`, `hooks/report.typ` | Make the PDF of a report with pandoc and typst; the Stop hook calls them. `report.typ` is the page design |
+| `hooks/test_check.py`, `hooks/test_pdf.py` | Tests for the hook, the checker, the PDF and the version numbers |
 
 ## Commands
 

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "first-principles",
   "displayName": "First Principles Thinking",
-  "version": "10.1.0",
+  "version": "10.2.0",
   "description": "First-principles analysis in two commands: check finds mistakes and works out figures cheaply; decide gives advice on Opus. Both save a report.",
   "author": {
     "name": "Christopher Davidson"

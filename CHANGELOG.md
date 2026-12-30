@@ -9,6 +9,19 @@ Installs update on the version number, not on content, so every release raises t
 
 ## [Unreleased]
 
+## [10.2.0]
+
+### Added
+
+- A PDF of every `check` and `decide` report, saved beside it with the same name. The Stop hook makes
+  it with pandoc and typst, so it costs no model tokens. The answer comes first, in a box, with a
+  confidence label when the report states a single level. A `check` PDF ends with its arithmetic.
+- `hooks/pdf.py REPORT.md` makes the PDF of a report you already have.
+
+Without pandoc or typst you get the Markdown report as before, and a message saying why there is no
+PDF. It is a new, shorter design, not the 9.x PDF: there is no cover, contents page, evidence figure,
+reading guide or index.
+
 ## [10.1.0]
 
 ### Changed
