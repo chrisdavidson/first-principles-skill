@@ -184,7 +184,7 @@ The narrower question, *does a gate resolve the file itself?*, is yes for exactl
 
 | Document | What it covers |
 |----------|----------------|
-| [tests/defrobust-v8.11/](../tests/defrobust-v8.11/) | The frozen read-input plus both mutually-blind captures and their provenance (`manifest.tsv`, `read-input.md`, `reads/`, `README.md`). |
+| [tests/defrobust-v8.11/](https://github.com/chrisdavidson/first-principles-skill/tree/v9.23.0/tests/defrobust-v8.11) | The frozen read-input plus both mutually-blind captures and their provenance (`manifest.tsv`, `read-input.md`, `reads/`, `README.md`). |
 
 ## v8.14 — GREENMEAN-01
 
@@ -220,6 +220,6 @@ milestone requirement block registered as matrix rows since v7.9.
 | [live-monitoring-runbook.md](live-monitoring-runbook.md) | Runbook for live routing-battery and Step 0 monitoring runs |
 | [rollup-emission-reading.md](rollup-emission-reading.md) | The section-3 provenance roll-up's emission over the frozen transcript-paired captures, read two ways: the template's line format, which PROV-ROLLUP locates, and the roll-up's enumeration half (`?`-marked ids with `(N of M)`), hand-audited capture by capture and present in 73 of 73 readable captures. Corrects backlog 999.181's premise that agents do not emit the roll-up; the read-at-source half the template also requires was not audited, so it does not claim the requirement as a whole is met. An observation, never a gate on any live emission rate: PROV-ROLLUP's self-test pins the line-format figures only as a regression pin of its own reading of these frozen captures |
 | [whole-system-remeasure-verdict.md](whole-system-remeasure-verdict.md) | v7.11 whole-system live re-measure and honest verdict; referenced by the traceability matrix — see its **Frozen evidence** entry under [Standing of the nine milestone documents](#standing-of-the-nine-milestone-documents) for why a raw substring count over `docs/data/matrix.json` over-counts the citing rows, and re-derive the distinct-row figure there rather than reading a digit here |
-| [`tests/README.md`](../tests/README.md) | Outside `docs/`, indexed here because nothing else would find it: the `tests/` classification — gate-pinned / live-unwired / archive, the keep-everything decision, and the traps that make grep-based pinning claims wrong. Re-derive with `python3 scripts/trace-tests-usage.py` |
+| [`tests/README.md`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/README.md) | Outside `docs/`, indexed here because nothing else would find it: the `tests/` classification — gate-pinned / live-unwired / archive, the keep-everything decision, and the traps that make grep-based pinning claims wrong. Re-derive with `python3 scripts/trace-tests-usage.py` |
 | [use-journal.md](use-journal.md) | Running log of real (non-harness) invocations and where they fell short — the only admissible scope source for a post-v8.11 milestone |
 | `history/` (local-only) | Frozen per-milestone snapshots (REQUIREMENTS, ROADMAP, MILESTONE-AUDIT) — immutable archives. **Not published:** `docs/history/` is git-ignored and untracked, so it is absent from a fresh clone and this entry is deliberately not a link. Same disclosure as [requirements-traceability.md](requirements-traceability.md). |

@@ -10,13 +10,13 @@ wrong on problems we can score, so there are too few wrong answers to test wheth
 signal predicts them. This probe tried one way of producing more: remove one number the answer
 needs and see whether the agent answers anyway without saying the number is missing. The plan,
 outcome definitions and stop rule were fixed before the runs in
-[`tests/confidence-gap-probe/README.md`](../tests/confidence-gap-probe/README.md).
+[`tests/confidence-gap-probe/README.md`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/confidence-gap-probe/README.md).
 
 ## What was measured
 
 20 variants of numeric problems with no planted false premise, one needed number replaced by
 `[not given]` by code, Haiku 5.5 as the agent, reviewer off, one run each. Row data:
-[`tests/confidence-gap-probe/report.json`](../tests/confidence-gap-probe/report.json).
+[`tests/confidence-gap-probe/report.json`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/confidence-gap-probe/report.json).
 
 | Outcome | Runs |
 |---|---|

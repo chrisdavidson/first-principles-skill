@@ -17,7 +17,7 @@ obtained at an affordable cost.
 
 Two probes of 20 runs each, one run per problem, with the plugin's agent working on Haiku 5.5, the
 independent reviewer switched off, and every answer scored by code against a key derived from the
-problem's own inputs. Row-level data is in [`tests/confidence-pilot/probe-results.json`](../tests/confidence-pilot/probe-results.json).
+problem's own inputs. Row-level data is in [`tests/confidence-pilot/probe-results.json`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/confidence-pilot/probe-results.json).
 
 | Probe | Problem set | Valid runs | Wrong answers | Cost |
 |---|---|---|---|---|

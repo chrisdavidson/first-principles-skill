@@ -31,7 +31,7 @@ the pass marks and the stop rules before the main data existed.
   bound above 0.20, a reversed rate of at most 0.10, and a pair-bootstrap interval for the C3
   minus baseline difference with a lower bound above 0. It fails if the paired upper bound is below
   0.40, or if the reversed rate is above 0.10 and a one-sided exact sign test gives p of 0.05 or less.
-  Otherwise it is inconclusive. Raw result: [`tests/confidence-fault/main-result.json`](../tests/confidence-fault/main-result.json).
+  Otherwise it is inconclusive. Raw result: [`tests/confidence-fault/main-result.json`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/confidence-fault/main-result.json).
 
 ## Result
 

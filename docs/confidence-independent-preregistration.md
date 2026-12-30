@@ -118,7 +118,7 @@ skipping a run whose problem was already chosen, until five problems. The inputs
 `scripts/conf-handcheck-packet.py`, which takes the population from the ledger filenames and reads
 every file through an opener that refuses label-bearing files and logs each read. No outcome of any
 of the five runs was read. The worksheets, the groupings and the order of work are in
-[the hand-check](../tests/confidence-independent/handcheck.md); its table, copied byte for byte:
+[the hand-check](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/confidence-independent/handcheck.md); its table, copied byte for byte:
 
 | Run | B0 | C1 | C2 proxy | C3 |
 |---|---|---|---|---|

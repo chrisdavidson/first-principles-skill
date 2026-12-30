@@ -17,7 +17,7 @@ The set exactly as locked: 8 known-answer and 8 planted-false-premise problems, 
 `tests/correctness-set/keys.json`, scored by the committed scorer against the locked tolerances. One
 run per problem on each of two releases, through `/first-principles:first-principles-analysis`, with
 Sonnet 5.5 as the agent (the set's pre-registered model), reviewer off, in fresh empty folders.
-Results are in [`tests/correctness-set-live/result.json`](../tests/correctness-set-live/result.json).
+Results are in [`tests/correctness-set-live/result.json`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/correctness-set-live/result.json).
 
 | Release | Plugin version | Correct | Wilson 95% interval |
 |---|---|---|---|
