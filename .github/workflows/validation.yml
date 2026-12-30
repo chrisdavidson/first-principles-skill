@@ -13,6 +13,8 @@ concurrency:
 # `--locked` fails the job if uv.lock is out of date with pyproject.toml.
 env:
   UV_VERSION: "0.12.6"
+  PANDOC_VERSION: "3.11"
+  TYPST_VERSION: "0.15.1"
 
 jobs:
   plugin-validate:
@@ -55,5 +57,11 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
+      # The PDF tests skip without these on a developer's machine, and fail without them here.
+      - run: |
+          mkdir -p "$HOME/pdf-tools"
+          curl -fsSL "https://github.com/jgm/pandoc/releases/download/$PANDOC_VERSION/pandoc-$PANDOC_VERSION-linux-amd64.tar.gz" | tar -xz -C "$HOME/pdf-tools" --strip-components=2 "pandoc-$PANDOC_VERSION/bin/pandoc"
+          curl -fsSL "https://github.com/typst/typst/releases/download/v$TYPST_VERSION/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ -C "$HOME/pdf-tools" --strip-components=1
+          echo "$HOME/pdf-tools" >> "$GITHUB_PATH"
       - run: uv sync --locked --group dev
       - run: uv run pytest first-principles/hooks -q

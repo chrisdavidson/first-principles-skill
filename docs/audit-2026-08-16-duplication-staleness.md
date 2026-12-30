@@ -454,7 +454,7 @@ and note that `_battery_core.py` embeds capture excerpts as **string literals** 
 filename appears nowhere in code. That is a diff-review question, not a grep question.
 
 > **Closed (stream 4). Decision: keep all 550 tracked files, labelled; nothing deleted.**
-> The classification lives in [`tests/README.md`](../tests/README.md) and is re-derived, not
+> The classification lives in [`tests/README.md`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/README.md) and is re-derived, not
 > asserted, by `scripts/trace-tests-usage.py` — a manual tool of the same standing as
 > `check-traceability.py emit`. §6's own claim of reproducibility is what made re-running it the
 > first task; the re-run agreed on the aggregate and disagreed on almost everything else.

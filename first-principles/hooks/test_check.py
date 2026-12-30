@@ -33,6 +33,10 @@ def test_bad(tmp_path, report, calc, expect): assert expect in " ".join(check.pr
     ("1500 × 2 = 3,000", True), ("0.5 * 100 = 50%", True), ("1/3 ≈ 0.33", False), ("-5 + 2 = -3", True)])
 def test_calc(line, ok): assert (check.check_calc(line) is None) == ok
 
+@pytest.fixture(autouse=True)
+def no_real_pdf(monkeypatch):  # test_pdf.py covers the real one
+    monkeypatch.setattr(check.pdf, "render", lambda report, kind: report.with_suffix(".pdf"))
+
 def run_hook(tmp_path, monkeypatch, capsys, session, marker=True):
     entry = {"type": "user", "timestamp": datetime.fromtimestamp(tmp_path.stat().st_ctime - 60, timezone.utc).isoformat(),
              "message": {"content": "<command-name>/first-principles:check</command-name>" if marker else "hi"}}
@@ -48,9 +52,10 @@ def test_hook(tmp_path, monkeypatch, capsys):
     assert "no report" in run_hook(tmp_path, monkeypatch, capsys, s)
     d = tmp_path / ".first-principles"; d.mkdir(); write(d, calc="1 + 1 = 3")
     assert "is wrong" in run_hook(tmp_path, monkeypatch, capsys, s)
-    assert run_hook(tmp_path, monkeypatch, capsys, s) == ""          # never more than twice
+    assert "block" not in run_hook(tmp_path, monkeypatch, capsys, s)  # never more than twice
     write(d)
-    assert run_hook(tmp_path, monkeypatch, capsys, str(uuid.uuid4())) == ""
+    out = run_hook(tmp_path, monkeypatch, capsys, str(uuid.uuid4()))
+    assert "block" not in out and "PDF: " in out
 
 def test_hook_ignores_other_sessions(tmp_path, monkeypatch, capsys):
     assert run_hook(tmp_path, monkeypatch, capsys, "x", marker=False) == ""
@@ -63,7 +68,7 @@ def test_hook_finds_report_when_shell_moved(tmp_path, monkeypatch, capsys):
     event = {"transcript_path": str(tmp_path / "t.jsonl"), "cwd": str(d), "session_id": s}
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(event)))
     check.hook()
-    assert capsys.readouterr().out == ""
+    assert "block" not in capsys.readouterr().out
 
 def test_decide_saves_the_reply_once(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(check.tempfile, "gettempdir", lambda: str(tmp_path))
@@ -76,7 +81,7 @@ def test_decide_saves_the_reply_once(tmp_path, monkeypatch, capsys):
     t.write_text(line("check", 1) + line("decide", 2))
     assert stop("Which town?") == ("", 0)                    # a question back is not the answer
     out, n = stop("word " * 200)
-    assert "Saved to" in out and "block" not in out and n == 1
+    assert "Saved to" in out and "PDF: " in out and "block" not in out and n == 1
     assert stop("other " * 200) == ("", 1)                   # a follow-up does not save again
     t.write_text(t.read_text() + line("check", 3))
     assert "block" in stop("word " * 200)[0]                 # the latest command decides

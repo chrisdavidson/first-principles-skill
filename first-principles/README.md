@@ -8,7 +8,8 @@ A Claude Code plugin with two commands. Type the one that fits the job:
 - `/first-principles:decide <the decision>`: advice on a decision, or on why something keeps
   going wrong. Opus does all of it.
 
-Both save the report in `.first-principles/` in the current folder. Neither starts unless you type it.
+Both save the report in `.first-principles/` in the current folder, with a PDF beside it if `pandoc` and
+`typst` are installed. Neither starts unless you type it.
 
 `python3` must be on your path. It runs the arithmetic check and the hook that saves `decide`'s reply.
 

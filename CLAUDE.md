@@ -13,7 +13,8 @@ edited by hand; nothing is generated.
 | `skills/decide/SKILL.md` | A one-paragraph prompt on Opus. The reply is the report |
 | `agents/planner.md` | Runs on Opus. Writes the plan for `check` |
 | `hooks/check.py` | Checks a report's length, stated confidence and arithmetic. As the Stop hook, sends `check` back at most twice and saves `decide`'s reply |
-| `hooks/test_check.py` | Tests for the hook, the checker and the version numbers |
+| `hooks/pdf.py`, `hooks/report.typ` | Make the PDF of a report with pandoc and typst; the Stop hook calls them. `report.typ` is the page design |
+| `hooks/test_check.py`, `hooks/test_pdf.py` | Tests for the hook, the checker, the PDF and the version numbers |
 
 ## Commands
 
@@ -40,8 +41,14 @@ CI (`.github/workflows/validation.yml`) runs the tests, the manifest check and m
 - **Reviews.** Mark each finding `product` or `apparatus`, by who the wrong claim would mislead. Only
   product findings block.
 
+## Tests
+
+The only tests are in `first-principles/hooks/`, beside the code they test. They do not read the
+prompts, so test a change to a skill or the planner with a real run. When you remove a feature, remove
+its tests in the same change: do not keep a test that cannot run or that only checks an old record.
+
 ## History
 
-`docs/` and `tests/` are records of 9.x and earlier, and nothing runs them. The code they describe
-(`shared/`, `scripts/`, the old agent and skills) is at the `v9.23.0` tag. Do not edit records to
-match the current plugin.
+`docs/` is the record of 9.x and earlier. Do not edit it to match the current plugin. What it describes
+(`shared/`, `scripts/`, `tests/`, the old agent and skills) is at the `v9.23.0` tag, so its links to
+those only work there.

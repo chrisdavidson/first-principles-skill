@@ -5,6 +5,7 @@ check.py REPORT.md   print problems, exit 1 if there are any
 check.py --hook      Stop hook. After the check skill: refuse the stop, at most MAX_BLOCKS
                      times, while the report is missing or fails. After the decide
                      skill: save the reply as the report, once, and never refuse.
+                     Then make a PDF of the report (see pdf.py).
 
 The hook does nothing unless this session ran one of those skills, and lets the stop
 through on any internal error.
@@ -21,6 +22,8 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+import pdf
 
 MAX_BLOCKS = 2
 MAX_WORDS = 1200
@@ -121,6 +124,24 @@ def last_invocation(transcript):
     return found
 
 
+def make_pdf(report, skill, key):
+    """Make the PDF unless it is up to date, and return what to tell the user. A failure is told once per run."""
+    done, failed = report.with_suffix(".pdf"), Path(tempfile.gettempdir()) / f"fp-lite-{key}-pdf"
+    if done.exists() and done.stat().st_mtime >= report.stat().st_mtime or failed.exists():
+        return None
+    try:
+        return f"PDF: {pdf.render(report, f'First-principles {skill}')}"
+    except Exception as error:  # the Markdown report stands without it
+        failed.write_text(str(error))
+        return f"No PDF was made: {error}"
+
+
+def tell(*parts):
+    message = "\n".join(p for p in parts if p)
+    if message:
+        print(json.dumps({"systemMessage": message}))
+
+
 def save_answer(event, started):
     answer = event.get("last_assistant_message") or ""
     key = hashlib.sha256(f"{event['session_id']}{started}".encode()).hexdigest()[:24]
@@ -132,7 +153,7 @@ def save_answer(event, started):
     report = folder / f"analysis-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.md"
     report.write_text(answer.rstrip() + "\n", encoding="utf-8")
     done.write_text("saved")
-    print(json.dumps({"systemMessage": f"Saved to {report}"}))
+    tell(f"Saved to {report}", make_pdf(report, "decision", key))
 
 
 def hook():
@@ -152,13 +173,13 @@ def hook():
         found = [f"{newest}: {p}" for p in problems(newest)]
     else:
         found = [f"no report was written to {folder}/analysis-<UTC timestamp>.md"]
-    if not found:
-        return
     key = hashlib.sha256(f"{event['session_id']}{started}".encode()).hexdigest()[:24]
+    if not found:
+        return tell(make_pdf(newest, "check", key))
     counter = Path(tempfile.gettempdir()) / f"fp-lite-{key}"
     blocks = int(counter.read_text()) if counter.exists() else 0
     if blocks >= MAX_BLOCKS:
-        return
+        return tell(make_pdf(newest, "check", key)) if reports else None
     counter.write_text(str(blocks + 1))
     print(json.dumps({"decision": "block", "reason":
         "The first-principles report is not finished:\n- " + "\n- ".join(found) +

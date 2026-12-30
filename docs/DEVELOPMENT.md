@@ -176,7 +176,7 @@ Run these locally before pushing. For the full CI gate inventory (every gate map
 
 | Script | Command | What it reports |
 |--------|---------|-----------------|
-| `trace-tests-usage.py` | `python3 scripts/trace-tests-usage.py` | Classifies every tracked `tests/` file as gate-pinned / live-unwired / archive, by tracing what each offline gate actually opens at runtime. Re-derives the table in [`tests/README.md`](../tests/README.md); `--list-archive` prints the archive set. |
+| `trace-tests-usage.py` | `python3 scripts/trace-tests-usage.py` | Classifies every tracked `tests/` file as gate-pinned / live-unwired / archive, by tracing what each offline gate actually opens at runtime. Re-derives the table in [`tests/README.md`](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/README.md); `--list-archive` prints the archive set. |
 
 **Retired shims.** Retired at the 2026-08-16 audit ([`audit-2026-08-16-duplication-staleness.md`](audit-2026-08-16-duplication-staleness.md)): the two deprecated shims `check-sub-skill-routing.py` and `check-focused-output.py`, plus `check-inventory.py`. Call `check-routing-battery.py` directly, with its namespaced `--boundary-*` / `--focused-*` threshold flags.
 

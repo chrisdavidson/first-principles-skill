@@ -179,7 +179,7 @@ S-N PASS count, known carry-forward residuals, and a link to the new baseline fi
 
 | Date | Milestone | BATTERY verdict | Step-0 S-P PASS | S-N PASS | Carry-forward residuals | Baseline file |
 |------|-----------|----------------|-----------------|----------|------------------------|---------------|
-| (initial — no live run yet) | v7.0 | — | — | — | S-P02, S-P05 | [step0-baseline-v6.4.md](../tests/step0-baseline-v6.4.md) |
+| (initial — no live run yet) | v7.0 | — | — | — | S-P02, S-P05 | [step0-baseline-v6.4.md](https://github.com/chrisdavidson/first-principles-skill/blob/v9.23.0/tests/step0-baseline-v6.4.md) |
 
 > **Status note, 2026-09-23 (drift audit).** This table has never been filled in. The row above is
 > the v7.0 placeholder it shipped with, and the cadence this runbook prescribes ("re-run at each
